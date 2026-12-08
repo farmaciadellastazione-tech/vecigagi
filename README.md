@@ -10,7 +10,7 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Features
 
-- **1,700+ vocabulary entries** organized by theme and CEFR level (A1→B2)
+- **<!--conta:totale-->1,814<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
 - **17 languages + 4 regional dialects** — see the [full list](#languages) below
 - **9 study modes** with progressive unlock — from gentle multiple-choice to a final self-assessment Quiz
 - **Guided Reading** — short stories read sentence by sentence with audio and translation; tap any word for an explanation ([storie.html](https://linguaequiz.com/storie.html))
@@ -27,54 +27,56 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Languages
 
-The base language is Italian. Coverage in the table below indicates how many of the 1,744 vocabulary entries are currently translated into each language (counts as of July 2026 — the vocabulary grows continuously).
+The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->1,814<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
 
 ### Major languages
 
 | Language | Entries | Coverage |
 |----------|--------:|---------:|
-| 🇮🇹 Italian | 1,744 | 100% |
-| 🇬🇧 English | 1,165 | 67% |
-| 🇩🇪 German | 1,012 | 58% |
-| 🇫🇷 French | 1,010 | 58% |
-| 🇪🇸 Spanish | 1,004 | 58% |
-| 🇵🇹 Portuguese | 1,004 | 58% |
-| 🇷🇺 Russian | 669 | 38% |
-| 🇨🇳 Chinese | 550 | 32% |
-| 🇯🇵 Japanese | 548 | 31% |
-| 🇰🇷 Korean | 547 | 31% |
-| 🇸🇦 Arabic | 544 | 31% |
+| 🇮🇹 Italian | <!--conta:it-->1,814<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
+| 🇬🇧 English | <!--conta:en-->1,812<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
+| 🇪🇸 Spanish | <!--conta:es-->1,313<!--/conta--> | <!--perc:es-->72%<!--/perc--> |
+| 🇫🇷 French | <!--conta:fr-->1,294<!--/conta--> | <!--perc:fr-->71%<!--/perc--> |
+| 🇩🇪 German | <!--conta:de-->1,293<!--/conta--> | <!--perc:de-->71%<!--/perc--> |
+| 🇵🇹 Portuguese | <!--conta:pt-->1,288<!--/conta--> | <!--perc:pt-->71%<!--/perc--> |
+| 🇷🇺 Russian | <!--conta:ru-->647<!--/conta--> | <!--perc:ru-->36%<!--/perc--> |
+| 🇨🇳 Chinese | <!--conta:zh-->535<!--/conta--> | <!--perc:zh-->29%<!--/perc--> |
+| 🇰🇷 Korean | <!--conta:ko-->533<!--/conta--> | <!--perc:ko-->29%<!--/perc--> |
+| 🇸🇦 Arabic | <!--conta:ar-->532<!--/conta--> | <!--perc:ar-->29%<!--/perc--> |
+| 🇯🇵 Japanese | <!--conta:ja-->530<!--/conta--> | <!--perc:ja-->29%<!--/perc--> |
 
 ### European & community languages
 
 | Language | Entries | Notes |
 |----------|--------:|-------|
-| 🟡🔴 Catalan | 704 | |
-| 🇷🇴 Romanian | 240 | Vocabulary in progress |
-| 🇦🇱 Albanian | — | Recently added · vocabulary in progress |
+| 🟡🔴 Catalan | <!--conta:ca-->1,076<!--/conta--> | |
+| 🇷🇴 Romanian | <!--conta:ro-->290<!--/conta--> | Vocabulary in progress |
+| 🇦🇱 Albanian | <!--conta:sq-->—<!--/conta--> | Recently added · vocabulary in progress |
 
 ### Classical & constructed
 
 | Language | Entries | Notes |
 |----------|--------:|-------|
-| 🌐 Interlingua | 545 | IALA international auxiliary language |
-| 🏛 Latin | 444 | |
-| 🏺 Ancient Greek | 399 | Polytonic Unicode |
+| 🌐 Interlingua | <!--conta:ia-->531<!--/conta--> | IALA international auxiliary language |
+| 🏛 Latin | <!--conta:la-->426<!--/conta--> | |
+| 🏺 Ancient Greek | <!--conta:grc-->389<!--/conta--> | Polytonic Unicode |
 
 ### Regional dialects
 
 | Dialect | Entries | Notes |
 |---------|--------:|-------|
-| ⚓ Spezzino | 1,225 | La Spezia, Liguria — most complete dialect |
-| 🏖️ Manarolese | 1,144 | Manarola (Cinque Terre) — grown from community-lent printed sources |
-| 🏛️ Genoese | 521 | Genoa, Liguria |
-| 🪨 Carrarino | 303 | Carrara, Tuscany |
+| 🏛️ Genoese | <!--conta:ge-->1,648<!--/conta--> | Genoa, Liguria |
+| ⚓ Spezzino | <!--conta:sp-->1,610<!--/conta--> | La Spezia, Liguria |
+| 🏖️ Manarolese | <!--conta:mn-->1,506<!--/conta--> | Manarola (Cinque Terre) — grown from community-lent printed sources |
+| 🪨 Carrarino | <!--conta:cr-->1,422<!--/conta--> | Carrara, Tuscany |
+
+Each dialect also has its own browsable page: [Genoese](https://linguaequiz.com/dialetto-genovese.html) · [Spezzino](https://linguaequiz.com/dialetto-spezzino.html) · [Manarolese](https://linguaequiz.com/dialetto-manarolese.html) · [Carrarino](https://linguaequiz.com/dialetto-carrarino.html).
 
 ---
 
 ## Themes
 
-60+ themes, including: Adjectives · Animals · Art · Home · Food · Quotes · Body · Dialogue · Emotions · Family · Medicines · Days · Grammar · Greetings · Places · Months · Professions · Nature · Numbers · Health · Proverbs · Insults (dialects!) · Sport · Verbs · Clothing · Travel · Work
+<!--conta:temi-->37<!--/conta--> themes, including: Adjectives · Animals · Art · Home · Food · Quotes · Body · Dialogue · Emotions · Family · Medicines · Days · Grammar · Greetings · Places · Months · Professions · Nature · Numbers · Health · Insults (dialects!) · Sport · Technology · School · Verbs · Clothing · Travel · Work
 
 ---
 
@@ -127,8 +129,8 @@ No build step required:
 ```bash
 git clone https://github.com/farmaciadellastazione-tech/vecigagi.git
 cd vecigagi
-python3 -m http.server 8000
-# open http://localhost:8000
+npx http-server -p 8765 -c-1
+# open http://localhost:8765
 ```
 
 You can also just open `index.html` directly in a browser — most features work, but the Web Speech API requires `http://` or `https://` to function reliably.
@@ -172,9 +174,12 @@ The vocabulary draws on a combination of printed sources, online dictionaries, a
 
 **🪨 Carrarino**
 - *'L Cararin*, Auda Fucigna — primary source.
+- Dictionary of the Carrara dialect ("del Partigiano"), Enzo Marco.
 
 **🏛️ Genoese**
-- No specific bibliographic source so far: current entries are based on general online research and should be considered provisional. **Contributions from native speakers and Genoese dialect specialists are warmly welcomed.**
+- Online dictionary and verb conjugator of the **Conseggio Ligure** ([conseggio-ligure.org](https://conseggio-ligure.org/dicionaio)).
+- Genoese equivalents given in the dictionary of the **Accademia Lunigianese di Scienze "Giovanni Capellini"** (the "gen." references in its Spezzino entries).
+- **Contributions from native speakers and Genoese dialect specialists are warmly welcomed.**
 
 ### Classical and constructed languages
 

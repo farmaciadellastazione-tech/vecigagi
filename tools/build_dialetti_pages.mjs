@@ -264,6 +264,40 @@ ${altri.map(a => `    <a href="${a.slug}">Dialetto ${esc(a.nome)}</a>`).join('\n
 `;
 }
 
+// Conteggi del README (2026-12-09): i numeri per lingua stanno tra segnaposto
+// <!--conta:XX-->…<!--/conta--> (XX = codice lingua, "totale" o "temi"),
+// le percentuali tra <!--perc:XX-->…<!--/perc--> e il mese tra
+// <!--data-->…<!--/data-->. Il resto del README resta scritto a mano.
+// Una cella conta se ha testo vero (non vuota, non "?").
+export function contaLingue(voc, temi) {
+  const c = { totale: voc.length, temi: Object.keys(temi).length };
+  for (const e of voc) {
+    for (const [k, v] of Object.entries(e)) {
+      if (k === 'tema' || k === 'livello' || typeof v !== 'string') continue;
+      if (!v.trim() || v.trim() === '?') continue;
+      c[k] = (c[k] || 0) + 1;
+    }
+  }
+  return c;
+}
+
+const MESI_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+  'August', 'September', 'October', 'November', 'December'];
+
+// data null = lascia la data com'è (serve al test di allineamento)
+export function aggiornaReadme(md, conti, data) {
+  const num = n => n.toLocaleString('en-US');
+  let out = md.replace(/(<!--conta:(\w+)-->)[^<]*(<!--\/conta-->)/g,
+    (m, a, k, b) => (conti[k] ? a + num(conti[k]) + b : m));
+  out = out.replace(/(<!--perc:(\w+)-->)[^<]*(<!--\/perc-->)/g,
+    (m, a, k, b) => (conti[k] ? a + Math.round(100 * conti[k] / conti.totale) + '%' + b : m));
+  if (data) {
+    out = out.replace(/(<!--data-->)[^<]*(<!--\/data-->)/g,
+      (m, a, b) => a + MESI_EN[data.getMonth()] + ' ' + data.getFullYear() + b);
+  }
+  return out;
+}
+
 // Esegue solo se lanciato direttamente (i test importano le funzioni)
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const d of DIALETTI) {
@@ -275,5 +309,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const xml = fs.readFileSync(fileSitemap, 'utf8');
   const nuovo = aggiornaSitemap(xml, new Date().toISOString().slice(0, 10));
   if (nuovo !== xml) { fs.writeFileSync(fileSitemap, nuovo, 'utf8'); console.log('  sitemap.xml: lastmod aggiornato'); }
+  const fileReadme = path.join(ROOT, 'README.md');
+  const md = fs.readFileSync(fileReadme, 'utf8');
+  const nuovoMd = aggiornaReadme(md, contaLingue(VOCABOLARIO, TEMI), null);
+  // la data cambia solo se sono cambiati i numeri, così il README non si
+  // "sporca" a ogni lancio senza modifiche vere
+  if (nuovoMd !== md) {
+    fs.writeFileSync(fileReadme, aggiornaReadme(nuovoMd, {}, new Date()), 'utf8');
+    console.log('  README.md: conteggi aggiornati');
+  }
   console.log('Fatto.');
 }
