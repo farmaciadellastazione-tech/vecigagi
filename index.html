@@ -2329,6 +2329,8 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
       // ── VOCABOLARIO ──────────────────────────
+      { tema:"tecnologia", livello:"B1", it:"intelligenza artificiale", en:"artificial intelligence", fr:"intelligence artificielle", de:"künstliche Intelligenz", pt:"inteligência artificial", ge:"intelligensa artifiçiale" },
+      { tema:"casa", livello:"A1", it:"camera", en:"room", fr:"chambre, pièce", de:"Zimmer", pt:"quarto, cômodo", ge:"camia, stançia" },
       { tema:"grammatica", livello:"A1", it:"sopra", en:"above, over", fr:"au-dessus", de:"oben, über", pt:"acima, sobre", ge:"de d’ato, sorva" },
       { tema:"tecnologia", livello:"B1", it:"ibrido", en:"hybrid", fr:"hybride", de:"Hybrid", pt:"híbrido", ge:"ibrido", verif:"ge:g" },
       { tema:"aggettivi", livello:"A1", it:"pronto", en:"ready", fr:"prêt", de:"bereit", pt:"pronto", ge:"pronto", verif:"ge:g" },
@@ -2573,7 +2575,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"salute", livello:"B2", it:"antibiotico", en:"antibiotic", fr:"antibiotique", es:"antibiótico", de:"Antibiotikum", pt:"antibiótico|antibiotico", ko:"항생제", ar:"مضاد حيوي", zh:"抗生素", ja:"抗生物質", nt:["sp","mn","cr"] },
       { tema:"aggettivi", livello:"A2", it:"antico", en:"ancient", fr:"ancien", es:"antiguo", de:"antik|alt", pt:"antigo", ru:"древний", ca:"antic", sp:"antigo/antigo", mn:"antigu/antigu", cr:"antic", ge:"antigu/antîgo", ko:"고대의", ar:"قديم", zh:"古老", ja:"古代の", ia:"ancian", la:"antiquus", grc:"ἀρχαῖος", verif:"mn:g,ge:g,sp:g,cr:g" },
       { tema:"farmaci", livello:"B1", it:"antidolorifico", en:"painkiller", fr:"analgésique", es:"analgésico", de:"Schmerzmittel", pt:"analgésico|analgesico", ko:"진통제", ar:"مسكن الألم", zh:"止痛药", ja:"鎮痛剤", nt:["sp","mn","cr"] },
-      { tema:"salute", livello:"B2", it:"antinfiammatorio", en:"anti-inflammatory", fr:"anti-inflammatoire", es:"antiinflamatorio", de:"Entzündungshemmer", pt:"anti-inflamatório|anti-inflamatorio", ko:"소염제", ar:"مضاد للالتهاب", zh:"消炎药", ja:"抗炎症薬", ia:"antiinflammatory", la:"antiinflammatorius", grc:"ἀντιφλεγμονικός", nt:["sp","mn","cr"] },
+      { tema:"salute", livello:"B2", it:"antinfiammatorio", en:"anti-inflammatory", fr:"anti-inflammatoire", es:"antiinflamatorio", de:"Entzündungshemmer", pt:"anti-inflamatório|anti-inflamatorio", ge:"anti-flogistico", ko:"소염제", ar:"مضاد للالتهاب", zh:"消炎药", ja:"抗炎症薬", ia:"antiinflammatory", la:"antiinflammatorius", grc:"ἀντιφλεγμονικός", nt:["sp","mn","cr"] },
       { tema:"farmaci", livello:"B1", it:"antipiretico", en:"antipyretic", fr:"antipyrétique", es:"antipirético", de:"Fiebermittel", pt:"antipirético|antipiretico", ko:"해열제", ar:"خافض للحرارة", zh:"退烧药", ja:"解熱剤", nt:["sp","mn","cr"] },
       { tema:"farmaci", livello:"B1", it:"antistaminico", en:"antihistamine", fr:"antihistaminique", es:"antihistamínico", de:"Antihistaminikum", pt:"anti-histamínico|anti-histaminico", ru:"антигистаминный препарат", ca:"antihistamínic", ko:"항히스타민제", ar:"مضاد هيستامين", zh:"抗组胺药", ja:"抗ヒスタミン薬", nt:["sp","mn","cr"] },
       { tema:"aggettivi", livello:"A2", it:"anziano", en:"elderly", sp:"ansiàn", mn:"ansiàn", cr:"anz'ian", ge:"vêgio", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g,cr:g" },
@@ -3238,7 +3240,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"vestiti", livello:"A2", it:"gonna", en:"skirt", fr:"jupe", es:"falda", de:"Rock", pt:"saia", ru:"юбка", ca:"faldilla", sp:"gonèla", mn:"gunèla", cr:"gonèd, goneda", ge:"fada, fädetta, fädin", ko:"치마", ar:"تنورة", zh:"裙子", ja:"スカート", ia:"gonna", verif:"sp:g" },
       { tema:"verbi", livello:"A2", it:"governare", en:"govern", fr:"gouverner", es:"gobernar", de:"regieren", pt:"governar", sp:"governahe/governae", mn:"guérnaa", cr:"gov'rnar", ge:"governâ", ko:"통치하다", ar:"يحكم", zh:"统治", ja:"統治する", ia:"governar", la:"regere", grc:"ἄρχειν", verif:"sp:g" },
       { tema:"astratti", livello:"B1", it:"governo", en:"government", fr:"gouvernement", es:"gobierno", de:"Regierung", pt:"governo", sp:"governo", mn:"guèrnu", cr:"govern", ge:"governo, goerno", ko:"정부", ar:"حكومة", zh:"政府", ja:"政府", ia:"governamento", la:"gubernatio", grc:"κυβέρνησις", verif:"sp:g" },
-      { tema:"astratti", livello:"B1", it:"grado", en:"degree", fr:"degré", es:"grado", de:"Grad", pt:"grau", ru:"степень|градус", ca:"grau", sp:"grado", mn:"gradu", cr:"grad", ge:"graddo" },
+      { tema:"astratti", livello:"B1", it:"grado", en:"degree", fr:"degré", es:"grado", de:"Grad", pt:"grau", ru:"степень|градус", ca:"grau", sp:"grado", mn:"gradu", cr:"grad", ge:"graddo", verif:"ge:g" },
       { tema:"verbi", livello:"A2", it:"graffiare", en:"scratch", sp:"sgranfiniaae/sgranfignae", mn:"zgarfignaa", cr:"sgrinfiar, grafiar", ge:"sgranfignâ ", verif:"sp:g" },
       { tema:"aggettivi", livello:"A1", it:"grande", en:"big|large", fr:"grand", es:"grande", de:"groß", pt:"grande", ru:"большой", ca:"gran", sp:"grande", mn:"grandu", cr:"granda", ge:"grande", ko:"큰", ar:"كبير", zh:"大", ja:"大きい", ia:"grande", la:"magnus", grc:"μέγας", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g", ro:"mare" },
       { tema:"natura", livello:"A2", it:"grandine", en:"hail", fr:"grêle", es:"granizo", de:"Hagel", pt:"granizo", sp:"grand'sèa/granzèa", mn:"gràgnea", cr:"salagra", ge:"gragneua", ko:"우박", ar:"بَرَد", zh:"冰雹", ja:"雹", ia:"grando", la:"grando", grc:"χάλαζα", verif:"sp:g" },
@@ -3477,7 +3479,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"B1", it:"orgoglioso", en:"proud", fr:"fier", es:"orgulloso", de:"stolz", pt:"orgulhoso", ca:"orgullós", sp:"orgogioso", ge:"pin d’orgheuggio ", ko:"자랑스러운", ar:"فخور", zh:"自豪", ja:"誇りに思う", ia:"superbe", la:"superbus", grc:"ὑπερήφανος", verif:"sp:g" },
       { tema:"animali", livello:"A2", it:"orso", en:"bear", fr:"ours", es:"oso", de:"Bär", pt:"urso", ru:"медведь", ca:"ós", sp:"orso", mn:"ùrsu", cr:"ors'", ge:"orso", ko:"곰", ar:"دب", zh:"熊", ja:"クマ", ia:"urso", la:"ursus", grc:"ἄρκτος", verif:"sp:g" },
       { tema:"luoghi", livello:"A1", it:"ospedale", en:"hospital", fr:"hôpital", es:"hospital", de:"Krankenhaus", pt:"hospital", ru:"больница", ca:"hospital", sp:"spedào", mn:"spedàa", cr:"spdal", ge:"ospiâ|uspiâ", ko:"병원", ar:"مستشفى", zh:"医院", ja:"病院", ia:"hospital", verif:"sp:g,mn:g", ro:"spital" },
-      { tema:"corpo", livello:"A2", it:"osso", en:"bone", fr:"os", es:"hueso", de:"Knochen", pt:"osso", sp:"osso", mn:"ossu", cr:"os'", ge:"òsso", ko:"뼈", ar:"عظمة", zh:"骨头", ja:"骨", ia:"osso", la:"os", grc:"ὀστέον", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
+      { tema:"corpo", livello:"A2", it:"osso", en:"bone", fr:"os", es:"hueso", de:"Knochen", pt:"osso", sp:"osso", mn:"ossu", cr:"os'", ge:"òsso", ko:"뼈", ar:"عظمة", zh:"骨头", ja:"骨", ia:"osso", la:"os", grc:"ὀστέον", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"luoghi", livello:"A2", it:"osteria", en:"tavern", sp:"ostaiì'a/ostaìa", mn:"ùstaia", cr:"ustaria", ge:"ostaia", verif:"sp:g,cr:g" },
       { tema:"numeri", livello:"A1", it:"ottanta|80", en:"eighty", fr:"quatre-vingts", es:"ochenta", de:"achtzig", pt:"oitenta", ru:"восемьдесят", ca:"vuitanta", sp:"otanta|80", mn:"utànta", ge:"òtànta", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
       { tema:"numeri", livello:"A1", it:"otto", en:"eight", fr:"huit", es:"ocho", de:"acht", pt:"oito", ru:"восемь", ca:"vuit", sp:"òto", mn:"òtu", cr:"hot/ot", ge:"eutto", ko:"팔", ar:"ثمانية", zh:"八", ja:"八", ia:"octo", la:"octo", grc:"ὀκτώ", verif:"mn:g", ro:"opt" },
@@ -3520,7 +3522,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"cibo", livello:"A2", it:"pasto", en:"meal", fr:"repas", es:"comida", de:"Mahlzeit", pt:"refeição", ru:"еда|приём пищи", ca:"àpat|menjar", sp:"pasto", mn:"pastu", cr:"past", ge:"pasto", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g", ro:"masă" },
       { tema:"mestieri", livello:"A2", it:"pastore", en:"shepherd", fr:"berger", es:"pastor", ca:"pastor", sp:"pastoe", mn:"pastu", cr:"caprar", ge:"pastô", verif:"sp:g" },
       { tema:"luoghi", livello:"B1", it:"patria", en:"homeland", fr:"patrie", es:"patria", de:"Heimat", pt:"pátria|patria", ru:"родина", ca:"pàtria", sp:"patria", cr:"patria", ge:"patria", ko:"조국", ar:"وطن", zh:"祖国", ja:"祖国", ia:"patria", la:"patria", grc:"πατρίς" },
-      { tema:"emotivi", livello:"A1", it:"paura", en:"fear", fr:"peur", es:"miedo", de:"Angst", pt:"medo", ru:"страх", ca:"por", sp:"paiùa/paüa", mn:"paüa", cr:"paura, striz'a, spaghet, cagareda", ge:"poia", ko:"두려움", ar:"خوف", zh:"恐惧", ja:"恐怖", ia:"timor", la:"timor", grc:"φόβος", verif:"mn:g,sp:g" },
+      { tema:"emotivi", livello:"A1", it:"paura", en:"fear", fr:"peur", es:"miedo", de:"Angst", pt:"medo", ru:"страх", ca:"por", sp:"paiùa/paüa", mn:"paüa", cr:"paura, striz'a, spaghet, cagareda", ge:"poia", ko:"두려움", ar:"خوف", zh:"恐惧", ja:"恐怖", ia:"timor", la:"timor", grc:"φόβος", verif:"mn:g,sp:g,ge:g" },
       { tema:"emotivi", livello:"A2", it:"pazienza", en:"patience", fr:"patience", es:"paciencia", de:"Geduld", pt:"paciência|paciencia", sp:"pasiensa", mn:"pasiensa", cr:"pas'enz'ia", ge:"paçiensa", ia:"patientia", verif:"mn:g" },
       { tema:"animali", livello:"A2", it:"pecora", en:"sheep", fr:"mouton", es:"oveja", de:"Schaf", pt:"ovelha", ru:"овца", ca:"ovella", sp:"pégo'a/pégoa", mn:"piégua", cr:"pecra", ge:"pegoa", ko:"양", ar:"خروف", zh:"羊", ja:"羊", src:{"mn":"🤖 IA"}, verif:"mn:r,sp:g" },
       { tema:"grammatica", livello:"A2", it:"peggio", en:"worse", sp:"pezo", mn:"pézu", cr:"pez", ge:"pezo", verif:"mn:g" },
@@ -3995,7 +3997,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"lavoro", livello:"A2", it:"ufficio", en:"office", fr:"bureau", es:"oficina", de:"Büro", pt:"escritório|escritorio", ru:"офис", ca:"oficina", sp:"ufissio", mn:"uficiu", cr:"ufici", ge:"scagno, öfiçio", ko:"사무실", ar:"مكتب", zh:"办公室", ja:"オフィス", ia:"officio", la:"officium", grc:"γραφεῖον" },
       { tema:"corpo", livello:"B1", it:"ugola", en:"uvula", fr:"luette", es:"úvula", de:"Zäpfchen", pt:"úvula|uvula", ca:"úvula", sp:"lünéta", cr:"canaroz'", ge:"lunetta                                                                                                                                                                                                                                                                                                                                                                                                                                                           ", verif:"sp:g" },
       { tema:"patologie", livello:"A2", it:"ulcera", en:"ulcer", fr:"ulcère", es:"úlcera", de:"Geschwür", pt:"úlcera", ca:"úlcera", mn:"urciùla/ùrciula", ge:"ulçera", verif:"mn:g" },
-      { tema:"tempo", livello:"A2", it:"ultimo|scorso", en:"last", fr:"dernier|passé", es:"último|pasado", de:"letzter", pt:"último|passado", ru:"последний|прошлый", ca:"últim|passat", sp:"ürti mo, daredéo/ürtimo, daredéo", mn:"ùrtimo/ürtimu", cr:"ultm", ge:"urtimo", verif:"sp:g,mn:g" },
+      { tema:"tempo", livello:"A2", it:"ultimo|scorso", en:"last", fr:"dernier|passé", es:"último|pasado", de:"letzter", pt:"último|passado", ru:"последний|прошлый", ca:"últim|passat", sp:"ürti mo, daredéo/ürtimo, daredéo", mn:"ùrtimo/ürtimu", cr:"ultm", ge:"urtimo", verif:"sp:g,mn:g,ge:g" },
       { tema:"aggettivi", livello:"B2", it:"umano", en:"human", fr:"humain", es:"humano", de:"menschlich", pt:"humano", ca:"humà", cr:"uman", ge:"uman", ko:"인간적인", ar:"إنساني", zh:"人类", ja:"人間的", ia:"human", la:"humanus", grc:"ἀνθρώπινος" },
       { tema:"aggettivi", livello:"A2", it:"umido", en:"humid", fr:"humide", es:"húmedo", de:"feucht", pt:"úmido|umido", ru:"влажный", ca:"humit", sp:"üùmeo/ümeo", mn:"ümédu", cr:"umd", ge:"umido| umeo", ko:"습한", ar:"رطب", zh:"潮湿", ja:"湿気", ia:"humide", la:"umidus", grc:"ὑγρός", verif:"sp:g,mn:g" },
       { tema:"aggettivi", livello:"A2", it:"umile", en:"humble", fr:"humble", es:"humilde", de:"demütig", pt:"humilde", ca:"humil", sp:"ùmeo/ümeo", mn:"ümile/ümile", ge:"umeo", verif:"mn:g,sp:g" },
@@ -4204,7 +4206,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 678;
+const VOC_VERSION = 679;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
