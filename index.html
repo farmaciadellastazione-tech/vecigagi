@@ -2329,6 +2329,9 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
       // ── VOCABOLARIO ──────────────────────────
+      { tema:"grammatica", livello:"A1", it:"sopra", en:"above, over", fr:"au-dessus", de:"oben, über", pt:"acima, sobre", ge:"de d’ato, sorva" },
+      { tema:"tecnologia", livello:"B1", it:"ibrido", en:"hybrid", fr:"hybride", de:"Hybrid", pt:"híbrido", ge:"ibrido", verif:"ge:g" },
+      { tema:"aggettivi", livello:"A1", it:"pronto", en:"ready", fr:"prêt", de:"bereit", pt:"pronto", ge:"pronto", verif:"ge:g" },
       { tema:"sintomi", livello:"A2", it:"brufolo", en:"pimple", sp:"brigoèo", mn:"briguéé", ge:"brigoa" },
       { tema:"cibo", livello:"B1", it:"corbezzolo (frutto)| corbezzolo ", en:"strawberry tree fruit", fr:"arbouse", es:"madroño", de:"Erdbeerfrucht", pt:"medronho", ca:"arboç", sp:"armòtoo", mn:"arbedee/àrbédéé", ge:"armoin", ro:"arbută" },
       { tema:"natura", livello:"B1", it:"corbezzolo (arbusto)| corbezzolo", en:"strawberry tree", fr:"arbousier", es:"madroño", de:"Erdbeerbaum", pt:"medronheiro", ca:"arboç", sp:"armòtoa", mn:"arbedee/àrbédéé", cr:"marmotl", ge:"armoin", ro:"arbore de căpșuni" },
@@ -2496,7 +2499,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"A2", it:"addormentato", en:"asleep", fr:"endormi", es:"dormido", de:"eingeschlafen", pt:"adormecido", ru:"спящий", ca:"adormit", sp:"adormì", mn:"adurmìi/adurmì", cr:"adurmì, adurmentà, adurmentat", ge:"addurmìu/addormîo", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g" },
       { tema:"tempo", livello:"A1", it:"adesso|ora", en:"now", sp:"adèssa, aóa, adèsso", mn:"aua/àua", cr:"mò  ", ge:"oùwa/oua", verif:"mn:g,sp:g,cr:g" },
       { tema:"verbi", livello:"B1", it:"adoperare", en:"to use", fr:"utiliser", es:"usar, emplear", de:"verwenden, benutzen", pt:"usar, empregar", ca:"usar, emprar", sp:"devoaae/devoae", mn:"déveaha/déveaa", ge:"dêuvia", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
-      { tema:"viaggi", livello:"A1", it:"aereo", en:"plane", fr:"avion", es:"avión", de:"Flugzeug", pt:"avião|aviao", ru:"самолёт", ca:"avió", cr:"aroplan, aparechi", ge:"arioplaan/arioplân", ko:"비행기", ar:"طائرة", zh:"飞机", ja:"飛行機", ia:"avion", grc:"ἀεροπλάνον", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g,cr:g", nt:["mn"] },
+      { tema:"viaggi", livello:"A1", it:"aereo", en:"plane", fr:"avion", es:"avión", de:"Flugzeug", pt:"avião|aviao", ru:"самолёт", ca:"avió", cr:"aroplan, aparechi", ge:"arioplaan/arioplân, aeroplan", ko:"비행기", ar:"طائرة", zh:"飞机", ja:"飛行機", ia:"avion", grc:"ἀεροπλάνον", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g,cr:g", nt:["mn"] },
       { tema:"luoghi", livello:"A1", it:"aeroporto", en:"airport", fr:"aéroport", es:"aeropuerto", de:"Flughafen", pt:"aeroporto", ru:"аэропорт", ca:"aeroport", ge:"ariuportu, aeruportu/arioporto, aeroporto", ko:"공항", ar:"مطار", zh:"机场", ja:"空港", ia:"aeroporto", la:"aeroportus", grc:"ἀεροδρόμιο", nt:["sp","mn"], src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"natura", livello:"A2", it:"afa", en:"sultry heat", sp:"sòfego", mn:"soofegu/sòfégu", cr:"sofog, calig', fagonz'a", ge:"soffoco, macaia", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
       { tema:"verbi", livello:"B1", it:"affettare", en:"slice", fr:"trancher", es:"rebanar", de:"schneiden", pt:"fatiar", sp:"fetàaae/fetae", mn:"tagiaa a fete", cr:"aftar", ge:"taggia a fette", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,cr:g" },
@@ -2524,7 +2527,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"cibo", livello:"A2", it:"alga", en:"seaweed", sp:"àrghena/àrghena", mn:"erbadémaa", cr:"aliga", ge:"alga, aiga", verif:"mn:g,sp:g,ge:g" },
       { tema:"aggettivi", livello:"B1", it:"allampanato", en:"lanky", sp:"lünganiòn, pertegòn/lüngagnón|pertegón", mn:"lüngagnùn", cr:"alampanat", ge:"lüngagnon", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
       { tema:"verbi", livello:"A2", it:"allargare", en:"to widen", sp:"slargaae/slargae", mn:"slargaaa/zlargaa|slargaa", cr:"slargar, arslargar", ge:"inlarghî", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g" },
-      { tema:"casa", livello:"A2", it:"allarme|sveglia", en:"alarm", mn:"alarmu", cr:"alarm", ge:"alarme/alârme", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g,mn:g" },
+      { tema:"casa", livello:"A2", it:"allarme|sveglia", en:"alarm", mn:"alarmu", cr:"alarm", ge:"alarme/allarme", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g,mn:g" },
       { tema:"sport", livello:"A2", it:"allenamento", en:"training", fr:"entraînement", es:"entrenamiento", de:"Training", pt:"treino", sp:"alenamento", mn:"alenaméntu", cr:"alenament", ge:"alenamentu/alenaménto", ko:"훈련", ar:"تدريب", zh:"训练", ja:"トレーニング", ia:"trainamento", verif:"mn:g,sp:g,ge:g" },
       { tema:"salute", livello:"B1", it:"allergia", en:"allergy", sp:"alergîa", mn:"alergîa", cr:"alergîa", ge:"alergîa", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"animali", livello:"A2", it:"allodola", en:"lark", sp:"lòdoa, pitornèla, mignarda, capelón/lòdoa| pitornèla| mignarda|capelón", mn:"luduun", cr:"lodna, mignarda", ge:"lödoa", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g,sp:g" },
@@ -2701,7 +2704,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"astratti", livello:"A2", it:"bisogno", en:"need", sp:"besogno", mn:"besugnu/bezugnu", cr:"bsogn", ge:"bixêugno", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g,cr:g", ro:"nevoie" },
       { tema:"verbi", livello:"B1", it:"bisticciare", en:"argue", sp:"ratelae", mn:"ratelaa/ràtélaa", cr:"raht dar/rat'dar", ge:"rattellàa/rattellâ", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g,sp:g,ge:g" },
       { tema:"aggettivi", livello:"B1", it:"bizzarro", en:"bizarre", es:"bizarro", pt:"bizarro", sp:"bizàro", cr:"bizar", ge:"bizäro", src:{"mn":"🤖 IA","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:y,sp:g,ge:g,cr:g", nt:["mn"] },
-      { tema:"aggettivi", livello:"B1", it:"bloccato", en:"stuck", fr:"coincé|bloqué", es:"atascado", de:"feststeckend", pt:"preso|bloqueado", ru:"застрявший", ca:"encallat", sp:"bloccà/blocá", cr:"blocat", ge:"bloccâ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,cr:g", nt:["mn"] },
+      { tema:"aggettivi", livello:"B1", it:"bloccato", en:"stuck", fr:"coincé|bloqué", es:"atascado", de:"feststeckend", pt:"preso|bloqueado", ru:"застрявший", ca:"encallat", sp:"bloccà/blocá", cr:"blocat", ge:"bloccou", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,cr:g", nt:["mn"] },
       { tema:"aggettivi", livello:"A1", it:"blu", en:"blue", fr:"bleu", es:"azul", de:"blau", pt:"azul", ru:"синий|голубой", ca:"blau", sp:"ble", mn:"blë", cr:"blu", ge:"bleu", ko:"파란", ar:"أزرق", zh:"蓝色", ja:"青", ia:"blau", la:"caeruleus", grc:"κυανός", verif:"mn:g,cr:g", ro:"albastru" },
       { tema:"corpo", livello:"A1", it:"bocca", en:"mouth", fr:"bouche", es:"boca", de:"Mund", pt:"boca", ru:"рот", ca:"boca", sp:"booca/boca", mn:"buca", cr:"boca", ge:"bocca", ko:"입", ar:"فم", zh:"嘴", ja:"口", ia:"bucca", la:"os", grc:"στόμα", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g,ge:g,sp:g" },
       { tema:"oggetti", livello:"A2", it:"boccia", en:"ball", fr:"boule", es:"bola", de:"Ball", pt:"bola", sp:"bocia/bòcia", mn:"bocia/bòcia", cr:"bocia", ge:"bòccia", verif:"mn:g,sp:g,cr:g" },
@@ -3039,7 +3042,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"giorni", livello:"A1", it:"domenica", en:"Sunday", fr:"dimanche", es:"domingo", de:"Sonntag", pt:"domingo", ru:"воскресенье", ca:"diumenge", sp:"domeénega/domenega", mn:"duménega/dumenega", cr:"domen'ca", ge:"domenega", ko:"일요일", ar:"الأحد", zh:"星期日", ja:"日曜日", ia:"dominica", la:"dies Solis", grc:"Κυριακή", verif:"mn:g,sp:g,cr:g", ro:"duminică" },
       { tema:"persone", livello:"A1", it:"donna", en:"woman", fr:"femme", es:"mujer", de:"Frau", pt:"mulher", sp:"dòna", mn:"dona/dòna", cr:"dona", ge:"donna/dónna", ko:"여자", ar:"امرأة", zh:"女人", ja:"女性", ia:"femina", la:"femina", grc:"γυνή", verif:"sp:g,ge:g,mn:g", ro:"femeie" },
       { tema:"animali", livello:"A2", it:"donnola", en:"weasel", sp:"bèloa", mn:"bèlua", cr:"bdera", ge:"belloa ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"tempo", livello:"A1", it:"dopo", en:"after", ru:"после", sp:"dopo", mn:"dopu", cr:"dop", ge:"dapeu , dòppo", verif:"mn:g" },
+      { tema:"tempo", livello:"A1", it:"dopo", en:"after", ru:"после", sp:"dopo", mn:"dopu", cr:"dop", ge:"dapeu , dòppo, apreuvo", verif:"mn:g" },
       { tema:"istruzioni", livello:"A2", it:"dopo i pasti", en:"after meals", fr:"après les repas", es:"después de las comidas", de:"nach den Mahlzeiten", pt:"após as refeições|apos as refeicoes", ca:"després dels àpats", ko:"식사 후", ar:"بعد الوجبات", zh:"饭后", ja:"食後", nt:["mn"] },
       { tema:"numeri", livello:"A1", it:"doppio", en:"double", sp:"doccio/dócio", mn:"duciu", cr:"dopi, dò", ge:"doggio", src:{"mn":"🤖 IA"}, verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"dormire", en:"sleep", ru:"спать", ca:"dormir", sp:"dormie, polae", mn:"durmii, pulaa", cr:"durmir", ge:"dormii/dormi", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g", ro:"a dormi" },
@@ -3304,7 +3307,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A1", it:"lavare", en:"wash", fr:"laver", es:"lavar", de:"waschen", pt:"lavar", ru:"мыть", ca:"rentar", sp:"lavahe/lavae", mn:"lavaa", cr:"lavar", ge:"lavâ ", verif:"sp:g" },
       { tema:"verbi", livello:"A2", it:"lavorare|lavoro", en:"work", fr:"travailler", es:"trabajar", de:"arbeiten", pt:"trabalhar", ru:"работать", ca:"treballar", sp:"travagiaae/travagiae| lavoae,travagiae", mn:"travagiaa/travagiaa", cr:"lavorar", ge:"travaggiâ, louâ", ko:"일하다", ar:"يعمل", zh:"工作", ja:"働く", ia:"laborar", verif:"sp:g,mn:g" },
       { tema:"lavoro", livello:"A2", it:"lavoro", en:"work|job", fr:"travail", es:"trabajo", de:"Arbeit", pt:"trabalho", sp:"travagio, lavòo", mn:"travagiu", cr:"lavor", ge:"travaggio ", ko:"일", ar:"عمل", zh:"工作", ja:"仕事", ia:"labor", la:"labor", grc:"ἐργασία", verif:"sp:g,mn:g" },
-      { tema:"astratti", livello:"B1", it:"legge", en:"law", fr:"loi", es:"ley", de:"Gesetz", pt:"lei", sp:"lège", mn:"lëge", cr:"leza", ge:"lezze", ko:"법", ar:"قانون", zh:"法律", ja:"法", ia:"lege", la:"lex", grc:"νόμος", verif:"sp:g" },
+      { tema:"astratti", livello:"B1", it:"legge", en:"law", fr:"loi", es:"ley", de:"Gesetz", pt:"lei", sp:"lège", mn:"lëge", cr:"leza", ge:"lezze", ko:"법", ar:"قانون", zh:"法律", ja:"法", ia:"lege", la:"lex", grc:"νόμος", verif:"sp:g,ge:g" },
       { tema:"verbi", livello:"A2", it:"leggere", en:"read", fr:"lire", es:"leer", de:"lesen", pt:"ler", ru:"читать", ca:"llegir", sp:"lèze, lèże", mn:"lèze", cr:"lezr", ge:"lèzze/lezze", ko:"읽다", ar:"يقرأ", zh:"读", ja:"読む", ia:"leger", la:"legere", grc:"ἀναγιγνώσκειν", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g", ro:"a citi" },
       { tema:"natura", livello:"A2", it:"legno|bosco", en:"wood", fr:"bois", es:"madera|bosque", de:"Holz|Wald", pt:"madeira|bosque", ru:"дерево|лес", ca:"fusta|bosc", sp:"legno", mn:"legnu", cr:"legn", ge:"legno", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
       { tema:"animali", livello:"A1", it:"lepre", en:"hare", sp:"lévoa, légoa", mn:"glieua", cr:"lepra", ge:"levre", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
@@ -3473,7 +3476,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"corpo", livello:"A1", it:"orecchio|orecchia", en:"ear", fr:"oreille", es:"oreja", de:"Ohr", pt:"ouvido", ru:"ухо", ca:"orella", sp:"oecia", mn:"ùëcia", cr:"orec'", ge:"oegia", ko:"귀", ar:"أذن", zh:"耳朵", ja:"耳", verif:"mn:g" },
       { tema:"aggettivi", livello:"B1", it:"orgoglioso", en:"proud", fr:"fier", es:"orgulloso", de:"stolz", pt:"orgulhoso", ca:"orgullós", sp:"orgogioso", ge:"pin d’orgheuggio ", ko:"자랑스러운", ar:"فخور", zh:"自豪", ja:"誇りに思う", ia:"superbe", la:"superbus", grc:"ὑπερήφανος", verif:"sp:g" },
       { tema:"animali", livello:"A2", it:"orso", en:"bear", fr:"ours", es:"oso", de:"Bär", pt:"urso", ru:"медведь", ca:"ós", sp:"orso", mn:"ùrsu", cr:"ors'", ge:"orso", ko:"곰", ar:"دب", zh:"熊", ja:"クマ", ia:"urso", la:"ursus", grc:"ἄρκτος", verif:"sp:g" },
-      { tema:"luoghi", livello:"A1", it:"ospedale", en:"hospital", fr:"hôpital", es:"hospital", de:"Krankenhaus", pt:"hospital", ru:"больница", ca:"hospital", sp:"spedào", mn:"spedàa", cr:"spdal", ge:"ospiâ", ko:"병원", ar:"مستشفى", zh:"医院", ja:"病院", ia:"hospital", verif:"sp:g,mn:g", ro:"spital" },
+      { tema:"luoghi", livello:"A1", it:"ospedale", en:"hospital", fr:"hôpital", es:"hospital", de:"Krankenhaus", pt:"hospital", ru:"больница", ca:"hospital", sp:"spedào", mn:"spedàa", cr:"spdal", ge:"ospiâ|uspiâ", ko:"병원", ar:"مستشفى", zh:"医院", ja:"病院", ia:"hospital", verif:"sp:g,mn:g", ro:"spital" },
       { tema:"corpo", livello:"A2", it:"osso", en:"bone", fr:"os", es:"hueso", de:"Knochen", pt:"osso", sp:"osso", mn:"ossu", cr:"os'", ge:"òsso", ko:"뼈", ar:"عظمة", zh:"骨头", ja:"骨", ia:"osso", la:"os", grc:"ὀστέον", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
       { tema:"luoghi", livello:"A2", it:"osteria", en:"tavern", sp:"ostaiì'a/ostaìa", mn:"ùstaia", cr:"ustaria", ge:"ostaia", verif:"sp:g,cr:g" },
       { tema:"numeri", livello:"A1", it:"ottanta|80", en:"eighty", fr:"quatre-vingts", es:"ochenta", de:"achtzig", pt:"oitenta", ru:"восемьдесят", ca:"vuitanta", sp:"otanta|80", mn:"utànta", ge:"òtànta", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
@@ -3626,7 +3629,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"tempo", livello:"A1", it:"prima", en:"before|earlier", fr:"avant", de:"vorher", sp:"prima,avante", mn:"prima", cr:"prima", ge:"primma", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"istruzioni", livello:"A2", it:"prima dei pasti", en:"before meals", fr:"avant les repas", es:"antes de las comidas", de:"vor den Mahlzeiten", pt:"antes das refeições|antes das refeicoes", ca:"abans dels àpats", ko:"식사 전", ar:"قبل الوجبات", zh:"饭前", ja:"食前" },
       { tema:"natura", livello:"A1", it:"primavera", en:"spring", fr:"printemps", es:"primavera", de:"Frühling", pt:"primavera", ru:"весна", ca:"primavera", sp:"primavea", mn:"primavea", cr:"primavera", ge:"primavêia", ko:"봄", ar:"ربيع", zh:"春天", ja:"春", ia:"primavera", la:"ver", grc:"ἔαρ", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
-      { tema:"numeri", livello:"A1", it:"primo", en:"first", fr:"premier", es:"primero", de:"erste", pt:"primeiro", sp:"primo|priméo", mn:"primu", cr:"prim", ge:"primmo", ia:"prime", la:"primus", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g", ro:"primul" },
+      { tema:"numeri", livello:"A1", it:"primo", en:"first", fr:"premier", es:"primero", de:"erste", pt:"primeiro", sp:"primo|priméo", mn:"primu", cr:"prim", ge:"primmo", ia:"prime", la:"primus", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g", ro:"primul" },
       { tema:"persone", livello:"A2", it:"principiante", en:"beginner", fr:"débutant", es:"principiante", de:"Anfänger", pt:"principiante", ru:"начинающий", ca:"principiant", sp:"prensipiante", ge:"prinçipiante" },
       { tema:"farmaci", livello:"B2", it:"principio attivo", en:"active ingredient", fr:"principe actif", es:"principio activo", de:"Wirkstoff", pt:"princípio ativo|principio ativo", ca:"principi actiu", cr:"prnz'ipi ativ", ko:"활성 성분", ar:"المادة الفعالة", zh:"活性成分", ja:"有効成分" },
       { tema:"farmaci", livello:"B1", it:"probiotico", en:"probiotic", fr:"probiotique", es:"probiótico", de:"Probiotikum", pt:"probiótico|probiotico", ru:"пробиотик", ca:"probiòtic", ko:"프로바이오틱스", ar:"بروبيوتيك", zh:"益生菌", ja:"プロバイオティクス" },
@@ -3937,7 +3940,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"natura", livello:"A1", it:"tempo", en:"weather", fr:"temps", es:"tiempo", de:"Wetter", pt:"tempo", ru:"погода", ca:"temps", sp:"tenpo", mn:"tempu", cr:"tenp", ge:"tempu/tempo", verif:"mn:g" },
       { tema:"natura", livello:"A2", it:"temporale", en:"thunderstorm", fr:"orage|tempête", es:"tormenta", de:"Gewitter", pt:"tempestade", ru:"буря|гроза", ca:"tempesta", sp:"tenporào", cr:"t'nporal", ge:"borrasca" },
       { tema:"sport", livello:"A2", it:"tennis", en:"tennis", fr:"tennis", es:"tenis", de:"Tennis", pt:"tênis|tenis", ru:"теннис", ca:"tenis", ko:"테니스", ar:"تنس", zh:"网球", ja:"テニス", ia:"tennis" },
-      { tema:"salute", livello:"B1", it:"termometro", en:"thermometer", fr:"thermomètre", es:"termómetro", de:"Thermometer", pt:"termômetro|termometro", ca:"termòmetre", ge:"termometro", ko:"체온계", ar:"ميزان الحرارة", zh:"体温计", ja:"体温計" },
+      { tema:"salute", livello:"B1", it:"termometro", en:"thermometer", fr:"thermomètre", es:"termómetro", de:"Thermometer", pt:"termômetro|termometro", ca:"termòmetre", ge:"termometro", ko:"체온계", ar:"ميزان الحرارة", zh:"体温计", ja:"体温計", verif:"ge:g" },
       { tema:"casa", livello:"A1", it:"terrazza", en:"terrace", sp:"teràssa", mn:"terassa/terassa", cr:"teraz", ge:"terrassa/terràssa", verif:"sp:g,mn:g" },
       { tema:"numeri", livello:"A1", it:"terzo", en:"third", fr:"troisième", es:"tercero", de:"dritte", pt:"terceiro", ru:"третий", ca:"tercer", sp:"tèrso", mn:"tèrsu", ge:"tèrso", ko:"세 번째", ar:"الثالث", zh:"第三", ja:"三番目", ia:"tertie", la:"tertius", grc:"τρίτος", src:{"mn":"🤖 IA"}, verif:"mn:g", ro:"al treilea" },
       { tema:"corpo", livello:"A1", it:"testa", en:"head", fr:"tête", es:"cabeza", de:"Kopf", pt:"cabeça|cabeca", ru:"голова", ca:"cap", sp:"testa", mn:"testa", cr:"testa", ge:"testa", ko:"머리", ar:"رأس", zh:"头", ja:"頭", ia:"testa", la:"caput", grc:"κεφαλή", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g,cr:g" },
@@ -4201,7 +4204,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 677;
+const VOC_VERSION = 678;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
