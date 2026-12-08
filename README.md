@@ -174,7 +174,7 @@ The vocabulary draws on a combination of printed sources, online dictionaries, a
 
 **🪨 Carrarino**
 - *'L Cararin*, Auda Fucigna — primary source.
-- *Dizionario (del Partigiano)*, Enzo Marco.
+- *Dizionario (del Partigiano) Italiano Carrarino*, Enzo Marco.
 
 **🏛️ Genoese**
 - Online dictionary and verb conjugator of the **Conseggio Ligure** ([conseggio-ligure.org](https://conseggio-ligure.org/dicionaio)).
