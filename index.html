@@ -3466,7 +3466,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"odorare|odore", en:"smell", fr:"sentir|odeur", es:"oler|olor", de:"riechen|Geruch", pt:"cheirar|cheiro", ru:"нюхать|запах", ca:"olorar|olor", sp:"odoàae/odoae", mn:"uduàa/ùduaa", cr:"odorar", verif:"mn:g" },
       { tema:"tempo", livello:"A1", it:"oggi", en:"today", sp:"anchè", mn:"anchè", cr:"ozi", ge:"ancheu", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g,cr:g", ro:"azi" },
       { tema:"cibo", livello:"A1", it:"olio", en:"oil", sp:"eio/èio", mn:"eyou/èiu", cr:"oli", ge:"eyou/euio", verif:"mn:g" },
-      { tema:"cibo", livello:"A1", it:"oliva", en:"olive", sp:"oìva", mn:"ujiva/uìva", cr:"uliva", ge:"oiva", verif:"mn:g,sp:g" },
+      { tema:"cibo", livello:"A1", it:"oliva", en:"olive", fr:"olive", de:"Olive", pt:"azeitona", sp:"oìva", mn:"ujiva/uìva", cr:"uliva", ge:"oiva", verif:"mn:g,sp:g" },
       { tema:"corpo", livello:"B1", it:"ombelico", en:"navel", fr:"nombril", es:"ombligo", de:"Nabel", pt:"umbigo", sp:"lopìn| onbrisàlo", mn:"umbrisale, lupìn", cr:"'nbdic", ge:"ombrissallo", verif:"mn:g" },
       { tema:"natura", livello:"A2", it:"ombra", en:"shadow", fr:"ombre", es:"sombra", de:"Schatten", pt:"sombra", ru:"тень", ca:"ombra", sp:"onbêa", mn:"umbra", cr:"onbra", ge:"ombra", ko:"그림자", ar:"ظل", zh:"阴影", ja:"影", ia:"umbra", la:"umbra", grc:"σκιά", verif:"mn:g,ge:g" },
       { tema:"oggetti", livello:"A2", it:"ometto |gruccia| appendiabiti", en:"clothes hanger|coat hanger", fr:"cintre", es:"percha", de:"Kleiderbügel|Kleiderhaken", pt:"cabide", ca:"penjador", sp:"ométo", mn:"umettu/umëtu", cr:"omet", ge:"ommetto", src:{"mn":"🤖 IA"}, verif:"mn:g", ro:"umeraș" },
@@ -3836,7 +3836,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"natura", livello:"A2", it:"siccità", en:"drought", fr:"sécheresse", es:"sequía", de:"Dürre", pt:"seca", ru:"засуха", ca:"sequera|secada", mn:"sütagia", cr:"as'utor, sec, ars", ge:"seçia", ko:"가뭄", ar:"جفاف", zh:"干旱", ja:"干ばつ", ia:"siccitate", la:"siccitas", grc:"αὐχμός", nt:["sp"] },
       { tema:"emotivi", livello:"A1", it:"sicuro", en:"sure|safe", fr:"sûr", es:"seguro", de:"sicher", pt:"seguro", ca:"segur", sp:"següo", mn:"següü", cr:"sicur", ge:"seguo", verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"significare", en:"mean that", fr:"vouloir dire", es:"significar", de:"bedeuten", pt:"significar", ca:"significar", ge:"scignificâ", nt:["sp"] },
-      { tema:"dialogo", livello:"A1", it:"silenzio!", en:"Silence!", sp:"silensio", mn:"silënsciu", cr:"ziti e mosca!", ge:"scilençio!", verif:"sp:g" },
+      { tema:"dialogo", livello:"A1", it:"silenzio!", en:"Silence!", sp:"silensio!", mn:"silënsciu", cr:"silenzi!", ge:"scilençio!", verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"sincero", en:"sincere", fr:"sincère", es:"sincero", de:"aufrichtig", pt:"sincero", ca:"sincer", sp:"sinceo", mn:"sinciéu", ge:"sccetto, franco", verif:"mn:g" },
       { tema:"mestieri", livello:"A2", it:"sindaco", en:"mayor", fr:"maire", es:"alcalde", de:"Bürgermeister", pt:"prefeito", ca:"alcalde", sp:"sindico| séndico/sindicoséndico", mn:"sìndicu", ge:"scindaco", verif:"mn:g" },
       { tema:"salute", livello:"B1", it:"siringa", en:"syringe", fr:"seringue", es:"jeringa", de:"Spritze", pt:"seringa", ca:"xeringa", ge:"sciringa", ko:"주사기", ar:"حقنة", zh:"注射器", ja:"注射器", ia:"syringa", nt:["sp"] },
@@ -4206,7 +4206,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 680;
+const VOC_VERSION = 681;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
