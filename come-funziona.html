@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Come funziona LinguaeQuiz — Quiz gratuito di vocabolario in più lingue e dialetti</title>
+  <meta name="description" content="LinguaeQuiz è un quiz di vocabolario gratuito per allenarsi in più lingue insieme, con un'attenzione speciale ai dialetti spezzino, manarolese, carrarino e genovese. Ripetizione dilazionata, lettura guidata di brevi storie, correzioni con l'IA."/>
+  <meta name="keywords" content="imparare le lingue, quiz di vocabolario, ripetizione dilazionata, dialetto spezzino, dialetto manarolese, dialetto carrarino, dialetto genovese, gratis, IA"/>
+  <meta property="og:title" content="Come funziona LinguaeQuiz"/>
+  <meta property="og:description" content="Il quiz di vocabolario in cui ti alleni in tante lingue insieme. Gratuito, senza account, con un'attenzione speciale ai dialetti."/>
+  <meta property="og:url" content="https://linguaequiz.com/come-funziona.html"/>
+  <link rel="canonical" href="https://linguaequiz.com/come-funziona.html"/>
+  <link rel="alternate" hreflang="it" href="https://linguaequiz.com/come-funziona.html"/>
+  <link rel="alternate" hreflang="en" href="https://linguaequiz.com/how-it-works.html"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:#09090b;color:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6}
+    a{color:#38bdf8;text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .hero{text-align:center;padding:60px 24px 48px;max-width:640px;margin:0 auto}
+    .hero h1{font-size:2.2rem;font-weight:900;letter-spacing:-0.02em;margin-bottom:8px}
+    .hero p{color:#94a3b8;font-size:1.05rem;margin-bottom:28px}
+    .cta{display:inline-block;background:#0ea5e9;color:#fff;font-weight:700;padding:14px 32px;border-radius:16px;font-size:1.05rem;transition:background 0.2s}
+    .cta:hover{background:#0284c7;text-decoration:none}
+
+    .section{max-width:640px;margin:0 auto;padding:0 24px 48px}
+    .section h2{font-size:1.3rem;font-weight:800;margin-bottom:16px;color:#fff}
+    .section .lead{color:#94a3b8;font-size:0.95rem;margin-bottom:20px}
+    .card{background:#18181b;border:1px solid #27272a;border-radius:20px;padding:20px 24px;margin-bottom:16px}
+    .card-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+    .card-icon{font-size:1.8rem;min-width:40px;text-align:center}
+    .card-title{font-weight:700;font-size:1rem;color:#fff}
+    .card p{color:#94a3b8;font-size:0.92rem}
+    .card p + p{margin-top:10px}
+
+    .highlight{background:#0c1a2e;border:2px solid #0369a1;border-radius:20px;padding:24px;margin:0 24px 48px;max-width:592px;margin-left:auto;margin-right:auto}
+    .highlight h2{color:#38bdf8;font-size:1.2rem;font-weight:800;margin-bottom:8px}
+    .highlight p{color:#7dd3fc;font-size:0.95rem}
+    .highlight p + p{margin-top:10px}
+
+    .dialect-section{background:#1a0f1f;border:2px solid #7c3aed;border-radius:20px;padding:24px;margin:0 24px 48px;max-width:592px;margin-left:auto;margin-right:auto}
+    .dialect-section h2{color:#a78bfa;font-size:1.2rem;font-weight:800;margin-bottom:8px}
+    .dialect-section p{color:#c4b5fd;font-size:0.95rem}
+    .dialect-section p + p{margin-top:10px}
+    .dialect-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;margin-bottom:14px}
+    .dialect-badge{background:#2e1065;border:1px solid #5b21b6;border-radius:10px;padding:6px 12px;font-size:0.85rem;color:#ddd6fe}
+    .contribute-cta{display:inline-block;background:#7c3aed;color:#fff;font-weight:700;padding:10px 22px;border-radius:12px;font-size:0.9rem;margin-top:6px}
+    .contribute-cta:hover{background:#6d28d9;text-decoration:none}
+
+    .modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:0}
+    @media(max-width:480px){.modes{grid-template-columns:1fr}}
+    .mode{background:#18181b;border:1px solid #27272a;border-radius:14px;padding:14px 16px}
+    .mode-name{font-weight:700;font-size:0.95rem;color:#fff;margin-bottom:4px}
+    .mode-desc{font-size:0.83rem;color:#71717a}
+
+    .intervals{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+    .interval-pill{background:#0f172a;border:1px solid #1e3a5f;border-radius:999px;padding:4px 12px;font-size:0.8rem;color:#7dd3fc;font-weight:600}
+
+    .langs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .lang-badge{background:#18181b;border:1px solid #27272a;border-radius:10px;padding:6px 12px;font-size:0.85rem;color:#e2e8f0}
+    .lang-group-title{font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:#52525b;margin-top:14px;margin-bottom:6px;font-weight:700}
+    .lang-group-title:first-child{margin-top:0}
+
+    .ai-providers{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .ai-badge{background:#0c1a2e;border:1px solid #1e3a5f;border-radius:10px;padding:6px 12px;font-size:0.85rem;color:#7dd3fc;font-weight:600}
+
+    footer{text-align:center;padding:32px 24px 48px;color:#52525b;font-size:0.85rem}
+    footer a{color:#52525b}
+    .footer-links{display:flex;justify-content:center;gap:20px;margin-bottom:12px;flex-wrap:wrap}
+    .lang-switch{max-width:640px;margin:0 auto;padding:16px 24px 0;text-align:right;font-size:0.85rem}
+    .lang-switch a{color:#94a3b8;border:1px solid #27272a;border-radius:999px;padding:4px 12px}
+  </style>
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-G2KYH1T350"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-G2KYH1T350');
+  </script>
+</head>
+<body>
+
+<!-- Versione italiana di how-it-works.html: le due pagine vanno tenute allineate
+     (tests/comeFunziona.test.mjs controlla fonti, ringraziamenti e link reciproci) -->
+<div class="lang-switch"><a href="how-it-works.html" hreflang="en" lang="en">🇬🇧 Read in English</a></div>
+
+<!-- HERO -->
+<div class="hero">
+  <div style="font-size:3rem;margin-bottom:16px">🌍</div>
+  <h1>LinguaeQuiz</h1>
+  <p>Un allenatore di vocabolario gratuito con cui puoi esercitarti in <strong style="color:#fff">più lingue contemporaneamente</strong> — una vera palestra per il cervello — con un'attenzione speciale ai dialetti regionali a rischio di scomparsa.</p>
+  <a href="https://linguaequiz.com" class="cta">Inizia gratis →</a>
+</div>
+
+<!-- SIGNATURE FEATURE: MULTI-LANGUAGE -->
+<div class="highlight">
+  <h2>🧠 Allena il cervello con tante lingue insieme</h2>
+  <p>La maggior parte delle app ti chiude in una sola coppia di lingue. LinguaeQuiz ti permette di attivare tutte le lingue che vuoi e di metterti alla prova su tutte nella stessa sessione.</p>
+  <p>Vedere come la stessa idea si dice in italiano, francese, spagnolo, tedesco e portoghese tutto insieme è un modo diverso di imparare — più vicino a come funziona davvero la mente di un poliglotta. I contrasti rendono visibili gli schemi: falsi amici, radici comuni, differenze sorprendenti. È esercizio di vocabolario e linguistica comparata in un colpo solo.</p>
+</div>
+
+<!-- DIALECTS: SIGNATURE FOCUS -->
+<div class="dialect-section">
+  <h2>🏛 Una casa per i dialetti</h2>
+  <p>LinguaeQuiz è una delle pochissime app che prende sul serio i dialetti a rischio di scomparsa. Nata nel Golfo della Spezia, comprende il vocabolario in <strong>spezzino</strong>, <strong>manarolese</strong>, <strong>carrarino</strong> e <strong>genovese</strong> — accanto a decine di grandi lingue del mondo.</p>
+  <p>Sono parlate che ogni anno conoscono sempre meno persone. Portarle in un'app moderna — con audio, ripetizione dilazionata e quiz — è un piccolo contributo per tenerle vive.</p>
+  <div class="dialect-list">
+    <span class="dialect-badge">⚓ Spezzino</span>
+    <span class="dialect-badge">🏖️ Manarolese</span>
+    <span class="dialect-badge">🪨 Carrarino</span>
+    <span class="dialect-badge">🏛️ Genovese</span>
+  </div>
+  <p style="margin-top:14px">Puoi sfogliare tutto il vocabolario dialettale — con ricerca e audio — nel <a href="https://linguaequiz.com/dialetti.html">glossario dei dialetti online</a>, oppure nelle pagine dedicate: <a href="https://linguaequiz.com/dialetto-spezzino.html">spezzino</a>, <a href="https://linguaequiz.com/dialetto-manarolese.html">manarolese</a>, <a href="https://linguaequiz.com/dialetto-carrarino.html">carrarino</a>, <a href="https://linguaequiz.com/dialetto-genovese.html">genovese</a>.</p>
+  <p style="margin-top:14px"><strong style="color:#fff">Parli un dialetto?</strong> Puoi proporre parole ed espressioni direttamente dalla pagina del glossario: verranno controllate e aggiunte al dizionario comune. Aiutaci a conservare quello che altrimenti andrebbe perso.</p>
+  <a href="https://linguaequiz.com/dialetti.html" class="contribute-cta">🌱 Contribuisci con il tuo dialetto →</a>
+</div>
+
+<!-- HOW IT WORKS: SPACED REPETITION -->
+<div class="section">
+  <h2>Come si impara</h2>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🎯</span>
+      <span class="card-title">Ripetizione dilazionata (SM-2)</span>
+    </div>
+    <p>LinguaeQuiz usa la stessa famiglia di algoritmi di Anki e SuperMemo. Ogni parola ha un livello da 0 a 7. Se la indovini, l'intervallo prima che ricompaia cresce in modo esponenziale — da 1 giorno fino a 6 mesi. Se la sbagli, torna subito. Dopo qualche sessione l'app sa quali parole ti danno più difficoltà e si concentra su quelle.</p>
+    <div class="intervals">
+      <span class="interval-pill">Liv 0: oggi</span>
+      <span class="interval-pill">Liv 1: +1 giorno</span>
+      <span class="interval-pill">Liv 2: +3 giorni</span>
+      <span class="interval-pill">Liv 3: +7 giorni</span>
+      <span class="interval-pill">Liv 4: +14 giorni</span>
+      <span class="interval-pill">Liv 5: +30 giorni</span>
+      <span class="interval-pill">Liv 6: +90 giorni</span>
+      <span class="interval-pill">Liv 7: +180 giorni</span>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">📈</span>
+      <span class="card-title">Si sblocca un livello alla volta (QCER)</span>
+    </div>
+    <p>All'inizio vedi solo il vocabolario A1. Man mano che migliori, le parole A2, B1 e B2 arrivano gradualmente. Non vieni mai sommerso: l'app aspetta che tu abbia consolidato le basi prima di alzare l'asticella.</p>
+    <p>Anche le modalità più difficili all'inizio sono bloccate. Accumulando parole imparate in quelle più facili, i livelli successivi si sbloccano da soli — così vieni accompagnato lungo il percorso, fino al Quiz finale al Liv 9.</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">📖</span>
+      <span class="card-title">Lettura guidata</span>
+    </div>
+    <p>Brevi storie lette frase per frase, con audio e traduzione a portata di dito. Tocca una parola qualsiasi per una spiegazione immediata — dal vocabolario dell'app, oppure dall'IA quando la parola non c'è ancora. Le storie ci sono nelle grandi lingue <em>e nei dialetti</em>, e puoi anche incollare testi tuoi, privati, per leggerli con gli stessi strumenti.</p>
+    <p><a href="https://linguaequiz.com/storie.html">Sfoglia la raccolta di storie →</a></p>
+  </div>
+</div>
+
+<!-- AI FEATURES -->
+<div class="section">
+  <h2>Esercizi con l'IA (facoltativi)</h2>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">✨</span>
+      <span class="card-title">Frase libera</span>
+    </div>
+    <p>Oltre alle singole parole, LinguaeQuiz ti fa scrivere una frase libera nella lingua che stai studiando e te la corregge subito, spiegandoti gli errori. Un modo rapido per passare dal conoscere le parole all'usarle davvero.</p>
+    <p>Nella Lettura guidata l'IA spiega anche le parole che tocchi e che non sono ancora nel vocabolario dell'app — significato e uso, nel contesto della frase.</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🔑</span>
+      <span class="card-title">Usa la tua chiave IA</span>
+    </div>
+    <p>Le funzioni con l'IA funzionano con una tua chiave personale di uno dei principali fornitori. Scegli tu il fornitore, controlli tu la spesa, e le chiavi non lasciano mai il tuo dispositivo: restano solo nel tuo browser. Quasi tutti i fornitori hanno piani gratuiti generosi, che bastano per mesi di uso normale.</p>
+    <div class="ai-providers">
+      <span class="ai-badge">⚡ Groq</span>
+      <span class="ai-badge">💎 Gemini</span>
+      <span class="ai-badge">🤖 Anthropic</span>
+      <span class="ai-badge">🧠 OpenAI</span>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ MODES -->
+<div class="section">
+  <h2>9 modalità di studio, dalla più facile alla più impegnativa</h2>
+  <p class="lead">Le modalità sono pensate come un percorso. Comincia da quelle più facili, sali fino alla produzione libera, e usa il Quiz finale come autovalutazione quando ti senti pronto.</p>
+  <div class="modes">
+    <div class="mode"><div class="mode-name"><span style="color:#fbbf24">Liv 0</span> · 🎯 Scelta multipla</div><div class="mode-desc">Scegli la risposta giusta fra 4 e 12 opzioni. Il numero di scelte si adatta al tuo livello, e le risposte sbagliate tornano finché non le indovini.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#fbbf24">Liv 0</span> · 📖 Lettura guidata</div><div class="mode-desc">Brevi storie frase per frase, con audio e traduzione. Tocca una parola per la spiegazione.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#7dd3fc">Liv 1</span> · ✍️ Dettato</div><div class="mode-desc">Ascolta una parola e scrivila nella stessa lingua. Allena insieme ortografia e ascolto.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#5eead4">Liv 2</span> · 🏋️ Allenamento</div><div class="mode-desc">Scrivi la traduzione. Le risposte sbagliate tornano nella stessa sessione finché non le azzecchi.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#c4b5fd">Liv 3</span> · 🎤 Risposta vocale</div><div class="mode-desc">Di' la traduzione ad alta voce. Usa il riconoscimento vocale del browser.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#fdba74">Liv 4</span> · 🎧 Ascolta e scrivi</div><div class="mode-desc">Ascolta la parola e scrivi la traduzione nell'altra lingua.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#67e8f9">Liv 5</span> · 🤖 Frase libera</div><div class="mode-desc">Scrivi una frase libera nella lingua che studi. L'IA la corregge e ti spiega gli errori.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#fca5a5">Liv 7</span> · ⚡ Non-stop</div><div class="mode-desc">Vai avanti fino al primo errore. Batti il tuo record.</div></div>
+    <div class="mode"><div class="mode-name"><span style="color:#fcd34d">Liv 9</span> · 🎯 Quiz</div><div class="mode-desc">La prova finale. Scrivi la traduzione senza aiuti — un'autovalutazione onesta di quello che sai davvero.</div></div>
+  </div>
+</div>
+
+<!-- LANGUAGES -->
+<div class="section">
+  <h2>Lingue e dialetti</h2>
+  <div class="card">
+    <p>Attiva le combinazioni che preferisci. Ogni lingua ha l'audio (dove il browser lo supporta) e un vocabolario curato dal livello A1 al B2, diviso per temi.</p>
+
+    <div class="lang-group-title">Grandi lingue</div>
+    <div class="langs">
+      <span class="lang-badge">🇮🇹 Italiano</span>
+      <span class="lang-badge">🇬🇧 Inglese</span>
+      <span class="lang-badge">🇫🇷 Francese</span>
+      <span class="lang-badge">🇪🇸 Spagnolo</span>
+      <span class="lang-badge">🇩🇪 Tedesco</span>
+      <span class="lang-badge">🇵🇹 Portoghese</span>
+      <span class="lang-badge">🇷🇺 Russo</span>
+      <span class="lang-badge">🇨🇳 Cinese</span>
+      <span class="lang-badge">🇯🇵 Giapponese</span>
+      <span class="lang-badge">🇰🇷 Coreano</span>
+      <span class="lang-badge">🇸🇦 Arabo</span>
+    </div>
+
+    <div class="lang-group-title">Lingue europee e delle comunità</div>
+    <div class="langs">
+      <span class="lang-badge">🟡🔴 Catalano</span>
+      <span class="lang-badge">🇷🇴 Rumeno</span>
+      <span class="lang-badge">🇦🇱 Albanese</span>
+    </div>
+
+    <div class="lang-group-title">Lingue classiche e artificiali</div>
+    <div class="langs">
+      <span class="lang-badge">🏛 Latino</span>
+      <span class="lang-badge">🏺 Greco antico</span>
+      <span class="lang-badge">🌐 Interlingua</span>
+    </div>
+
+    <div class="lang-group-title">Dialetti</div>
+    <div class="langs">
+      <span class="lang-badge">⚓ Spezzino</span>
+      <span class="lang-badge">🏖️ Manarolese</span>
+      <span class="lang-badge">🪨 Carrarino</span>
+      <span class="lang-badge">🏛️ Genovese</span>
+    </div>
+  </div>
+</div>
+
+<!-- SOURCES & ACKNOWLEDGEMENTS -->
+<div class="section">
+  <h2>Fonti e ringraziamenti</h2>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">📚</span>
+      <span class="card-title">Da dove vengono le parole</span>
+    </div>
+    <p>🏖️ <strong>Manarolese</strong>: <em>Abbecedario (piccola grammatica e glossario) del dialetto manarolese</em>, a cura di Nando Mauro Celsi · <em>Di chi ti è figiu? Grammatica dialettale manarolese</em>, Annetta e Angelo Riccobaldi.</p>
+    <p>⚓ <strong>Spezzino</strong>: <em>Il dialetto spezzino dalla A alla S</em>, Franco Lena · Dizionario dell'Accademia Lunigianese di Scienze "Giovanni Capellini".</p>
+    <p>🪨 <strong>Carrarino</strong>: <em>'L Cararin</em>, Auda Fucigna · <em>Dizionario (del Partigiano) Italiano Carrarino</em>, Enzo Marco.</p>
+    <p>🏛️ <strong>Genovese</strong>: dizionario online del Conseggio Ligure · corrispondenze genovesi del dizionario Capellini.</p>
+    <p>🏛 <strong>Latino, greco antico</strong>: voci provvisorie, generate con l'aiuto dell'IA.</p>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🙏</span>
+      <span class="card-title">Grazie</span>
+    </div>
+    <p>Molti di questi libri, ormai rari o fuori catalogo, sono stati prestati da persone delle comunità di Manarola e di Carrara dopo aver saputo del progetto. Un ringraziamento speciale a <strong>Donatella e Vera Bordone</strong> per il manarolese e a <strong>Michele Massa</strong> per il carrarino. Senza la loro generosità questi dialetti qui sarebbero poco più di un assaggio simbolico.</p>
+  </div>
+</div>
+
+<!-- FREE -->
+<div class="section">
+  <h2>Gratis, privato, anche offline</h2>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-icon">🔓</span>
+      <span class="card-title">Niente account. Niente installazione. Niente pubblicità.</span>
+    </div>
+    <p>Apri l'app e comincia a imparare. I progressi restano sul tuo dispositivo — niente viene caricato su un server. Puoi esportarli e importarli per passare da un dispositivo all'altro, e dopo il primo caricamento l'app funziona anche senza connessione.</p>
+  </div>
+</div>
+
+<!-- FINAL CTA -->
+<div style="text-align:center;padding:8px 24px 40px">
+  <a href="https://linguaequiz.com" class="cta">Apri LinguaeQuiz →</a>
+</div>
+
+<footer>
+  <div class="footer-links">
+    <a href="https://linguaequiz.com">linguaequiz.com</a>
+    <a href="https://linguaequiz.com/dialetti.html">Glossario dei dialetti</a>
+    <a href="https://linguaequiz.com/storie.html">Storie</a>
+    <a href="mailto:linguaequiz@gmail.com">linguaequiz@gmail.com</a>
+    <a href="https://www.facebook.com/profile.php?id=61596624927855">Facebook</a>
+    <a href="https://t.me/linguaequiz">Telegram</a>
+  </div>
+  © 2026 vecigagi · Tutti i diritti riservati
+</footer>
+
+</body>
+</html>

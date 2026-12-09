@@ -47,6 +47,10 @@ e committa i file generati. Sono **derivati**: non editarli a mano.
 
 Lo stesso comando aggiorna anche i **conteggi del `README.md`** (voci per lingua, percentuali, numero di temi, mese): stanno tra segnaposto `<!--conta:XX-->…<!--/conta-->`, `<!--perc:XX-->…<!--/perc-->`, `<!--data-->…<!--/data-->`. Il resto del README è scritto a mano. Il test `tests/readmeConteggi.test.mjs` fallisce se il README non è allineato al vocabolario. Per una lingua nuova nel README basta scrivere la riga con il segnaposto del suo codice.
 
+## Pagina "Come funziona" in due lingue
+
+`how-it-works.html` (inglese) e `come-funziona.html` (italiano) sono la stessa pagina tradotta, scritte a mano: **ogni modifica va fatta in tutte e due**. L'app sceglie la versione con `urlComeFunziona()` (italiano se la lingua dell'app è `it`, inglese altrimenti). `tests/comeFunziona.test.mjs` controlla fonti, ringraziamenti, hreflang e link reciproci.
+
 ## Vocabolario
 
 Il vocabolario è l'array `VOCABOLARIO_DEFAULT` definito dentro `index.html` (cerca `const VOCABOLARIO_DEFAULT = [`). Ogni voce è un oggetto con `tema`, `livello` e i codici lingua come chiavi (`it`, `en`, `fr`, `sp`, `mn`, `ge`, `cr`, ecc.).
