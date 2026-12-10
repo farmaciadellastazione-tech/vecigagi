@@ -10,7 +10,7 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Features
 
-- **<!--conta:totale-->1,814<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
+- **<!--conta:totale-->1,815<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
 - **17 languages + 4 regional dialects** — see the [full list](#languages) below
 - **9 study modes** with progressive unlock — from gentle multiple-choice to a final self-assessment Quiz
 - **Guided Reading** — short stories read sentence by sentence with audio and translation; tap any word for an explanation ([storie.html](https://linguaequiz.com/storie.html))
@@ -27,14 +27,14 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Languages
 
-The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->1,814<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
+The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->1,815<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
 
 ### Major languages
 
 | Language | Entries | Coverage |
 |----------|--------:|---------:|
-| 🇮🇹 Italian | <!--conta:it-->1,814<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
-| 🇬🇧 English | <!--conta:en-->1,812<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
+| 🇮🇹 Italian | <!--conta:it-->1,815<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
+| 🇬🇧 English | <!--conta:en-->1,813<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
 | 🇪🇸 Spanish | <!--conta:es-->1,313<!--/conta--> | <!--perc:es-->72%<!--/perc--> |
 | 🇫🇷 French | <!--conta:fr-->1,294<!--/conta--> | <!--perc:fr-->71%<!--/perc--> |
 | 🇩🇪 German | <!--conta:de-->1,293<!--/conta--> | <!--perc:de-->71%<!--/perc--> |
@@ -65,9 +65,9 @@ The base language is Italian. Coverage in the table below indicates how many of 
 
 | Dialect | Entries | Notes |
 |---------|--------:|-------|
-| 🏛️ Genoese | <!--conta:ge-->1,648<!--/conta--> | Genoa, Liguria |
-| ⚓ Spezzino | <!--conta:sp-->1,610<!--/conta--> | La Spezia, Liguria |
-| 🏖️ Manarolese | <!--conta:mn-->1,506<!--/conta--> | Manarola (Cinque Terre) — grown from community-lent printed sources |
+| 🏛️ Genoese | <!--conta:ge-->1,649<!--/conta--> | Genoa, Liguria |
+| ⚓ Spezzino | <!--conta:sp-->1,611<!--/conta--> | La Spezia, Liguria |
+| 🏖️ Manarolese | <!--conta:mn-->1,507<!--/conta--> | Manarola (Cinque Terre) — grown from community-lent printed sources |
 | 🪨 Carrarino | <!--conta:cr-->1,422<!--/conta--> | Carrara, Tuscany |
 
 Each dialect also has its own browsable page: [Genoese](https://linguaequiz.com/dialetto-genovese.html) · [Spezzino](https://linguaequiz.com/dialetto-spezzino.html) · [Manarolese](https://linguaequiz.com/dialetto-manarolese.html) · [Carrarino](https://linguaequiz.com/dialetto-carrarino.html).
