@@ -201,7 +201,7 @@ The Manarolese books listed in the bibliography were generously **lent or provid
 
 Without their willingness to share these increasingly rare publications — many of which are out of print and circulate primarily within the communities they document — this project would not have the depth of dialect coverage it has today. Their generosity is the single most important reason these languages are represented in a meaningful way, rather than as a small symbolic sample.
 
-Special thanks to **Donatella and Vera Bordone** for Manarolese and to **Michele Massa** for Carrarino.
+Special thanks to **Donatella Bordone and Vera Celsi** for Manarolese and to **Michele Massa** for Carrarino.
 
 If other contributors wish to be named individually in future releases, they are warmly invited to make themselves known.
 

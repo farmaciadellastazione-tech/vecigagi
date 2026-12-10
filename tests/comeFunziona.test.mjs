@@ -45,9 +45,9 @@ test('nell\'app nessun link fisso alla pagina inglese fuori da urlComeFunziona',
 
 test('le due pagine hanno fonti e ringraziamenti per nome', () => {
   for (const [nome, pag] of [['inglese', EN], ['italiana', IT]]) {
-    for (const t of ['Donatella e Vera Bordone', 'Michele Massa', 'Dizionario (del Partigiano) Italiano Carrarino',
+    for (const t of ['Donatella Bordone e Vera Celsi', 'Michele Massa', 'Dizionario (del Partigiano) Italiano Carrarino',
       'Auda Fucigna', 'Riccobaldi', 'Nando Mauro Celsi', 'Franco Lena', 'Conseggio Ligure', 'Capellini']) {
-      const atteso = nome === 'inglese' ? t.replace('Donatella e Vera', 'Donatella and Vera') : t;
+      const atteso = nome === 'inglese' ? t.replace('Bordone e Vera', 'Bordone and Vera') : t;
       assert.ok(pag.includes(atteso), `pagina ${nome}: manca "${atteso}"`);
     }
   }
