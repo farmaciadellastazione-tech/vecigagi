@@ -11524,12 +11524,12 @@ Rispondi con il JSON.`
   };
 }
 // "🤖 Era giusta?" solo dove i sinonimi hanno senso: traduzioni e coniugazioni
-// (dal 2026-10-29, l'IA vuole stessa persona e tempo) in Quiz, Allenamento e
-// Risposta vocale. No dettato/ascolto (si trascrive), scelta
-// multipla. In Non-stop il pulsante non
-// c'è (l'errore chiude la partita), ma i sinonimi già accettati valgono
-// secondo la carta (sottomodalità), vedi verificaRisposta.
-const MODALITA_ERA_GIUSTA = ["quiz", "allenamento", "voce"];
+// (dal 2026-10-29, l'IA vuole stessa persona e tempo) in Quiz, Allenamento,
+// Risposta vocale e, dal 2026-12-11, Ascolta e scrivi (si traduce la parola
+// sentita). No dettato (si trascrive), scelta multipla. In Non-stop il
+// pulsante non c'è (l'errore chiude la partita), ma i sinonimi già accettati
+// valgono secondo la carta (sottomodalità), vedi verificaRisposta.
+const MODALITA_ERA_GIUSTA = ["quiz", "allenamento", "voce", "ascolto"];
 // Niente pulsante per ciò che non si potrebbe salvare (sinonimoSalvabile):
 // l'IA lo accetterebbe una volta e la volta dopo tornerebbe errore.
 function eraGiustaDisponibile(carta, modalita, risposta) {

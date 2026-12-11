@@ -26,9 +26,11 @@ vm.runInContext([
 const j = x => JSON.parse(JSON.stringify(x));
 const CARTA = { key: 'k', da: 'it', a: 'en', entry: { it: 'bello', en: 'beautiful' } };
 
-test('disponibile solo in Quiz, Allenamento e Risposta vocale, sulle traduzioni', () => {
-  for (const m of ['quiz', 'allenamento', 'voce']) assert.equal(ctx.eraGiustaDisponibile(CARTA, m, 'pretty'), true, m);
-  for (const m of ['nonstop', 'dettato', 'ascolto', 'pronuncia', 'sceltamultipla']) assert.equal(ctx.eraGiustaDisponibile(CARTA, m, 'pretty'), false, m);
+// Ascolta e scrivi aggiunto il 2026-12-11 (richiesta di Dino): lì si traduce la
+// parola sentita, non la si trascrive (quello è il Dettato).
+test('disponibile solo in Quiz, Allenamento, Risposta vocale e Ascolta, sulle traduzioni', () => {
+  for (const m of ['quiz', 'allenamento', 'voce', 'ascolto']) assert.equal(ctx.eraGiustaDisponibile(CARTA, m, 'pretty'), true, m);
+  for (const m of ['nonstop', 'dettato', 'pronuncia', 'sceltamultipla']) assert.equal(ctx.eraGiustaDisponibile(CARTA, m, 'pretty'), false, m);
   // Coniugazioni: prima escluse, dal 2026-10-29 sì (richiesta di Dino, vedi
   // sinonimiConiugazioni.test.mjs)
   assert.equal(ctx.eraGiustaDisponibile({ ...CARTA, tipo: 'coniugazione' }, 'quiz', 'pretty'), true);
