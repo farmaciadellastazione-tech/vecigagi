@@ -69,3 +69,22 @@ test('"🇮🇹 Traduci" anche per le risposte alle domande, non se si risponde 
   assert.match(traduci, /domande/);
   assert.match(SPIEGA, /lingua\.codice !== "it"/);
 });
+
+// Code review del 2026-12-11: una traduzione fallita ("Errore connessione…")
+// veniva salvata come traduzione e non si poteva più riprovare.
+test('traduzione fallita: non salvata, si può riprovare', () => {
+  const traduci = tra('  async function traduci()', '  if (!hasKey)', HTML.indexOf('function SpiegaAI('));
+  assert.match(traduci, /const valida = t => !!t && !\/\^Errore\/\.test\(t\);/);
+  assert.match(traduci, /valida\(tDomande\[i\]\)/);
+  assert.match(traduci, /setErroreTraduzione\(/);
+  assert.match(SPIEGA, /erroreTraduzione && /);
+});
+
+// Code review del 2026-12-11: la protezione contro le frasi inventate in
+// dialetto valeva solo se il dialetto era la lingua della risposta, non con
+// carte come spezzino → italiano.
+test('dialetto da una parte qualsiasi della carta: niente frasi in dialetto', () => {
+  assert.match(SPIEGA, /const codDialetto = \[carta\.a \|\| carta\.lA\?\.codice, carta\.da \|\| carta\.lDA\?\.codice\]\.find\(c => DIALETTI_TTS_ITA\.includes\(c\)\);/);
+  assert.match(SPIEGA_FN, /\$\{codDialetto \? /);
+  assert.match(CHIEDI, /\$\{codDialetto \? /);
+});
