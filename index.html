@@ -10505,6 +10505,19 @@ function linguaRispostaIA(lingue, codiceA) {
   const l = lingue.find(l => l.codice === codiceA);
   return { codice: codiceA, nome: l?.nome || codiceA, dialetto: false };
 }
+// Traduzione di Spiega/Chiedi nella lingua voluta (richiesta di Dino,
+// 2026-12-11): l'ultima scelta resta nel browser.
+const SK_LINGUA_TRAD_IA = "qml_v1_lingua_traduzione_ia";
+// Lingue del menu: attive, più italiano e lingua dei menu; niente dialetti
+// (l'IA li scrive male) né la lingua in cui l'IA ha già risposto.
+function lingueTraduzioneIA(lingue, codRisposta, ui) {
+  return lingue.filter(l => !DIALETTI_TTS_ITA.includes(l.codice) && l.codice !== codRisposta && (l.attiva || l.codice === "it" || l.codice === ui));
+}
+// Di partenza: l'ultima scelta, poi la lingua dei menu, poi l'italiano.
+function linguaTraduzioneIA(opzioni, scelta, ui) {
+  for (const c of [scelta, ui, "it"]) if (c && opzioni.some(l => l.codice === c)) return c;
+  return opzioni[0]?.codice || "";
+}
 function SpiegaAI({
   carta,
   aiSettings,
@@ -10516,23 +10529,26 @@ function SpiegaAI({
   // idle | loading | risposta | traduzione | domande ("💬 Chiedi": solo domande, senza spiegazione)
   const [stato, setStato] = useState("idle");
   const [testo, setTesto] = useState("");
-  const [traduzione, setTraduzione] = useState("");
+  // Spiegazione tradotta, per lingua: { codice: testo }
+  const [tradSpiega, setTradSpiega] = useState({});
   // Domande di approfondimento dopo la spiegazione: [{ d, r, t }]; r null = in
-  // attesa, t = traduzione in italiano della risposta (dopo "🇮🇹 Traduci").
+  // attesa, t = traduzioni della risposta per lingua ({ codice: testo }).
   const [domande, setDomande] = useState([]);
   const [domanda, setDomanda] = useState("");
-  // "🇮🇹 Traduci" premuto: si mostrano le traduzioni (spiegazione e risposte)
-  const [inItaliano, setInItaliano] = useState(false);
+  // "Traduci" premuto: si mostrano le traduzioni (spiegazione e risposte)
+  const [tradotto, setTradotto] = useState(false);
   const [traducendo, setTraducendo] = useState(false);
+  // Lingua scelta nel menu (null: quella di partenza, vedi linguaTraduzioneIA)
+  const [sceltaTrad, setSceltaTrad] = useState(() => loadJSON(SK_LINGUA_TRAD_IA, null));
   const [erroreTraduzione, setErroreTraduzione] = useState("");
   // Carta nuova: si riparte dal pulsante, senza la conversazione precedente.
   useEffect(() => {
     setStato("idle");
     setTesto("");
     setDomande([]);
-    setTraduzione("");
+    setTradSpiega({});
     setDomanda("");
-    setInItaliano(false);
+    setTradotto(false);
     setTraducendo(false);
     setErroreTraduzione("");
     traduzioneN.current++;
@@ -10542,6 +10558,9 @@ function SpiegaAI({
   if (!carta) return null;
   const hasKey = iaConfigurata(aiSettings);
   const lingua = linguaRispostaIA(lingue, carta.a || carta.lA?.codice);
+  const nomeLingua = cod => lingue.find(l => l.codice === cod)?.nome || cod;
+  const opzioniTrad = lingueTraduzioneIA(lingue, lingua.codice, getUILang());
+  const linguaTrad = linguaTraduzioneIA(opzioniTrad, sceltaTrad, getUILang());
   // Nel prompt la parola come si scrive: dai dialetti senza la pronuncia per
   // la voce ("d'zena/Zena" → "Zena") e senza le alternative nascoste "|".
   function parole() {
@@ -10579,9 +10598,9 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     setStato("idle");
     setTesto("");
     setDomande([]);
-    setTraduzione("");
+    setTradSpiega({});
     setDomanda("");
-    setInItaliano(false);
+    setTradotto(false);
     setTraducendo(false);
     setErroreTraduzione("");
     traduzioneN.current++;
@@ -10595,42 +10614,60 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     const user = carta.tipo === "coniugazione" ? `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Persona: ${carta.persona}. ${nota || "Give: 1) grammar note 2) usage example."}` : `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). ${nota || `Give: 1) grammar note 2) usage example in ${lA?.nome}.`}`;
     const r = await callAI(system, user, aiSettings);
     setTesto(r);
-    setTraduzione("");
+    setTradSpiega({});
     setStato("risposta");
   }
-  // Traduce in italiano la spiegazione e le risposte alle domande non ancora
-  // tradotte; il riquadro resta visibile mentre aspetta.
+  // "Traduci": nella lingua scelta nel menu
   async function traduci() {
-    if (traducendo) return;
+    return traduciIn(linguaTrad);
+  }
+  // Traduce nella lingua cod la spiegazione e le risposte alle domande non
+  // ancora tradotte in quella lingua (le altre restano: si tengono per
+  // lingua); il riquadro resta visibile mentre aspetta.
+  async function traduciIn(cod) {
+    if (traducendo || !cod) return;
     setTraducendo(true);
     const n = ++traduzioneN.current;
     setErroreTraduzione("");
     // callAI non lancia eccezioni: gli errori sono testi che cominciano con
     // "Errore" (connessione, HTTP, chiave). Non si salvano: si può riprovare.
     const valida = t => !!t && !/^Errore/.test(t);
-    const daTradurre = domande.filter(x => valida(x.r) && !x.t);
-    const [tSpiega, ...tDomande] = await Promise.all([conSpiegazione && !traduzione ? callAI("Translate to Italian concisely.", testo, aiSettings) : Promise.resolve(traduzione), ...daTradurre.map(x => callAI("Translate to Italian concisely.", x.r, aiSettings))]);
+    const nomeTrad = nomeLingua(cod);
+    const sys = `Translate to ${nomeTrad} concisely.${codDialetto ? " Keep the quoted dialect words exactly as they are." : ""}`;
+    const daTradurre = domande.filter(x => valida(x.r) && !x.t?.[cod]);
+    const spiegaGia = tradSpiega[cod] || "";
+    const [tSpiega, ...tDomande] = await Promise.all([conSpiegazione && !spiegaGia ? callAI(sys, testo, aiSettings) : Promise.resolve(spiegaGia), ...daTradurre.map(x => callAI(sys, x.r, aiSettings))]);
     if (n !== traduzioneN.current) return;
     const spiegaOk = valida(tSpiega);
-    if (spiegaOk) setTraduzione(tSpiega);
+    if (spiegaOk) setTradSpiega(t => ({ ...t, [cod]: tSpiega }));
     setDomande(ds => ds.map(x => {
       const i = daTradurre.findIndex(y => y.d === x.d && y.r === x.r);
-      return i >= 0 && valida(tDomande[i]) ? { ...x, t: tDomande[i] } : x;
+      return i >= 0 && valida(tDomande[i]) ? { ...x, t: { ...x.t, [cod]: tDomande[i] } } : x;
     }));
     const errore = [conSpiegazione && !spiegaOk ? tSpiega : null, ...tDomande].find(t => t !== null && !valida(t));
     setErroreTraduzione(errore || "");
-    setInItaliano(true);
-    // La spiegazione passa all'italiano solo se la sua traduzione c'è
-    if (spiegaOk) setStato(s => s === "risposta" ? "traduzione" : s);
+    mostraTradotto(true);
     setTraducendo(false);
   }
-  // Italiano o originale; la spiegazione segue lo stato "traduzione"
-  function mostraItaliano(v) {
-    setInItaliano(v);
+  // Tradotto o originale; la spiegazione segue lo stato "traduzione"
+  function mostraTradotto(v) {
+    setTradotto(v);
     setStato(s => v && s === "risposta" ? "traduzione" : !v && s === "traduzione" ? "risposta" : s);
   }
-  // C'è testo ancora da tradurre (anche una risposta arrivata dopo "Traduci")
-  const daTradurre = conSpiegazione && !traduzione || domande.some(x => x.r && !/^Errore/.test(x.r) && !x.t);
+  // Menu delle lingue: la scelta resta per le volte dopo; se si sta già
+  // guardando la traduzione, si traduce subito nella lingua nuova.
+  function scegliLinguaTrad(cod) {
+    setSceltaTrad(cod);
+    saveJSON(SK_LINGUA_TRAD_IA, cod);
+    if (tradotto) traduciIn(cod);
+  }
+  // Spiegazione nella lingua scelta; se la traduzione non c'è (fallita) resta
+  // l'originale
+  const traduzione = tradSpiega[linguaTrad] || testo;
+  const rispostaValida = x => x.r && !/^Errore/.test(x.r);
+  // C'è testo ancora da tradurre nella lingua scelta (anche una risposta
+  // arrivata dopo "Traduci")
+  const daTradurre = conSpiegazione && !tradSpiega[linguaTrad] || domande.some(x => rispostaValida(x) && !x.t?.[linguaTrad]);
   if (!hasKey) return /*#__PURE__*/React.createElement("button", {
     onClick: onConfigura,
     className: "text-xs text-zinc-600 flex items-center gap-1 mt-1"
@@ -10651,9 +10688,9 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     className: "bg-zinc-900 border border-zinc-700 rounded-xl p-3 mt-2 text-left"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mb-2"
-  }, "🤖 Risponde in ", lingua.nome, inItaliano && lingua.codice !== "it" ? " (tradotto in italiano)" : ""), conSpiegazione && /*#__PURE__*/React.createElement("p", {
+  }, "🤖 Risponde in ", lingua.nome, tradotto ? " · tradotto in " + nomeLingua(linguaTrad) : ""), conSpiegazione && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-300 leading-relaxed whitespace-pre-wrap"
-  }, conGrassetto(stato === "traduzione" ? traduzione : testo)), domande.map(x => inItaliano && x.t ? { ...x, r: x.t } : x).map((x, i) => /*#__PURE__*/React.createElement("div", {
+  }, conGrassetto(stato === "traduzione" ? traduzione : testo)), domande.map(x => tradotto && x.t?.[linguaTrad] ? { ...x, r: x.t[linguaTrad] } : x).map((x, i) =>/*#__PURE__*/React.createElement("div", {
     key: i,
     className: (i > 0 || conSpiegazione ? "mt-2 pt-2 border-t border-zinc-700" : "")
   },/*#__PURE__*/React.createElement("p", {
@@ -10681,16 +10718,27 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     disabled: inAttesa || !domanda.trim(),
     className: "text-xs font-bold text-sky-400 hover:text-sky-300 disabled:opacity-40 transition px-2"
   }, "Chiedi")), /*#__PURE__*/React.createElement("div", {
-    className: "flex gap-3 mt-2"
-  }, lingua.codice !== "it" && (traducendo ? /*#__PURE__*/React.createElement("span", {
+    className: "flex flex-wrap items-center gap-3 mt-2"
+  }, opzioniTrad.length > 0 && (conSpiegazione || domande.some(rispostaValida)) && /*#__PURE__*/React.createElement("span", {
+    className: "flex items-center gap-2"
+  }, traducendo ? /*#__PURE__*/React.createElement("span", {
     className: "text-xs text-zinc-500 animate-pulse"
-  }, "\uD83C\uDDEE\uD83C\uDDF9 Traduco...") : inItaliano && !daTradurre ? /*#__PURE__*/React.createElement("button", {
-    onClick: () => mostraItaliano(false),
+  }, "\uD83C\uDF10 Traduco...") : tradotto && !daTradurre ? /*#__PURE__*/React.createElement("button", {
+    onClick: () => mostraTradotto(false),
     className: "text-xs text-amber-400 hover:text-amber-300 transition"
-  }, "\u21A9 Originale") : (daTradurre || inItaliano === false && (traduzione || domande.some(x => x.t))) && /*#__PURE__*/React.createElement("button", {
-    onClick: () => daTradurre ? traduci() : mostraItaliano(true),
+  }, "\u21A9 Originale") : /*#__PURE__*/React.createElement("button", {
+    onClick: traduci,
     className: "text-xs text-amber-400 hover:text-amber-300 transition"
-  }, "\uD83C\uDDEE\uD83C\uDDF9 Traduci")), /*#__PURE__*/React.createElement("button", {
+  }, "\uD83C\uDF10 Traduci"), /*#__PURE__*/React.createElement("select", {
+    value: linguaTrad,
+    disabled: traducendo,
+    onChange: e => scegliLinguaTrad(e.target.value),
+    "aria-label": "Lingua della traduzione",
+    className: "bg-zinc-800 border border-zinc-700 rounded-lg text-xs text-slate-300 px-1 py-0.5 focus:outline-none focus:border-sky-400"
+  }, opzioniTrad.map(l => /*#__PURE__*/React.createElement("option", {
+    key: l.codice,
+    value: l.codice
+  }, (l.bandiera ? l.bandiera + " " : "") + l.nome)))), /*#__PURE__*/React.createElement("button", {
     onClick: chiudi,
     className: "text-xs text-zinc-500 hover:text-zinc-400 transition"
   }, "\u2715 Chiudi")));

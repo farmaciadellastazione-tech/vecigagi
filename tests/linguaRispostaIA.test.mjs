@@ -64,10 +64,12 @@ test('la lingua delle risposte è scritta a schermo', () => {
   assert.match(SPIEGA, /"(\\uD83E\\uDD16|🤖) Risponde in ", lingua\.nome/);
 });
 
-test('"🇮🇹 Traduci" anche per le risposte alle domande, non se si risponde già in italiano', () => {
-  const traduci = tra('  async function traduci()', '  if (!hasKey)', HTML.indexOf('function SpiegaAI('));
+// Dal 2026-12-11 (seconda richiesta di Dino) Traduci c'è sempre, anche se si
+// risponde già in italiano, verso la lingua scelta: vedi traduzioneLinguaIA.test.mjs
+test('"Traduci" anche per le risposte alle domande, sempre disponibile', () => {
+  const traduci = tra('  async function traduci(', '  if (!hasKey)', HTML.indexOf('function SpiegaAI('));
   assert.match(traduci, /domande/);
-  assert.match(SPIEGA, /lingua\.codice !== "it"/);
+  assert.doesNotMatch(SPIEGA, /lingua\.codice !== "it"/);
 });
 
 // Code review del 2026-12-11: una traduzione fallita ("Errore connessione…")
