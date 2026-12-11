@@ -10493,6 +10493,18 @@ function EraGiusta({
   }, stato === "incerto" ? "⚠️ Non sono riuscito a controllare." : "⚠️ Invio non riuscito."), pulsante);
   return pulsante;
 }
+// Lingua in cui l'IA spiega e risponde alle domande: quella della risposta del
+// quiz (prima Chiedi rispondeva "nella lingua della domanda", che l'IA
+// indovinava male su domande brevi). Un dialetto l'IA lo scrive male e inventa:
+// lì si risponde in italiano.
+function linguaRispostaIA(lingue, codiceA) {
+  if (DIALETTI_TTS_ITA.includes(codiceA)) {
+    const it = lingue.find(l => l.codice === "it");
+    return { codice: "it", nome: it?.nome || "Italiano", dialetto: true };
+  }
+  const l = lingue.find(l => l.codice === codiceA);
+  return { codice: codiceA, nome: l?.nome || codiceA, dialetto: false };
+}
 function SpiegaAI({
   carta,
   aiSettings,
@@ -10505,30 +10517,51 @@ function SpiegaAI({
   const [stato, setStato] = useState("idle");
   const [testo, setTesto] = useState("");
   const [traduzione, setTraduzione] = useState("");
-  // Domande di approfondimento dopo la spiegazione: [{ d, r }]; r null = in attesa.
+  // Domande di approfondimento dopo la spiegazione: [{ d, r, t }]; r null = in
+  // attesa, t = traduzione in italiano della risposta (dopo "🇮🇹 Traduci").
   const [domande, setDomande] = useState([]);
   const [domanda, setDomanda] = useState("");
+  // "🇮🇹 Traduci" premuto: si mostrano le traduzioni (spiegazione e risposte)
+  const [inItaliano, setInItaliano] = useState(false);
+  const [traducendo, setTraducendo] = useState(false);
   // Carta nuova: si riparte dal pulsante, senza la conversazione precedente.
   useEffect(() => {
     setStato("idle");
     setTesto("");
     setDomande([]);
+    setTraduzione("");
     setDomanda("");
+    setInItaliano(false);
+    setTraducendo(false);
+    traduzioneN.current++;
   }, [carta]);
+  // Una traduzione che arriva dopo "Chiudi" o con la carta dopo si ignora
+  const traduzioneN = useRef(0);
   if (!carta) return null;
   const hasKey = iaConfigurata(aiSettings);
+  const lingua = linguaRispostaIA(lingue, carta.a || carta.lA?.codice);
+  // Nel prompt la parola come si scrive: dai dialetti senza la pronuncia per
+  // la voce ("d'zena/Zena" → "Zena") e senza le alternative nascoste "|".
+  function parole() {
+    const lA = lingue.find(l => l.codice === (carta.a || carta.lA?.codice));
+    const lDA = lingue.find(l => l.codice === (carta.da || carta.lDA?.codice));
+    const codA = carta.a || carta.lA?.codice;
+    const codDA = carta.da || carta.lDA?.codice;
+    const parola = formaDisplay(carta.tipo === "coniugazione" ? carta.atteso : carta.entry?.[codA], codA);
+    const daParola = formaDisplay(carta.entry?.[codDA], codDA);
+    return { lA, lDA, parola, daParola };
+  }
+  // Un dialetto nella carta: l'IA lo conosce male, non deve scriverci frasi.
+  const nomeDialetto = lingua.dialetto ? parole().lA?.nome || "the dialect" : "";
   const inAttesa = domande.some(x => x.r === null);
   const conSpiegazione = (stato === "risposta" || stato === "traduzione") && testo;
   async function chiedi() {
     const q = domanda.trim();
     if (!q || inAttesa) return;
-    const lA = lingue.find(l => l.codice === (carta.a || carta.lA?.codice));
-    const lDA = lingue.find(l => l.codice === (carta.da || carta.lDA?.codice));
-    const parola = carta.tipo === "coniugazione" ? carta.atteso : carta.entry?.[lA?.codice];
-    const daParola = carta.entry?.[lDA?.codice];
+    const { lA, lDA, parola, daParola } = parole();
     // callAI è a turno singolo: lo storico va nel prompt utente.
     const storico = domande.map(x => `Domanda: ${x.d}\nRisposta: ${x.r}`).join("\n\n");
-    const system = `You are a concise, friendly language teacher helping a student who ${esito === "giusta" ? "answered a quiz question correctly" : "just got a quiz question wrong"}. Answer the student's question in the same language the question is written in. Max 5 short sentences. Plain text, no Markdown.
+    const system = `You are a concise, friendly language teacher helping a student who ${esito === "giusta" ? "answered a quiz question correctly" : "just got a quiz question wrong"}. Answer ONLY in ${lingua.nome}, whatever language the question is written in. Max 5 short sentences. Plain text, no Markdown.${lingua.dialetto ? ` The quiz word is in ${nomeDialetto}, a local dialect you know poorly: quote dialect words exactly as given, never write sentences in ${nomeDialetto} and never invent dialect words or forms.` : ""}
 Answer exactly what the student asks: it may be about meaning, usage, grammar rules, synonyms or etymology. Do not correct spelling or capitalization of the student's question: it is typed quickly, it is not an exercise.
 Be accurate: Never invent words, meanings or rules. If you are not sure, say so. When you state a grammar rule, also mention its main exception (e.g. a preposition that takes two cases). For etymology give only well-established origins; if the origin is uncertain or unknown, say so plainly.`;
     const user = `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
@@ -10541,27 +10574,48 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     setStato("idle");
     setTesto("");
     setDomande([]);
+    setTraduzione("");
     setDomanda("");
+    setInItaliano(false);
+    setTraducendo(false);
+    traduzioneN.current++;
   }
   const dialetto = [carta.a || carta.lA?.codice, carta.da || carta.lDA?.codice].some(c => DIALETTI_TTS_ITA.includes(c));
   async function spiega() {
     setStato("loading");
-    const lA = lingue.find(l => l.codice === (carta.a || carta.lA?.codice));
-    const lDA = lingue.find(l => l.codice === (carta.da || carta.lDA?.codice));
-    const parola = carta.tipo === "coniugazione" ? carta.atteso : carta.entry?.[lA?.codice];
-    const daParola = carta.entry?.[lDA?.codice];
-    const system = `You are a concise language teacher. Respond ONLY in ${lA?.nome || "the target language"}. Max 3 sentences. Plain text, no Markdown. The example sentence MUST contain the exact word "${parola}" being taught, not a related word.`;
-    const user = carta.tipo === "coniugazione" ? `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Persona: ${carta.persona}. Give: 1) grammar note 2) usage example.` : `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Give: 1) grammar note 2) usage example in ${lA?.nome}.`;
+    const { lA, lDA, parola, daParola } = parole();
+    const system = `You are a concise language teacher. Respond ONLY in ${lingua.nome}. Max 3 sentences. Plain text, no Markdown. ${lingua.dialetto ? `The word "${parola}" is in ${nomeDialetto}, a local dialect you know poorly: quote it exactly as given, never write sentences in ${nomeDialetto} and never invent dialect words or forms.` : `The example sentence MUST contain the exact word "${parola}" being taught, not a related word.`}`;
+    const nota = lingua.dialetto ? "Give: 1) grammar note 2) when it is used, without example sentences in the dialect." : null;
+    const user = carta.tipo === "coniugazione" ? `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Persona: ${carta.persona}. ${nota || "Give: 1) grammar note 2) usage example."}` : `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). ${nota || `Give: 1) grammar note 2) usage example in ${lA?.nome}.`}`;
     const r = await callAI(system, user, aiSettings);
     setTesto(r);
+    setTraduzione("");
     setStato("risposta");
   }
+  // Traduce in italiano la spiegazione e le risposte alle domande non ancora
+  // tradotte; il riquadro resta visibile mentre aspetta.
   async function traduci() {
-    setStato("loading");
-    const r = await callAI("Translate to Italian concisely.", testo, aiSettings);
-    setTraduzione(r);
-    setStato("traduzione");
+    if (traducendo) return;
+    setTraducendo(true);
+    const n = ++traduzioneN.current;
+    const daTradurre = domande.filter(x => x.r && !x.t);
+    const [tSpiega, ...tDomande] = await Promise.all([conSpiegazione && !traduzione ? callAI("Translate to Italian concisely.", testo, aiSettings) : Promise.resolve(traduzione), ...daTradurre.map(x => callAI("Translate to Italian concisely.", x.r, aiSettings))]);
+    if (n !== traduzioneN.current) return;
+    setTraduzione(tSpiega);
+    setDomande(ds => ds.map(x => {
+      const i = daTradurre.findIndex(y => y.d === x.d && y.r === x.r);
+      return i >= 0 ? { ...x, t: tDomande[i] } : x;
+    }));
+    mostraItaliano(true);
+    setTraducendo(false);
   }
+  // Italiano o originale; la spiegazione segue lo stato "traduzione"
+  function mostraItaliano(v) {
+    setInItaliano(v);
+    setStato(s => v && s === "risposta" ? "traduzione" : !v && s === "traduzione" ? "risposta" : s);
+  }
+  // C'è testo ancora da tradurre (anche una risposta arrivata dopo "Traduci")
+  const daTradurre = conSpiegazione && !traduzione || domande.some(x => x.r && !x.t);
   if (!hasKey) return /*#__PURE__*/React.createElement("button", {
     onClick: onConfigura,
     className: "text-xs text-zinc-600 flex items-center gap-1 mt-1"
@@ -10580,9 +10634,11 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
   }, "\uD83E\uDD16 Un momento...");
   return /*#__PURE__*/React.createElement("div", {
     className: "bg-zinc-900 border border-zinc-700 rounded-xl p-3 mt-2 text-left"
-  }, conSpiegazione && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 mb-2"
+  }, "🤖 Risponde in ", lingua.nome, inItaliano && lingua.codice !== "it" ? " (tradotto in italiano)" : ""), conSpiegazione && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-300 leading-relaxed whitespace-pre-wrap"
-  }, conGrassetto(stato === "traduzione" ? traduzione : testo)), domande.map((x, i) => /*#__PURE__*/React.createElement("div", {
+  }, conGrassetto(stato === "traduzione" ? traduzione : testo)), domande.map(x => inItaliano && x.t ? { ...x, r: x.t } : x).map((x, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     className: (i > 0 || conSpiegazione ? "mt-2 pt-2 border-t border-zinc-700" : "")
   },/*#__PURE__*/React.createElement("p", {
@@ -10609,10 +10665,15 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     className: "text-xs font-bold text-sky-400 hover:text-sky-300 disabled:opacity-40 transition px-2"
   }, "Chiedi")), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-3 mt-2"
-  }, stato === "risposta" && /*#__PURE__*/React.createElement("button", {
-    onClick: traduci,
+  }, lingua.codice !== "it" && (traducendo ? /*#__PURE__*/React.createElement("span", {
+    className: "text-xs text-zinc-500 animate-pulse"
+  }, "\uD83C\uDDEE\uD83C\uDDF9 Traduco...") : inItaliano && !daTradurre ? /*#__PURE__*/React.createElement("button", {
+    onClick: () => mostraItaliano(false),
     className: "text-xs text-amber-400 hover:text-amber-300 transition"
-  }, "\uD83C\uDDEE\uD83C\uDDF9 Traduci"), /*#__PURE__*/React.createElement("button", {
+  }, "\u21A9 Originale") : (daTradurre || inItaliano === false && (traduzione || domande.some(x => x.t))) && /*#__PURE__*/React.createElement("button", {
+    onClick: () => daTradurre ? traduci() : mostraItaliano(true),
+    className: "text-xs text-amber-400 hover:text-amber-300 transition"
+  }, "\uD83C\uDDEE\uD83C\uDDF9 Traduci")), /*#__PURE__*/React.createElement("button", {
     onClick: chiudi,
     className: "text-xs text-zinc-500 hover:text-zinc-400 transition"
   }, "\u2715 Chiudi")));
