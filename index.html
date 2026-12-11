@@ -10497,7 +10497,8 @@ function SpiegaAI({
   carta,
   aiSettings,
   lingue,
-  esito = "sbagliata"
+  esito = "sbagliata",
+  risposta = ""
 }) {
   const onConfigura = React.useContext(ContestoConfiguraIA);
   // idle | loading | risposta | traduzione | domande ("💬 Chiedi": solo domande, senza spiegazione)
@@ -10530,7 +10531,7 @@ function SpiegaAI({
     const system = `You are a concise, friendly language teacher helping a student who ${esito === "giusta" ? "answered a quiz question correctly" : "just got a quiz question wrong"}. Answer the student's question in the same language the question is written in. Max 5 short sentences. Plain text, no Markdown.
 Answer exactly what the student asks: it may be about meaning, usage, grammar rules, synonyms or etymology. Do not correct spelling or capitalization of the student's question: it is typed quickly, it is not an exercise.
 Be accurate: Never invent words, meanings or rules. If you are not sure, say so. When you state a grammar rule, also mention its main exception (e.g. a preposition that takes two cases). For etymology give only well-established origins; if the origin is uncertain or unknown, say so plainly.`;
-    const user = `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
+    const user = `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
     setDomanda("");
     setDomande(ds => [...ds, { d: q, r: null }]);
     const r = await callAI(system, user, aiSettings);
@@ -10590,7 +10591,7 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     className: "text-xs text-zinc-500 mt-1 animate-pulse"
   }, "\uD83E\uDD16 Un momento...") : /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-slate-300 leading-relaxed whitespace-pre-wrap mt-1"
-  }, conGrassetto(x.r)))), dialetto && domande.length > 0 && /*#__PURE__*/React.createElement("p", {
+  }, conGrassetto(x.r)))), dialetto && (conSpiegazione || domande.length > 0) && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-amber-400 mt-2"
   }, "\u26A0\uFE0F L'IA non conosce bene i dialetti: le risposte possono essere imprecise o inventate."), /*#__PURE__*/React.createElement("div", {
     className: "flex gap-2 mt-2"
@@ -15420,8 +15421,9 @@ function SchermataQuiz({
     carta: carta,
     aiSettings: aiSettings,
     lingue: lingue,
+    risposta: input,
     esito: "sbagliata"
-  }),/*#__PURE__*/React.createElement(EraGiusta, {
+  }), /*#__PURE__*/React.createElement(EraGiusta, {
     carta: carta,
     risposta: input,
     modalita: modalita,

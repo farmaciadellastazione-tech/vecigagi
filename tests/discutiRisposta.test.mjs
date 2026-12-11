@@ -45,3 +45,20 @@ test('istruzioni per le domande: giusta o sbagliata, regole ed etimologia', () =
   assert.match(chiedi, /etymology/);
   assert.match(chiedi, /well-established/);
 });
+
+// Revisione del 2026-12-11: nei dialetti l'avvertenza mancava se si premeva
+// solo "🤖 Spiega" (compariva solo dopo una domanda), e ora capita anche dopo
+// una risposta giusta.
+test('dialetti: avvertenza anche con la sola spiegazione', () => {
+  assert.match(SPIEGA, /dialetto && \(conSpiegazione \|\| domande\.length > 0\) && /);
+  assert.doesNotMatch(SPIEGA, /dialetto && domande\.length > 0 && /);
+});
+
+// Revisione del 2026-12-11: con "💬 Chiedi" dopo un errore l'IA non sapeva
+// cosa aveva scritto lo studente ("perché la mia risposta è sbagliata?").
+test('dopo un errore l\'IA riceve la risposta dello studente', () => {
+  const sbagliata = QUIZ.slice(QUIZ.indexOf('stato === "sbagliato" && /*#__PURE__*/'));
+  assert.match(sbagliata, /createElement\(SpiegaAI, \{[^}]*risposta: input[^}]*esito: "sbagliata"/);
+  const chiedi = tra('  async function chiedi()', '  function chiudi()');
+  assert.match(chiedi, /esito === "sbagliata" && risposta\?\.trim\(\) \? `\\nRisposta dello studente: "\$\{risposta\.trim\(\)\}"\.` : ""/);
+});
