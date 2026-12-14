@@ -4794,6 +4794,58 @@ async function inviaRigaFoglio(url, opzioni) {
 }
 // ── fine invio foglio
 
+// ── Doppioni della lista libera ────────────────────────────────────────────
+// Chiavi di confronto di un campo `it`: una per alternativa (separate da `|`),
+// senza specificazione tra parentesi, senza punto finale, minuscola.
+// Es. 'corbezzolo (frutto)| corbezzolo ' → ['corbezzolo', 'corbezzolo'].
+function chiaviParolaIt(it) {
+  return String(it || '').split('|')
+    .map(p => p.replace(/\([^)]*\)/g, ' ').toLowerCase().replace(/\s+/g, ' ').trim()
+      .replace(/[.…]+$/, '').trim())
+    .filter(Boolean);
+}
+
+// Grafia mostrata di un valore dialettale: prima alternativa (prima di `|`)
+// e, se c'è la `/` (pronuncia/grafia), la parte dopo.
+function grafiaDialetto(val) {
+  const primo = String(val || '').split('|')[0].trim();
+  const i = primo.indexOf('/');
+  return i < 0 ? primo : primo.slice(i + 1).trim();
+}
+
+// Cerca `parola` nei candidati e nel vocabolario del quiz (index.html).
+// Restituisce una voce per significato (gli omonimi sono voci diverse):
+//   [{it, tema, fonte: 'quiz'|'candidati', stato: 'manca'|'tradotta'|'nt', valore}]
+// Lista vuota = parola nuova. Se la stessa voce è nel quiz e tra i candidati
+// prevale il quiz, ma la traduzione del candidato conta se il quiz non l'ha.
+function cercaDoppione(parola, col, candidati, vocQuiz) {
+  const cercate = new Set(chiaviParolaIt(parola));
+  if (!cercate.size) return [];
+  const ntIn = v => Array.isArray(v.nt) && v.nt.includes(col);
+  const perVoce = new Map();
+  const esamina = (v, fonte) => {
+    if (!v || !v.it || !chiaviParolaIt(v.it).some(k => cercate.has(k))) return;
+    // identità della voce: tiene le parentesi, che distinguono gli omonimi
+    // (corbezzolo (frutto) / corbezzolo (arbusto)); toglie solo il punto finale
+    const id = String(v.it).toLowerCase().split('|')
+      .map(p => p.replace(/\s+/g, ' ').trim().replace(/[.…]+$/, '').trim()).join('|');
+    const r = perVoce.get(id);
+    if (!r) {
+      perVoce.set(id, { it: v.it, tema: v.tema || '', fonte, valore: v[col] || '', nt: ntIn(v) });
+    } else {
+      if (!r.valore && v[col]) r.valore = v[col];
+      if (ntIn(v)) r.nt = true;
+    }
+  };
+  (vocQuiz || []).forEach(v => esamina(v, 'quiz'));
+  (candidati || []).forEach(v => esamina(v, 'candidati'));
+  return [...perVoce.values()].map(r => ({
+    it: r.it, tema: r.tema, fonte: r.fonte,
+    stato: r.valore ? 'tradotta' : r.nt ? 'nt' : 'manca',
+    valore: grafiaDialetto(r.valore),
+  }));
+}
+
 // ── Parole extra aggiunte dall'utente ──────────────────────────────────────
 // Schema {it, en, tr, audio}: stessa forma minima dei contributi del lotto
 // guidato (oggi {it: tr} in `contributions`) più un campo audio opzionale —

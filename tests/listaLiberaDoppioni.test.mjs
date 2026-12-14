@@ -1,0 +1,148 @@
+// Test del controllo doppioni della "lista libera" di dialetti.html
+// (sezione "➕ Aggiungi una parola non presente nella lista").
+//
+// Prima: addCustomWord confrontava la parola italiana solo con i CANDIDATI,
+// in modo esatto e senza guardare il dialetto. Quindi:
+//   - una parola già nel quiz (index.html) non veniva segnalata;
+//   - una parola tra i candidati ma SENZA il dialetto scelto veniva rifiutata
+//     ("cercala nella tabella sopra", tabella invisibile in modalità guidata);
+//   - "dolce" non trovava `dessert | dolce`, "corbezzolo" non trovava
+//     `corbezzolo (frutto)`.
+//
+// Dopo: cercaDoppione(parola, col, candidati, vocQuiz) restituisce una voce
+// per significato con lo stato rispetto al dialetto: manca / tradotta / nt.
+//   eseguire con:  node --test
+import { test } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
+const DIAL = fs.readFileSync(ROOT + '/dialetti.html', 'utf8');
+const INDEX = fs.readFileSync(ROOT + '/index.html', 'utf8');
+
+// Estrae il testo di una function dichiarata in `src` bilanciando le graffe
+// (salta stringhe e commenti: i commenti in italiano hanno apostrofi).
+function estraiFunzione(src, nome) {
+  const i = src.indexOf('function ' + nome + '(');
+  assert.ok(i >= 0, `${nome} non trovata`);
+  let depth = 0, j = src.indexOf('{', i), inStr = false, q = null, esc = false, lc = false, bc = false;
+  for (; j < src.length; j++) {
+    const c = src[j], c2 = src[j + 1];
+    if (lc) { if (c === '\n') lc = false; continue; }
+    if (bc) { if (c === '*' && c2 === '/') { bc = false; j++; } continue; }
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === q) inStr = false; continue; }
+    if (c === '/' && c2 === '/') { lc = true; j++; continue; }
+    if (c === '/' && c2 === '*') { bc = true; j++; continue; }
+    if (c === '"' || c === "'" || c === '`') { inStr = true; q = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
+  }
+  throw new Error(`graffe non bilanciate in ${nome}`);
+}
+
+function ambiente() {
+  const codice = ['chiaviParolaIt', 'grafiaDialetto', 'cercaDoppione']
+    .map(n => estraiFunzione(DIAL, n)).join('\n');
+  const ctx = {};
+  vm.runInNewContext(codice + '\nthis.cercaDoppione = cercaDoppione; this.chiaviParolaIt = chiaviParolaIt;', ctx);
+  return ctx;
+}
+
+const CAND = [
+  { tema: 'casa', it: 'casa', sp: 'ca' },
+  { tema: 'cibo', it: 'pane.' },                                  // manca sp
+  { tema: 'natura', it: 'corbezzolo (arbusto)', nt: ['sp'] },     // non traducibile in sp
+  { tema: 'cibo', it: 'acciuga' },                                 // anche nel quiz, senza sp
+];
+const QUIZ = [
+  { tema: 'cibo', it: 'dessert | dolce', sp: 'dossu' },
+  { tema: 'natura', it: 'corbezzolo (frutto)| corbezzolo ' },
+  { tema: 'mestieri', it: 'facchino', sp: 'camalàaee/camalae' },
+  { tema: 'cibo', it: 'acciuga', mn: 'anciöa' },
+];
+
+test('parola assente ovunque: nessuna corrispondenza (= parola nuova)', () => {
+  const { cercaDoppione } = ambiente();
+  assert.deepStrictEqual([...cercaDoppione('gabbiano', 'sp', CAND, QUIZ)], []);
+  assert.deepStrictEqual([...cercaDoppione('   ', 'sp', CAND, QUIZ)], []);
+});
+
+test('confronto senza maiuscole, punto finale, parentesi; ogni alternativa con |', () => {
+  const { cercaDoppione } = ambiente();
+  const pane = cercaDoppione('Pane', 'sp', CAND, QUIZ);
+  assert.strictEqual(pane.length, 1);
+  assert.strictEqual(pane[0].it, 'pane.');
+
+  const dolce = cercaDoppione('dolce', 'sp', CAND, QUIZ);
+  assert.strictEqual(dolce.length, 1);
+  assert.strictEqual(dolce[0].it, 'dessert | dolce');
+
+  // omonimi: due voci con significati diversi, tutte e due restituite
+  const corb = cercaDoppione('corbezzolo', 'sp', CAND, QUIZ);
+  assert.strictEqual(corb.length, 2);
+});
+
+test('stato rispetto al dialetto scelto: manca / tradotta / nt', () => {
+  const { cercaDoppione } = ambiente();
+  const pane = cercaDoppione('pane', 'sp', CAND, QUIZ)[0];
+  assert.strictEqual(pane.stato, 'manca');
+  assert.strictEqual(pane.fonte, 'candidati');
+
+  const casa = cercaDoppione('casa', 'sp', CAND, QUIZ)[0];
+  assert.strictEqual(casa.stato, 'tradotta');
+  assert.strictEqual(casa.valore, 'ca');
+
+  const arbusto = cercaDoppione('corbezzolo', 'sp', CAND, QUIZ).find(r => r.it.includes('arbusto'));
+  assert.strictEqual(arbusto.stato, 'nt');
+
+  // nel quiz senza sp, ma con mn: per lo spezzino manca, per il manarolese c'è
+  assert.strictEqual(cercaDoppione('dolce', 'mn', CAND, QUIZ)[0].stato, 'manca');
+});
+
+test('valore mostrato = grafia (parte dopo la /), non la pronuncia per la TTS', () => {
+  const { cercaDoppione } = ambiente();
+  const r = cercaDoppione('facchino', 'sp', CAND, QUIZ)[0];
+  assert.strictEqual(r.stato, 'tradotta');
+  assert.strictEqual(r.fonte, 'quiz');
+  assert.strictEqual(r.valore, 'camalae');
+});
+
+test('stessa voce nel quiz e tra i candidati: un solo risultato, prevale il quiz', () => {
+  const { cercaDoppione } = ambiente();
+  const r = cercaDoppione('acciuga', 'mn', CAND, QUIZ);
+  assert.strictEqual(r.length, 1);
+  assert.strictEqual(r[0].fonte, 'quiz');
+  assert.strictEqual(r[0].valore, 'anciöa');
+  // la traduzione del candidato conta se il quiz non ce l'ha
+  const cand2 = [{ tema: 'cibo', it: 'acciuga', sp: 'anciùa' }];
+  const r2 = cercaDoppione('acciuga', 'sp', cand2, QUIZ);
+  assert.strictEqual(r2.length, 1);
+  assert.strictEqual(r2[0].fonte, 'quiz');
+  assert.strictEqual(r2[0].stato, 'tradotta');
+  assert.strictEqual(r2[0].valore, 'anciùa');
+});
+
+test('dati reali: ogni voce del quiz con lo spezzino viene trovata come tradotta', () => {
+  const { cercaDoppione } = ambiente();
+  const m = /^\s*const VOCABOLARIO_DEFAULT = \[/m.exec(INDEX);
+  assert.ok(m, 'VOCABOLARIO_DEFAULT non trovato');
+  const start = m.index + m[0].length;
+  let depth = 1, i = start, inStr = false, esc = false, q = null;
+  for (; i < INDEX.length; i++) {
+    const c = INDEX[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === q) inStr = false; }
+    else if (c === '"' || c === "'") { inStr = true; q = c; }
+    else if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) break; }
+  }
+  const voc = vm.runInNewContext('[' + INDEX.slice(start, i) + ']');
+  const conSp = voc.filter(v => v.it && v.sp);
+  assert.ok(conSp.length > 100);
+  for (const v of conSp.slice(0, 200)) {
+    const r = cercaDoppione(v.it, 'sp', [], voc);
+    assert.ok(r.some(x => x.it === v.it && x.stato === 'tradotta'), `non trovata: ${v.it}`);
+  }
+});
