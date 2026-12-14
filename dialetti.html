@@ -4141,6 +4141,16 @@ function aggiornaRicercaLink() {
 }
 
 function setDialect(d, el) {
+  // stesso dialetto: niente da fare (un clic in più non deve svuotare nulla)
+  if (!ADMIN && d === currentDialect) return;
+  // le parole libere sono legate al dialetto e vanno perse: chiedere prima
+  if (!ADMIN && extraWords.length) {
+    const n = extraWords.length;
+    const msg = n === 1
+      ? 'Cambiando dialetto perdi la parola che hai aggiunto (con la pronuncia, se registrata). Continuare?'
+      : `Cambiando dialetto perdi le ${n} parole che hai aggiunto (con le pronunce, se registrate). Continuare?`;
+    if (!confirm(msg)) return;
+  }
   currentDialect = d;
   document.querySelectorAll('#dialect-chips .chip').forEach(c => c.classList.remove('active'));
   el.classList.add('active');
@@ -4754,10 +4764,11 @@ async function copyAndOpen() {
     for (const e of extra) {
       if (!e.it || !e.tr) continue;
       try {
+        const parola = parolaPerFoglio(e); // "[COMPLETA] …" / "[VARIANTE] …" / parola nuova
         if (e.audio) {
-          await inviaContributoConAudio(e.it, dialect, e.tr, e.audio);
+          await inviaContributoConAudio(parola, dialect, e.tr, e.audio);
         } else {
-          const params = new URLSearchParams({ parola: e.it, dialetto: dialect, traduzione: e.tr });
+          const params = new URLSearchParams({ parola, dialetto: dialect, traduzione: e.tr });
           if (!(await inviaRigaFoglio(SCRIPT_URL + '?' + params.toString()))) throw new Error('foglio');
         }
         sent++;
@@ -4845,6 +4856,35 @@ function chiaviParolaIt(it) {
     .filter(Boolean);
 }
 
+// Identità di una voce: tiene le parentesi, che distinguono gli omonimi
+// (corbezzolo (frutto) / corbezzolo (arbusto)); toglie maiuscole, spazi
+// doppi e punto finale. Serve a riconoscere LA STESSA voce, non le parole simili.
+function idVoce(it) {
+  return String(it || '').toLowerCase().split('|')
+    .map(p => p.replace(/\s+/g, ' ').trim().replace(/[.…]+$/, '').trim()).join('|');
+}
+
+// Completamento senza chiedere: solo con una sola voce, in cui manca proprio
+// quel dialetto, e solo se la parola scritta È la voce (non "piano" per
+// "piano (strumento)", non "dolce" per "dessert | dolce"). Mai per un dialetto nuovo.
+function completaAutomatica(scritta, voci, dialetto) {
+  return dialetto !== 'new' && voci.length === 1 && voci[0].stato === 'manca'
+    && idVoce(scritta) === idVoce(voci[0].it);
+}
+
+// La voce è già nella lista dell'utente con lo stesso tipo?
+function giaInLista(lista, it, tipo) {
+  const id = idVoce(it);
+  return lista.some(e => (e.tipo || 'nuova') === tipo && idVoce(e.it) === id);
+}
+
+// Parola inviata al foglio: completamenti e varianti portano l'etichetta
+// davanti (scelta di Dino, 2026-12-14), così si riconoscono senza cambiare lo script.
+function parolaPerFoglio(e) {
+  const etichetta = { completa: '[COMPLETA] ', variante: '[VARIANTE] ' }[e.tipo] || '';
+  return etichetta + e.it;
+}
+
 // Grafia mostrata di un valore dialettale: prima alternativa (prima di `|`)
 // e, se c'è la `/` (pronuncia/grafia), la parte dopo.
 function grafiaDialetto(val) {
@@ -4865,8 +4905,8 @@ function cercaDoppione(parola, col, candidati, vocQuiz) {
   const perVoce = new Map();
   const esamina = (v, fonte) => {
     if (!v || !v.it || !chiaviParolaIt(v.it).some(k => cercate.has(k))) return;
-    // identità della voce: tiene le parentesi, che distinguono gli omonimi
-    // (corbezzolo (frutto) / corbezzolo (arbusto)); toglie solo il punto finale
+    // identità della voce: stessa regola di idVoce (qui ripetuta perché
+    // cercaDoppione resti una funzione a sé, provata da sola nei test)
     const id = String(v.it).toLowerCase().split('|')
       .map(p => p.replace(/\s+/g, ' ').trim().replace(/[.…]+$/, '').trim()).join('|');
     const r = perVoce.get(id);
@@ -4917,9 +4957,15 @@ function doppioniPer(it) {
 }
 
 let addCheckTimer = null;
-let addCheckVoci = []; // voci mostrate nel riquadro, per i pulsanti
+let addCheckVoci = [];    // voci mostrate nel riquadro, per i pulsanti
+let addCheckParola = null; // parola per cui sono state calcolate addCheckVoci
 function onAddItInput() {
   clearTimeout(addCheckTimer);
+  // il riquadro di prima si riferisce a un'altra parola: via subito, così
+  // nessun pulsante attacca la nuova traduzione alla voce sbagliata
+  addCheckVoci = [];
+  addCheckParola = null;
+  mostraAddCheck('');
   addCheckTimer = setTimeout(async () => { await caricaVocQuiz(); renderAddCheck(); }, 250);
 }
 
@@ -4933,6 +4979,7 @@ function mostraAddCheck(html, kind) {
 function renderAddCheck() {
   const it = document.getElementById('add-it').value.trim();
   addCheckVoci = it.length >= 2 ? doppioniPer(it) : [];
+  addCheckParola = it;
   if (!addCheckVoci.length) { mostraAddCheck(''); return; }
   const dial = escapeHtml(getDialectName());
   const righe = addCheckVoci.map((v, i) => {
@@ -4967,11 +5014,15 @@ function aggiungiExtra(idx) {
     mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn');
     return;
   }
+  if (addCheckParola !== scritta) {
+    // il campo è cambiato dopo l'ultimo controllo: rifallo invece di indovinare
+    renderAddCheck();
+    return;
+  }
   const voce = idx >= 0 ? addCheckVoci[idx] : null;
   const it = voce ? voce.it : scritta;
   const tipo = !voce ? 'nuova' : voce.stato === 'tradotta' ? 'variante' : 'completa';
-  const chiavi = new Set(chiaviParolaIt(it));
-  if (extraWords.some(e => e.tipo === tipo && chiaviParolaIt(e.it).some(k => chiavi.has(k)))) {
+  if (giaInLista(extraWords, it, tipo)) {
     mostraAddCheck(`"${escapeHtml(scritta)}" è già nella tua lista qui sotto.`, 'warn');
     return;
   }
@@ -4998,12 +5049,15 @@ async function addCustomWord() {
   if (!it || !tr) { mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn'); return; }
   clearTimeout(addCheckTimer);
   await caricaVocQuiz();
-  const voci = doppioniPer(it);
+  // durante il download il campo può essere cambiato: si lavora su quello attuale
+  const scritta = document.getElementById('add-it').value.trim();
+  const voci = doppioniPer(scritta);
   addCheckVoci = voci;
+  addCheckParola = scritta;
   if (!voci.length) { aggiungiExtra(-1); return; }
-  // una sola voce e manca proprio quel dialetto: nessun dubbio, la completa
-  if (voci.length === 1 && voci[0].stato === 'manca') { aggiungiExtra(0); return; }
-  // altrimenti (già tradotta, non traducibile, omonimi) sceglie la persona
+  // la parola scritta È l'unica voce e le manca proprio quel dialetto: la completa
+  if (completaAutomatica(scritta, voci, currentDialect)) { aggiungiExtra(0); return; }
+  // altrimenti (già tradotta, non traducibile, omonimi, parola solo simile) sceglie la persona
   renderAddCheck();
 }
 

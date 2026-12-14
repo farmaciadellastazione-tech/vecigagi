@@ -146,3 +146,49 @@ test('dati reali: ogni voce del quiz con lo spezzino viene trovata come tradotta
     assert.ok(r.some(x => x.it === v.it && x.stato === 'tradotta'), `non trovata: ${v.it}`);
   }
 });
+
+// ── Correzioni dalla code review (2026-12-14) ──────────────────────────────
+function ambiente2() {
+  const codice = ['idVoce', 'chiaviParolaIt', 'grafiaDialetto', 'cercaDoppione',
+    'completaAutomatica', 'giaInLista', 'parolaPerFoglio']
+    .map(n => estraiFunzione(DIAL, n)).join('\n');
+  const ctx = {};
+  vm.runInNewContext(codice + '\nObject.assign(this, {idVoce, cercaDoppione, completaAutomatica, giaInLista, parolaPerFoglio});', ctx);
+  return ctx;
+}
+
+test('review 2: due omonimi sono voci diverse anche nella lista dell\'utente', () => {
+  const { giaInLista } = ambiente2();
+  const lista = [{ it: 'corbezzolo (frutto)| corbezzolo ', tipo: 'completa' }];
+  assert.strictEqual(giaInLista(lista, 'corbezzolo (arbusto)| corbezzolo', 'completa'), false);
+  assert.strictEqual(giaInLista(lista, 'Corbezzolo (frutto)|corbezzolo', 'completa'), true);
+  // stessa voce ma tipo diverso (es. completa e poi variante): non è un doppione
+  assert.strictEqual(giaInLista(lista, 'corbezzolo (frutto)| corbezzolo ', 'variante'), false);
+  // parola nuova scritta due volte
+  assert.strictEqual(giaInLista([{ it: 'gabbiano', tipo: 'nuova' }], 'Gabbiano.', 'nuova'), true);
+});
+
+test('review 4: completamento automatico solo se la parola coincide con la voce', () => {
+  const { cercaDoppione, completaAutomatica } = ambiente2();
+  const cand = [{ it: 'piano (strumento)' }, { it: 'pane.' }, { it: 'dessert | dolce' }];
+  const voci = p => cercaDoppione(p, 'sp', cand, []);
+  // "piano" non è "piano (strumento)": deve scegliere la persona
+  assert.strictEqual(completaAutomatica('piano', voci('piano'), 'sp'), false);
+  // "dolce" è solo un'alternativa della voce: deve scegliere la persona
+  assert.strictEqual(completaAutomatica('dolce', voci('dolce'), 'sp'), false);
+  // "Pane" coincide con "pane." (maiuscole e punto finale a parte)
+  assert.strictEqual(completaAutomatica('Pane', voci('pane'), 'sp'), true);
+  // dialetto nuovo: mai automatico
+  assert.strictEqual(completaAutomatica('pane', cercaDoppione('pane', undefined, cand, []), 'new'), false);
+  // già tradotta: mai automatico
+  const trad = cercaDoppione('pane', 'sp', [{ it: 'pane', sp: 'pan' }], []);
+  assert.strictEqual(completaAutomatica('pane', trad, 'sp'), false);
+});
+
+test('review 5: nel foglio la parola porta l\'etichetta completa/variante', () => {
+  const { parolaPerFoglio } = ambiente2();
+  assert.strictEqual(parolaPerFoglio({ it: 'dolce', tipo: 'variante' }), '[VARIANTE] dolce');
+  assert.strictEqual(parolaPerFoglio({ it: 'affari', tipo: 'completa' }), '[COMPLETA] affari');
+  assert.strictEqual(parolaPerFoglio({ it: 'gabbiano', tipo: 'nuova' }), 'gabbiano');
+  assert.strictEqual(parolaPerFoglio({ it: 'gabbiano' }), 'gabbiano');
+});
