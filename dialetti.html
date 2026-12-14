@@ -2762,6 +2762,25 @@ function dialNT(e, col) {
   return Array.isArray(e.nt) && e.nt.includes(col);
 }
 
+// Vocabolario del quiz per il pubblico, indicizzato per idVoce: caricato
+// (caricaVocQuiz) quando si sceglie il dialetto. null = non ancora arrivato:
+// intanto si guarda solo ai candidati, come prima.
+let mappaQuizPubblico = null;
+let vocQuizPronto = false; // true quando il caricamento è finito (anche se fallito)
+
+function mappaPerIdVoce(voc) {
+  const m = new Map();
+  (voc || []).forEach(v => { if (v && v.it) m.set(idVoce(v.it), v); });
+  return m;
+}
+
+// La stessa voce (idVoce: omonimi distinti) è già tradotta nel quiz in quel dialetto?
+function giaTradottaNelQuiz(e, col, mappaQuiz) {
+  if (!mappaQuiz || !e || !e.it) return false;
+  const v = mappaQuiz.get(idVoce(e.it));
+  return !!(v && v[col]);
+}
+
 function dialMancante(e, col) {
   if (dialNT(e, col)) return false;
   if (e[col]) return false;
@@ -2769,6 +2788,8 @@ function dialMancante(e, col) {
     const idx = adminIndexByIt.get(adminRowKey(e));
     if (idx && idx[col]) return false;
   }
+  // pubblico: niente lavoro su parole già tradotte nel quiz
+  if (!ADMIN && giaTradottaNelQuiz(e, col, mappaQuizPubblico)) return false;
   return true;
 }
 
@@ -4171,6 +4192,16 @@ function setDialect(d, el) {
   if (!ADMIN) renderAddCheck(); // lo stato dei doppioni dipende dal dialetto
   updateProgress();
   updateStats();
+  // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
+  // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico")
+  if (!ADMIN && !vocQuizPronto) {
+    caricaVocQuiz().then(() => {
+      if (!currentDialect) return;
+      if (guidedMode) renderGuided(); else renderTable();
+      updateProgress();
+      updateStats();
+    });
+  }
 }
 
 // ==========================================================================
@@ -4498,7 +4529,8 @@ function renderTable() {
       const idx = adminIndexByIt.get(adminRowKey(e));
       existing = idx ? (idx[col] || '') : '';
     } else {
-      existing = e[col] || '';
+      // se il candidato non ce l'ha, la traduzione già nel quiz (es. "anno" → ano)
+      existing = e[col] || (mappaQuizPubblico && mappaQuizPubblico.get(idVoce(e.it)) || {})[col] || '';
     }
     const contributed = contributions[e.it] || '';
 
@@ -4573,6 +4605,14 @@ function renderGuided() {
   const isNew = currentDialect === 'new';
   if (isNew) {
     container.innerHTML = '<p class="guided-empty">Per un dialetto nuovo usa direttamente "Vedi tutta la lista" qui sotto.</p>';
+    moreWrap.style.display = 'none';
+    return;
+  }
+
+  if (!vocQuizPronto) {
+    // senza il vocabolario del quiz la lista conterrebbe parole già tradotte,
+    // che sparirebbero un attimo dopo: meglio aspettare (setDialect ridisegna)
+    container.innerHTML = '<p class="guided-empty">⏳ Carico le parole…</p>';
     moreWrap.style.display = 'none';
     return;
   }
@@ -4695,7 +4735,8 @@ function updateStats() {
     document.getElementById('stats-badge').textContent = `Tutti i dialetti: ${total} voci`;
     return;
   }
-  const present = isNew ? 0 : src.filter(e => e[col]).length;
+  // presenti = tradotte nel candidato o (pubblico) già nel quiz
+  const present = isNew ? 0 : src.filter(e => e[col] || (!ADMIN && giaTradottaNelQuiz(e, col, mappaQuizPubblico))).length;
   document.getElementById('stats-badge').textContent =
     isNew ? `${total} parole` : `${getDialectName()}: ${present}/${total} parole`;
 }
@@ -4953,7 +4994,8 @@ function caricaVocQuiz() {
     vocQuizPromise = fetch('index.html', { cache: 'no-cache' })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
-      .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; });
+      .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; })
+      .then(voc => { mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
   }
   return vocQuizPromise;
 }

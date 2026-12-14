@@ -214,3 +214,61 @@ test('review 2bis: la lista guidata nasconde le voci già completate dalla lista
     [{ it: 'corbezzolo (frutto)', tipo: 'completa' }]), false);
   assert.strictEqual(giaCompletataInLibera({ it: 'pane' }, []), false);
 });
+
+// ── Lista guidata: niente parole già tradotte nel quiz (2026-12-14) ─────────
+// Prima: per il pubblico dialMancante guardava solo i candidati, quindi la
+// guidata chiedeva ~290 parole spezzine già tradotte in index.html (es. "anno",
+// nel quiz sp:"ano"). Solo l'admin aveva il confronto con index.
+function ambienteGuidata() {
+  const codice = ['idVoce', 'mappaPerIdVoce', 'giaTradottaNelQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  const ctx = {};
+  vm.runInNewContext(codice + '\nObject.assign(this, {mappaPerIdVoce, giaTradottaNelQuiz});', ctx);
+  return ctx;
+}
+
+function estraiArray(src, re) {
+  const m = re.exec(src);
+  assert.ok(m, 'array non trovato: ' + re);
+  const start = m.index + m[0].length;
+  let depth = 1, i = start, inStr = false, esc = false, q = null;
+  for (; i < src.length; i++) {
+    const c = src[i];
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === q) inStr = false; }
+    else if (c === '"' || c === "'") { inStr = true; q = c; }
+    else if (c === '[') depth++;
+    else if (c === ']') { depth--; if (depth === 0) break; }
+  }
+  return vm.runInNewContext('[' + src.slice(start, i) + ']');
+}
+
+test('guidata: voce già tradotta nel quiz in quel dialetto', () => {
+  const { mappaPerIdVoce, giaTradottaNelQuiz } = ambienteGuidata();
+  const quiz = mappaPerIdVoce([
+    { it: 'anno', sp: 'ano', mn: '' },
+    { it: 'corbezzolo (frutto)', sp: 'armòtoo' },
+    { it: 'pane.' , ge: 'pan' },
+  ]);
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'anno' }, 'sp', quiz), true);
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'Anno.' }, 'sp', quiz), true);
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'anno' }, 'mn', quiz), false);   // vuoto = manca
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'pane' }, 'sp', quiz), false);   // c'è, ma non in sp
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'pane' }, 'ge', quiz), true);
+  // omonimi distinti: il frutto tradotto non toglie l'arbusto
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'corbezzolo (arbusto)' }, 'sp', quiz), false);
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'gabbiano' }, 'sp', quiz), false);
+  // vocabolario non caricato: si comporta come prima (nessuna parola tolta)
+  assert.strictEqual(giaTradottaNelQuiz({ it: 'anno' }, 'sp', null), false);
+});
+
+test('guidata, dati reali: le candidate già tradotte nel quiz vengono riconosciute', () => {
+  const { mappaPerIdVoce, giaTradottaNelQuiz } = ambienteGuidata();
+  const voc = estraiArray(INDEX, /^\s*const VOCABOLARIO_DEFAULT = \[/m);
+  const cand = estraiArray(DIAL, /^\s*const CANDIDATI = \[/m);
+  const quiz = mappaPerIdVoce(voc);
+  const anno = cand.find(e => e.it === 'anno');
+  if (anno && !anno.sp) assert.strictEqual(giaTradottaNelQuiz(anno, 'sp', quiz), true, '"anno" deve risultare già tradotta in sp');
+  const senzaSp = cand.filter(e => !e.sp);
+  const tolte = senzaSp.filter(e => giaTradottaNelQuiz(e, 'sp', quiz));
+  assert.ok(tolte.length > 100, `attese molte candidate già tradotte in sp, trovate ${tolte.length}`);
+  assert.ok(tolte.length < senzaSp.length, 'non devono sparire tutte');
+});
