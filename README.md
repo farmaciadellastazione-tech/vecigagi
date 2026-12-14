@@ -10,7 +10,7 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Features
 
-- **<!--conta:totale-->1,815<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
+- **<!--conta:totale-->1,828<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
 - **17 languages + 4 regional dialects** — see the [full list](#languages) below
 - **9 study modes** with progressive unlock — from gentle multiple-choice to a final self-assessment Quiz
 - **Guided Reading** — short stories read sentence by sentence with audio and translation; tap any word for an explanation ([storie.html](https://linguaequiz.com/storie.html))
@@ -27,19 +27,19 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Languages
 
-The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->1,815<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
+The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->1,828<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
 
 ### Major languages
 
 | Language | Entries | Coverage |
 |----------|--------:|---------:|
-| 🇮🇹 Italian | <!--conta:it-->1,815<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
-| 🇬🇧 English | <!--conta:en-->1,813<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
+| 🇮🇹 Italian | <!--conta:it-->1,828<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
+| 🇬🇧 English | <!--conta:en-->1,817<!--/conta--> | <!--perc:en-->99%<!--/perc--> |
 | 🇪🇸 Spanish | <!--conta:es-->1,313<!--/conta--> | <!--perc:es-->72%<!--/perc--> |
 | 🇫🇷 French | <!--conta:fr-->1,294<!--/conta--> | <!--perc:fr-->71%<!--/perc--> |
-| 🇩🇪 German | <!--conta:de-->1,293<!--/conta--> | <!--perc:de-->71%<!--/perc--> |
-| 🇵🇹 Portuguese | <!--conta:pt-->1,288<!--/conta--> | <!--perc:pt-->71%<!--/perc--> |
-| 🇷🇺 Russian | <!--conta:ru-->647<!--/conta--> | <!--perc:ru-->36%<!--/perc--> |
+| 🇩🇪 German | <!--conta:de-->1,333<!--/conta--> | <!--perc:de-->73%<!--/perc--> |
+| 🇵🇹 Portuguese | <!--conta:pt-->1,288<!--/conta--> | <!--perc:pt-->70%<!--/perc--> |
+| 🇷🇺 Russian | <!--conta:ru-->647<!--/conta--> | <!--perc:ru-->35%<!--/perc--> |
 | 🇨🇳 Chinese | <!--conta:zh-->535<!--/conta--> | <!--perc:zh-->29%<!--/perc--> |
 | 🇰🇷 Korean | <!--conta:ko-->533<!--/conta--> | <!--perc:ko-->29%<!--/perc--> |
 | 🇸🇦 Arabic | <!--conta:ar-->532<!--/conta--> | <!--perc:ar-->29%<!--/perc--> |
