@@ -2768,17 +2768,38 @@ function dialNT(e, col) {
 let mappaQuizPubblico = null;
 let vocQuizPronto = false; // true quando il caricamento è finito (anche se fallito)
 
+// idVoce → TUTTE le voci del quiz con quell'identità: in index ci sono voci
+// doppie con lo stesso `it` e la traduzione può stare in una qualunque.
 function mappaPerIdVoce(voc) {
   const m = new Map();
-  (voc || []).forEach(v => { if (v && v.it) m.set(idVoce(v.it), v); });
+  (voc || []).forEach(v => {
+    if (!v || !v.it) return;
+    const id = idVoce(v.it);
+    if (!m.has(id)) m.set(id, []);
+    m.get(id).push(v);
+  });
   return m;
 }
 
-// La stessa voce (idVoce: omonimi distinti) è già tradotta nel quiz in quel dialetto?
+// Traduzione nel quiz della stessa voce (idVoce: omonimi distinti), '' se non c'è.
+function traduzioneNelQuiz(e, col, mappaQuiz) {
+  if (!mappaQuiz || !e || !e.it) return '';
+  const voci = mappaQuiz.get(idVoce(e.it)) || [];
+  const v = voci.find(x => x[col]);
+  return v ? v[col] : '';
+}
+
+// La stessa voce è già tradotta nel quiz in quel dialetto?
 function giaTradottaNelQuiz(e, col, mappaQuiz) {
   if (!mappaQuiz || !e || !e.it) return false;
-  const v = mappaQuiz.get(idVoce(e.it));
-  return !!(v && v[col]);
+  return (mappaQuiz.get(idVoce(e.it)) || []).some(x => x[col]);
+}
+
+// La voce è già tradotta nella lista guidata/tabella? (`contributions` ha come
+// chiave l'it esatto del candidato, che può differire da quello del quiz)
+function giaInContributi(contributi, it) {
+  const id = idVoce(it);
+  return Object.keys(contributi || {}).some(k => idVoce(k) === id);
 }
 
 function dialMancante(e, col) {
@@ -4398,6 +4419,8 @@ function adminEsporta(scope, formato) {
 function rigaPassaFiltri(e, ctx) {
   const { q, isNew, isAll, col } = ctx;
   if (!pubblicoVisibile(e)) return false;
+  // già completata dalla lista libera: come nella guidata, niente seconda casella
+  if (!ADMIN && giaCompletataInLibera(e, extraWords)) return false;
   if (q.length >= 2 && !e.it.toLowerCase().includes(q)) return false;
   // Vista singolo dialetto: "non traducibili" e "già in index" spariscono.
   if (!isNew && !isAll && dialNT(e, col)) return false;
@@ -4530,7 +4553,7 @@ function renderTable() {
       existing = idx ? (idx[col] || '') : '';
     } else {
       // se il candidato non ce l'ha, la traduzione già nel quiz (es. "anno" → ano)
-      existing = e[col] || (mappaQuizPubblico && mappaQuizPubblico.get(idVoce(e.it)) || {})[col] || '';
+      existing = e[col] || traduzioneNelQuiz(e, col, mappaQuizPubblico);
     }
     const contributed = contributions[e.it] || '';
 
@@ -4988,11 +5011,17 @@ let extraWords = []; // [{it, en, tr, audio: Blob|null, tipo: 'nuova'|'completa'
 // come prima: il modulo non si blocca mai.
 let vocQuizPubblico = null;
 let vocQuizPromise = null;
+const VOC_QUIZ_TIMEOUT_MS = 15000;
 function caricaVocQuiz() {
   if (ADMIN && adminIndexVoc.length) return Promise.resolve(adminIndexVoc);
   if (!vocQuizPromise) {
-    vocQuizPromise = fetch('index.html', { cache: 'no-cache' })
+    // tempo massimo 15 s: su una rete mobile bloccata la richiesta può non
+    // finire mai, e la guidata resterebbe su "Carico le parole…" per sempre
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
+    vocQuizPromise = fetch('index.html', { cache: 'no-cache', signal: ctrl.signal })
       .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .finally(() => clearTimeout(timer))
       .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
       .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; })
       .then(voc => { mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
@@ -5077,7 +5106,7 @@ function aggiungiExtra(idx) {
     mostraAddCheck(`"${escapeHtml(scritta)}" è già nella tua lista qui sotto.`, 'warn');
     return;
   }
-  if (voce && contributions[voce.it]) {
+  if (voce && giaInContributi(contributions, voce.it)) {
     mostraAddCheck(`"${escapeHtml(scritta)}" l'hai già tradotta nella lista sopra.`, 'warn');
     return;
   }
@@ -5131,9 +5160,9 @@ function renderExtraWords() {
       <span class="remove" onclick="removeExtra(${i})">×</span>
     </div>
   `).join('');
-  // la lista guidata dipende dai completamenti della lista libera
-  // (giaCompletataInLibera): aggiungendo o togliendo una parola si aggiorna
-  if (!ADMIN && guidedMode && currentDialect) renderGuided();
+  // lista guidata e tabella dipendono dai completamenti della lista libera
+  // (giaCompletataInLibera): aggiungendo o togliendo una parola si aggiornano
+  if (!ADMIN && currentDialect) { if (guidedMode) renderGuided(); else renderTable(); }
 }
 
 // ── Registrazione pronuncia (facoltativa), solo per "aggiungi parola libera" ──

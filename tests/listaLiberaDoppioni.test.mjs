@@ -272,3 +272,36 @@ test('guidata, dati reali: le candidate già tradotte nel quiz vengono riconosci
   assert.ok(tolte.length > 100, `attese molte candidate già tradotte in sp, trovate ${tolte.length}`);
   assert.ok(tolte.length < senzaSp.length, 'non devono sparire tutte');
 });
+
+// ── Terza code review (2026-12-14) ──────────────────────────────────────────
+function ambienteReview3() {
+  const codice = ['idVoce', 'mappaPerIdVoce', 'giaTradottaNelQuiz', 'traduzioneNelQuiz', 'giaInContributi']
+    .map(n => estraiFunzione(DIAL, n)).join('\n');
+  const ctx = {};
+  vm.runInNewContext(codice + '\nObject.assign(this, {mappaPerIdVoce, giaTradottaNelQuiz, traduzioneNelQuiz, giaInContributi});', ctx);
+  return ctx;
+}
+
+test('review3 punto 1: voci doppie nel quiz, conta la traduzione in qualunque delle due', () => {
+  const { mappaPerIdVoce, giaTradottaNelQuiz, traduzioneNelQuiz } = ambienteReview3();
+  for (const quizVoci of [
+    [{ it: 'cane', sp: 'can' }, { it: 'cane', en: 'dog' }],   // tradotta la prima
+    [{ it: 'cane', en: 'dog' }, { it: 'Cane.', sp: 'can' }],  // tradotta l'ultima
+  ]) {
+    const m = mappaPerIdVoce(quizVoci);
+    assert.strictEqual(giaTradottaNelQuiz({ it: 'cane' }, 'sp', m), true);
+    assert.strictEqual(traduzioneNelQuiz({ it: 'cane' }, 'sp', m), 'can');
+    assert.strictEqual(giaTradottaNelQuiz({ it: 'cane' }, 'mn', m), false);
+    assert.strictEqual(traduzioneNelQuiz({ it: 'cane' }, 'mn', m), '');
+  }
+  assert.strictEqual(traduzioneNelQuiz({ it: 'cane' }, 'sp', null), '');
+});
+
+test('review3 punto 4: parola già tradotta nella guidata riconosciuta senza maiuscole/punto', () => {
+  const { giaInContributi } = ambienteReview3();
+  const contributi = { 'Pescecane.': 'pescecan', 'corbezzolo (frutto)': 'x' };
+  assert.strictEqual(giaInContributi(contributi, 'pescecane'), true);
+  assert.strictEqual(giaInContributi(contributi, 'Pescecane.'), true);
+  assert.strictEqual(giaInContributi(contributi, 'corbezzolo (arbusto)'), false);
+  assert.strictEqual(giaInContributi({}, 'pescecane'), false);
+});
