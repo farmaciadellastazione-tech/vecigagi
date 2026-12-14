@@ -588,9 +588,9 @@
     padding: 8px 12px;
     font-size: 13px;
   }
-  .added-word-item .it { font-weight: 600; color: white; }
+  .added-word-item .it { font-weight: 600; color: var(--text); }
   .added-word-item .arrow { color: var(--muted); }
-  .added-word-item .tr { color: #a5b4fc; }
+  .added-word-item .tr { color: var(--accent); }
   .added-word-item .mic-badge { color: var(--accent); }
   .added-word-item .remove { margin-left: auto; color: var(--muted); cursor: pointer; font-size: 16px; }
   .added-word-item .remove:hover { color: #ef4444; }
@@ -4948,7 +4948,7 @@ function renderAddCheck() {
       bottone = 'Aggiungi qui la mia traduzione';
     }
     return `<div class="check-item">
-      <span class="check-it">${escapeHtml(v.it)}</span>
+      <span class="check-it">${escapeHtml([...new Set(String(v.it).split('|').map(p => p.trim()).filter(Boolean))].join(' · '))}</span>
       ${v.tema ? `<span class="check-tema">${escapeHtml(v.tema)}</span>` : ''}
       <span class="check-stato">${stato}</span>
       <button type="button" class="check-btn" onclick="aggiungiExtra(${i})">${bottone}</button>
