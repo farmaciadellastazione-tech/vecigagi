@@ -2334,6 +2334,10 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
       // ── VOCABOLARIO ──────────────────────────
+      { tema:"patologie", livello:"A2", it:"malattia", en:"disease", de:"Krankheit" },
+      { tema:"persone", livello:"A2", it:"partito", en:"party", de:"Partei" },
+      { tema:"oggetti", livello:"A1", it:"giocattolo", en:"toy", de:"Spielzeug" },
+      { tema:"tecnologia", livello:"A1", it:"televisione|tv|tivu|", en:"television", de:"Fernseher" },
       { tema:"grammatica", livello:"A1", it:"c'è", de:"es gibt" },
       { tema:"sport", livello:"A1", it:"calciatore", de:"Fußballspieler" },
       { tema:"natura", livello:"A2", it:"oceano", de:"Ozean" },
@@ -2812,7 +2816,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"sintomi", livello:"B1", it:"capogiro", en:"dizziness", sp:"barlu'gón/barlügón", cr:"zirament", ge:"barlugon", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"vestiti", livello:"A1", it:"cappello", en:"hat", fr:"chapeau", es:"sombrero", de:"Hut", pt:"chapéu", sp:"capèo", mn:"capee/capéé", cr:"caped", ge:"cappello", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"vestiti", livello:"A2", it:"cappotto", en:"coat", fr:"manteau", es:"abrigo", de:"Mantel", pt:"casaco", ru:"пальто", ca:"abric", sp:"capoto", mn:"capotu", cr:"pastran, paltò, catanbrana", ge:"cappòtto", ko:"코트", ar:"معطف", zh:"外套", ja:"コート", ia:"cappotto", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
-      { tema:"animali", livello:"A1", it:"capra", en:"goat", sp:"crava", mn:"crava", cr:"capra", ge:"crava", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,cr:g" },
+      { tema:"animali", livello:"A1", it:"capra", en:"goat", de:"Ziege", sp:"crava", mn:"crava", cr:"capra", ge:"crava", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,cr:g" },
       { tema:"emotivi", livello:"A2", it:"capriccio", en:"whim", sp:"caprisso", mn:"s'ghiri bissu/zghìribissu", cr:"capriz'", ge:"capriçio", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
       { tema:"natura", livello:"A2", it:"carbone", en:"coal", sp:"car bón/carbón", mn:"karbuun/carbùn", cr:"carbon", ge:"carbon", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"cibo", livello:"B1", it:"carciofo", en:"artichoke", fr:"artichaut", es:"alcachofa", de:"Artischocke", pt:"alcachofra", sp:"articiòco", mn:"articiocu", cr:"carz'ofn, tololon", ge:"articiocca", ko:"아티초크", ar:"خرشوف", zh:"朝鲜蓟", ja:"アーティチョーク", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
@@ -3109,9 +3113,9 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"B1", it:"evaporato", en:"evaporated", sp:"svanpoì", mn:"svapurà/zvapurà", cr:"svaporat", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"verbi", livello:"B1", it:"evitare |scansare", en:"to avoid", sp:"s'ghindae/sghindae", mn:"s'ghin daa/zghìndaa", cr:"evitar", ge:"schivâ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"tempo", livello:"A2", it:"fa", en:"ago", fr:"il y a", es:"hace", de:"vor", pt:"há|atrás", ru:"назад|тому назад", ca:"fa", sp:"fa", mn:"fa", cr:"fa", ge:"fa", verif:"cr:g" },
-      { tema:"istruzioni", livello:"A1", it:"fa' attenzione", en:"take care", fr:"fais attention", es:"ten cuidado", de:"pass auf", pt:"tome cuidado", ru:"будь осторожен", ca:"vés amb compte|para atenció", sp:"ocio", mn:"òciu", ge:"danni a mente, stanni attento", verif:"mn:g" },
+      { tema:"istruzioni", livello:"A1", it:"fa' attenzione", en:"take care", fr:"fais attention", es:"ten cuidado", de:"pass auf", pt:"tome cuidado", ru:"будь осторожен", ca:"vés amb compte|para atenció", sp:"ocio", mn:"fa atensciun| ociu", ge:"danni a mente, stanni attento", verif:"mn:g" },
       { tema:"luoghi", livello:"A2", it:"fabbrica", en:"factory", fr:"usine|fabrique", es:"fábrica", de:"Fabrik", pt:"fábrica", ru:"завод|фабрика", ca:"fàbrica", sp:"fabrica,fràbica", mn:"fabrica", cr:"fabrica", ge:"fabrica", verif:"mn:g" },
-      { tema:"corpo", livello:"A1", it:"faccia", en:"face", sp:"moro,mica,masca,facia", mn:"facia", cr:"faza", ge:"faccia, caa, moro", verif:"sp:g" },
+      { tema:"corpo", livello:"A1", it:"faccia", en:"face", de:"Gesicht", sp:"moro,mica,masca,facia", mn:"facia", cr:"faza", ge:"faccia, caa, moro", verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"facile", en:"easy", fr:"facile", es:"fácil", de:"einfach", pt:"fácil|facil", ru:"лёгкий|простой", ca:"fàcil", sp:"fà sile/fassile", mn:"facile", cr:"fazil", ge:"façile", ko:"쉬운", ar:"سهل", zh:"容易", ja:"簡単", ia:"facile", la:"facilis", grc:"εὔκολος", verif:"sp:g,mn:g" },
       { tema:"cibo", livello:"A1", it:"fagiolo", en:"bean", sp:"faseho/fasèo", mn:"fasèhe/fazèè", cr:"fasol", ge:"fagzeuu/faxeu", verif:"sp:g" },
       { tema:"oggetti", livello:"A2", it:"falce", en:"scythe", fr:"faux", es:"hoz", de:"Sichel", pt:"foice", sp:"faòssa", mn:"faòssa", cr:"falza", ge:"messoia, scorriatta", verif:"mn:g" },
@@ -3627,7 +3631,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A1", it:"potere", en:"can", fr:"pouvoir", es:"poder", de:"können", pt:"poder", ru:"мочь", ca:"poder", sp:"podée", mn:"pudëë", cr:"poder", ge:"puei/poei", ko:"할 수 있다", ar:"يستطيع", zh:"能", ja:"できる", ia:"poter", la:"posse", grc:"δύνασθαι", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g", ro:"a putea" },
       { tema:"aggettivi", livello:"A2", it:"povero", en:"poor", sp:"poveo, pòo", mn:"povéu", cr:"povrr/pov'r", ge:"poovehu/pövio", src:{"ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"ge:g,cr:g" },
       { tema:"cibo", livello:"A1", it:"pranzo", en:"lunch", fr:"déjeuner", es:"almuerzo", de:"Mittagessen", pt:"almoço|almoco", sp:"pranso", mn:"prànsu", cr:"pranz", ge:"disnâ", ko:"점심", ar:"غداء", zh:"午餐", ja:"昼食", ia:"repasto de mediodie", la:"prandium", grc:"ἄριστον" },
-      { tema:"natura", livello:"A1", it:"prato", en:"meadow", fr:"pré", sp:"prado", mn:"pradu", cr:"prad", ge:"prou", verif:"mn:g" },
+      { tema:"natura", livello:"A1", it:"prato", en:"meadow", fr:"pré", de:"Wiese", sp:"prado", mn:"pradu", cr:"prad", ge:"prou", verif:"mn:g" },
       { tema:"aggettivi", livello:"A2", it:"preferito", en:"favourite", fr:"préféré", es:"favorito", de:"Liebling-|bevorzugt", pt:"favorito", ru:"любимый", ca:"preferit", sp:"prefeì", mn:"préferì", cr:"preferit", ge:"ciù cao, prefeìo" },
       { tema:"verbi", livello:"B1", it:"pregare", en:"pray", fr:"prier", es:"rezar", de:"beten", pt:"rezar", sp:"pregae", cr:"prgar", ge:"pregâ", ko:"기도하다", ar:"يصلي", zh:"祈祷", ja:"祈る", ia:"precar", la:"orare", grc:"προσεύχεσθαι" },
       { tema:"saluti", livello:"A1", it:"prego", en:"you're welcome", de:"bitte schön", sp:"figuate, prego, de gnente", mn:"pregu", cr:"figurt, d' gnent, preg", ge:"de ninte", verif:"mn:g", ro:"cu plăcere" },
@@ -4221,7 +4225,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 685;
+const VOC_VERSION = 686;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
