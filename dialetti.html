@@ -4585,6 +4585,7 @@ function renderGuided() {
     pubblicoVisibile(e) &&
     !dialNT(e, col) &&
     dialMancante(e, col) &&
+    !giaCompletataInLibera(e, extraWords) &&
     (q.length < 2 || e.it.toLowerCase().includes(q))
   ).sort(ordinePerLivello);
   const shown = tutte.slice(0, guidedBatch);
@@ -4878,6 +4879,14 @@ function giaInLista(lista, it, tipo) {
   return lista.some(e => (e.tipo || 'nuova') === tipo && idVoce(e.it) === id);
 }
 
+// Voce già completata dalla lista libera: la lista guidata non la ripropone,
+// altrimenti la stessa voce arriverebbe due volte al foglio. Solo i
+// completamenti: la guidata mostra solo voci senza traduzione, mai varianti.
+function giaCompletataInLibera(e, lista) {
+  const id = idVoce(e.it);
+  return lista.some(x => x.tipo === 'completa' && idVoce(x.it) === id);
+}
+
 // Parola inviata al foglio: completamenti e varianti portano l'etichetta
 // davanti (scelta di Dino, 2026-12-14), così si riconoscono senza cambiare lo script.
 function parolaPerFoglio(e) {
@@ -5080,6 +5089,9 @@ function renderExtraWords() {
       <span class="remove" onclick="removeExtra(${i})">×</span>
     </div>
   `).join('');
+  // la lista guidata dipende dai completamenti della lista libera
+  // (giaCompletataInLibera): aggiungendo o togliendo una parola si aggiorna
+  if (!ADMIN && guidedMode && currentDialect) renderGuided();
 }
 
 // ── Registrazione pronuncia (facoltativa), solo per "aggiungi parola libera" ──

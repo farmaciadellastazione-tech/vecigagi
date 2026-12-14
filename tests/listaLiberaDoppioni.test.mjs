@@ -192,3 +192,25 @@ test('review 5: nel foglio la parola porta l\'etichetta completa/variante', () =
   assert.strictEqual(parolaPerFoglio({ it: 'gabbiano', tipo: 'nuova' }), 'gabbiano');
   assert.strictEqual(parolaPerFoglio({ it: 'gabbiano' }), 'gabbiano');
 });
+
+// ── Seconda code review (2026-12-14): stessa voce in lista libera e guidata ──
+test('review 2bis: la lista guidata nasconde le voci già completate dalla lista libera', () => {
+  const codice = ['idVoce', 'giaCompletataInLibera'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  const ctx = {};
+  vm.runInNewContext(codice + '\nthis.giaCompletataInLibera = giaCompletataInLibera;', ctx);
+  const { giaCompletataInLibera } = ctx;
+  const extra = [
+    { it: 'acciuga', tipo: 'completa' },
+    { it: 'benvenuto', tipo: 'variante' },
+    { it: 'gabbiano', tipo: 'nuova' },
+  ];
+  assert.strictEqual(giaCompletataInLibera({ it: 'acciuga' }, extra), true);
+  assert.strictEqual(giaCompletataInLibera({ it: 'Acciuga.' }, extra), true);
+  // solo i completamenti: varianti e parole nuove non nascondono nulla
+  assert.strictEqual(giaCompletataInLibera({ it: 'benvenuto' }, extra), false);
+  assert.strictEqual(giaCompletataInLibera({ it: 'gabbiano' }, extra), false);
+  // omonimi: completato il frutto, l'arbusto resta in lista guidata
+  assert.strictEqual(giaCompletataInLibera({ it: 'corbezzolo (arbusto)' },
+    [{ it: 'corbezzolo (frutto)', tipo: 'completa' }]), false);
+  assert.strictEqual(giaCompletataInLibera({ it: 'pane' }, []), false);
+});
