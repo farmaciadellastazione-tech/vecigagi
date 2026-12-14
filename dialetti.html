@@ -547,6 +547,36 @@
     white-space: nowrap;
   }
   .btn-add-word:hover { background: var(--accent); color: white; }
+  /* Controllo doppioni della lista libera */
+  .add-word-check:empty { display: none; }
+  .add-word-check {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .add-word-check.ok { border-color: #16a34a; }
+  .add-word-check.warn { border-color: #d97706; }
+  .add-word-check .check-title { font-weight: 600; margin-bottom: 6px; }
+  .add-word-check .check-item {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+    padding: 6px 0; border-top: 1px dashed var(--border);
+  }
+  .add-word-check .check-item:first-of-type { border-top: none; }
+  .add-word-check .check-it { font-weight: 600; }
+  .add-word-check .check-tema { font-size: 11px; color: var(--muted); }
+  .add-word-check .check-stato { color: var(--muted); }
+  .add-word-check .check-valore { font-style: italic; color: var(--accent); }
+  .add-word-check .check-btn {
+    background: var(--surface); border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .add-word-check .check-btn:hover { background: var(--accent); color: white; }
+  .add-word-check .check-nuova { margin-top: 8px; }
+  .added-word-item .tipo { font-size: 11px; color: var(--muted); }
   .added-words-list { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
   .added-word-item {
     display: flex;
@@ -1218,7 +1248,7 @@
     <div class="add-word-row">
       <div class="add-word-field">
         <label>Parola italiana</label>
-        <input type="text" id="add-it" placeholder="es. acciuga">
+        <input type="text" id="add-it" placeholder="es. acciuga" onfocus="caricaVocQuiz()" oninput="onAddItInput()">
       </div>
 
       <div class="add-word-field">
@@ -1236,6 +1266,7 @@
       </div>
       <button class="btn-add-word" onclick="addCustomWord()">+ Aggiungi</button>
     </div>
+    <div class="add-word-check" id="add-word-check" aria-live="polite"></div>
     <div class="added-words-list" id="added-words-list"></div>
   </div>
 </main>
@@ -4116,10 +4147,18 @@ function setDialect(d, el) {
   aggiornaRicercaLink();
   document.getElementById('custom-dialect-box').classList.toggle('visible', d === 'new');
   // In modalità admin non resettiamo contributions/modifiche: l'admin lavora direttamente su adminVoc
-  if (!ADMIN) contributions = {};
+  // Anche le parole libere: sono state scritte (e classificate come nuova /
+  // completa / variante) per il dialetto precedente, non vanno inviate con il nuovo.
+  if (!ADMIN) {
+    contributions = {};
+    extraWords = [];
+    renderExtraWords();
+    updateSubmit();
+  }
   guidedBatch = GUIDED_BATCH_SIZE;
   aggiornaCharBar();
   if (!ADMIN && guidedMode) renderGuided(); else renderTable();
+  if (!ADMIN) renderAddCheck(); // lo stato dei doppioni dipende dal dialetto
   updateProgress();
   updateStats();
 }
@@ -4674,7 +4713,8 @@ function openModal() {
   const lines = Object.entries(contributions)
     .map(([it, tr]) => `${it}: ${tr}`)
     .join('\n');
-  const extraLines = extraWords.map(e => `[NUOVO] ${e.it}${e.en?' ('+e.en+')':''}: ${e.tr}`).join('\n');
+  const etichetta = { completa: '[COMPLETA]', variante: '[VARIANTE]' };
+  const extraLines = extraWords.map(e => `${etichetta[e.tipo] || '[NUOVO]'} ${e.it}${e.en?' ('+e.en+')':''}: ${e.tr}`).join('\n');
   const allLines = [lines, extraLines].filter(Boolean).join('\n\n--- PAROLE NUOVE ---\n');
   const text = `DIALETTO: ${dialect}\nDATA: ${new Date().toLocaleDateString('it-IT')}\n\n${allLines}`;
   document.getElementById('modal-text').value = text;
@@ -4850,30 +4890,121 @@ function cercaDoppione(parola, col, candidati, vocQuiz) {
 // Schema {it, en, tr, audio}: stessa forma minima dei contributi del lotto
 // guidato (oggi {it: tr} in `contributions`) più un campo audio opzionale —
 // pensato per poter fondere in futuro le due liste in un unico flusso.
-let extraWords = []; // [{it, en, tr, audio: Blob|null}]
+let extraWords = []; // [{it, en, tr, audio: Blob|null, tipo: 'nuova'|'completa'|'variante'}]
 
-function addCustomWord() {
+// Vocabolario del quiz per il controllo doppioni del pubblico: scaricato da
+// index.html (stesso sito) solo la prima volta che si usa il modulo, perché
+// pesa ~1,2 MB. Se il caricamento fallisce si controllano solo i candidati,
+// come prima: il modulo non si blocca mai.
+let vocQuizPubblico = null;
+let vocQuizPromise = null;
+function caricaVocQuiz() {
+  if (ADMIN && adminIndexVoc.length) return Promise.resolve(adminIndexVoc);
+  if (!vocQuizPromise) {
+    vocQuizPromise = fetch('index.html', { cache: 'no-cache' })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+      .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
+      .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; });
+  }
+  return vocQuizPromise;
+}
+
+// Voci già presenti per la parola scritta, nel dialetto scelto
+// (per un dialetto nuovo non c'è colonna: ogni voce risulta "manca").
+function doppioniPer(it) {
+  const vocQuiz = (ADMIN && adminIndexVoc.length) ? adminIndexVoc : (vocQuizPubblico || []);
+  return cercaDoppione(it, DIALECT_COL[currentDialect], CANDIDATI.filter(pubblicoVisibile), vocQuiz);
+}
+
+let addCheckTimer = null;
+let addCheckVoci = []; // voci mostrate nel riquadro, per i pulsanti
+function onAddItInput() {
+  clearTimeout(addCheckTimer);
+  addCheckTimer = setTimeout(async () => { await caricaVocQuiz(); renderAddCheck(); }, 250);
+}
+
+function mostraAddCheck(html, kind) {
+  const box = document.getElementById('add-word-check');
+  box.className = 'add-word-check' + (kind ? ' ' + kind : '');
+  box.innerHTML = html;
+}
+
+// Riquadro sotto il modulo: dice se la parola c'è già e cosa si può fare.
+function renderAddCheck() {
   const it = document.getElementById('add-it').value.trim();
-  const en = '';
+  addCheckVoci = it.length >= 2 ? doppioniPer(it) : [];
+  if (!addCheckVoci.length) { mostraAddCheck(''); return; }
+  const dial = escapeHtml(getDialectName());
+  const righe = addCheckVoci.map((v, i) => {
+    let stato, bottone;
+    if (v.stato === 'tradotta') {
+      stato = `in ${dial} c'è già: <span class="check-valore">${escapeHtml(v.valore)}</span>`;
+      bottone = 'Invia comunque come variante';
+    } else if (v.stato === 'nt') {
+      stato = `segnata come non traducibile in ${dial}`;
+      bottone = 'Proponi comunque la traduzione';
+    } else {
+      stato = `manca in ${dial}`;
+      bottone = 'Aggiungi qui la mia traduzione';
+    }
+    return `<div class="check-item">
+      <span class="check-it">${escapeHtml(v.it)}</span>
+      ${v.tema ? `<span class="check-tema">${escapeHtml(v.tema)}</span>` : ''}
+      <span class="check-stato">${stato}</span>
+      <button type="button" class="check-btn" onclick="aggiungiExtra(${i})">${bottone}</button>
+    </div>`;
+  }).join('');
+  mostraAddCheck(`<div class="check-title">Questa parola c'è già:</div>${righe}
+    <div class="check-nuova"><button type="button" class="check-btn" onclick="aggiungiExtra(-1)">È un altro significato: aggiungila come nuova</button></div>`, 'warn');
+}
+
+// Aggiunge la parola del modulo alla lista da inviare.
+// idx = indice in addCheckVoci (completa o variante di una voce esistente), -1 = parola nuova.
+function aggiungiExtra(idx) {
+  const scritta = document.getElementById('add-it').value.trim();
   const tr = document.getElementById('add-tr').value.trim();
-  if (!it || !tr) { alert('Inserisci almeno la parola italiana e la traduzione.'); return; }
-  // Check not already in vocab
-  const exists = CANDIDATI.find(e => e.it.toLowerCase() === it.toLowerCase());
-  if (exists) {
-    alert(`"${it}" è già nel vocabolario. Cercala nella tabella sopra.`);
+  if (!scritta || !tr) {
+    mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn');
     return;
   }
-  // Check not already added
-  if (extraWords.find(e => e.it.toLowerCase() === it.toLowerCase())) {
-    alert(`"${it}" è già stata aggiunta.`);
+  const voce = idx >= 0 ? addCheckVoci[idx] : null;
+  const it = voce ? voce.it : scritta;
+  const tipo = !voce ? 'nuova' : voce.stato === 'tradotta' ? 'variante' : 'completa';
+  const chiavi = new Set(chiaviParolaIt(it));
+  if (extraWords.some(e => e.tipo === tipo && chiaviParolaIt(e.it).some(k => chiavi.has(k)))) {
+    mostraAddCheck(`"${escapeHtml(scritta)}" è già nella tua lista qui sotto.`, 'warn');
     return;
   }
-  extraWords.push({it, en, tr, audio: currentAudioBlob});
+  if (voce && contributions[voce.it]) {
+    mostraAddCheck(`"${escapeHtml(scritta)}" l'hai già tradotta nella lista sopra.`, 'warn');
+    return;
+  }
+  extraWords.push({ it, en: '', tr, audio: currentAudioBlob, tipo });
   document.getElementById('add-it').value = '';
   document.getElementById('add-tr').value = '';
   clearRecording();
   renderExtraWords();
   updateSubmit();
+  const dial = escapeHtml(getDialectName());
+  const msg = tipo === 'completa' ? `Questa parola c'era già, mancava in ${dial}: grazie!`
+            : tipo === 'variante' ? 'Aggiunta come variante: grazie!'
+            : 'Parola aggiunta: grazie!';
+  mostraAddCheck(msg, 'ok');
+}
+
+async function addCustomWord() {
+  const it = document.getElementById('add-it').value.trim();
+  const tr = document.getElementById('add-tr').value.trim();
+  if (!it || !tr) { mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn'); return; }
+  clearTimeout(addCheckTimer);
+  await caricaVocQuiz();
+  const voci = doppioniPer(it);
+  addCheckVoci = voci;
+  if (!voci.length) { aggiungiExtra(-1); return; }
+  // una sola voce e manca proprio quel dialetto: nessun dubbio, la completa
+  if (voci.length === 1 && voci[0].stato === 'manca') { aggiungiExtra(0); return; }
+  // altrimenti (già tradotta, non traducibile, omonimi) sceglie la persona
+  renderAddCheck();
 }
 
 function removeExtra(idx) {
@@ -4886,10 +5017,11 @@ function renderExtraWords() {
   const list = document.getElementById('added-words-list');
   list.innerHTML = extraWords.map((e, i) => `
     <div class="added-word-item">
-      <span class="it">${e.it}</span>
-      ${e.en ? `<span class="arrow">·</span><span style="color:var(--muted);font-size:12px">${e.en}</span>` : ''}
+      <span class="it">${escapeHtml(e.it)}</span>
+      ${e.en ? `<span class="arrow">·</span><span style="color:var(--muted);font-size:12px">${escapeHtml(e.en)}</span>` : ''}
       <span class="arrow">→</span>
-      <span class="tr">${e.tr}</span>
+      <span class="tr">${escapeHtml(e.tr)}</span>
+      ${e.tipo === 'completa' ? '<span class="tipo">(completa una voce)</span>' : e.tipo === 'variante' ? '<span class="tipo">(variante)</span>' : ''}
       ${e.audio ? '<span class="mic-badge" title="Con pronuncia registrata">🎙️</span>' : ''}
       <span class="remove" onclick="removeExtra(${i})">×</span>
     </div>
