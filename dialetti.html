@@ -4214,8 +4214,9 @@ function setDialect(d, el) {
   updateProgress();
   updateStats();
   // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
-  // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico")
-  if (!ADMIN && !vocQuizPronto) {
+  // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico").
+  // Se il caricamento era fallito (vocabolario vuoto) si riprova qui.
+  if (!ADMIN && !(vocQuizPubblico && vocQuizPubblico.length)) {
     caricaVocQuiz().then(() => {
       if (!currentDialect) return;
       if (guidedMode) renderGuided(); else renderTable();
@@ -5015,15 +5016,23 @@ const VOC_QUIZ_TIMEOUT_MS = 15000;
 function caricaVocQuiz() {
   if (ADMIN && adminIndexVoc.length) return Promise.resolve(adminIndexVoc);
   if (!vocQuizPromise) {
-    // tempo massimo 15 s: su una rete mobile bloccata la richiesta può non
-    // finire mai, e la guidata resterebbe su "Carico le parole…" per sempre
+    // tempo massimo 15 s PER LA RISPOSTA del server: su una rete mobile
+    // bloccata la richiesta può non finire mai, e la guidata resterebbe su
+    // "Carico le parole…" per sempre. Arrivata la risposta il limite cade:
+    // su rete lenta lo scaricamento (~1,2 MB) può durare di più senza errore.
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
     vocQuizPromise = fetch('index.html', { cache: 'no-cache', signal: ctrl.signal })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .finally(() => clearTimeout(timer))
+      .then(r => { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
       .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
-      .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; })
+      .catch(err => {
+        clearTimeout(timer);
+        console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err);
+        // niente vuoto in memoria per sempre: il prossimo uso riprova
+        vocQuizPromise = null;
+        vocQuizPubblico = [];
+        return vocQuizPubblico;
+      })
       .then(voc => { mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
   }
   return vocQuizPromise;
