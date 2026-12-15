@@ -5085,9 +5085,10 @@ function caricaVocQuizListaLibera() {
 }
 
 // Ridisegna guidata/tabella subito se nessun campo di testo ha il cursore,
-// altrimenti al primo clic fuori dai campi, DOPO che il clic ha fatto il suo
-// effetto (un solo ridisegno). Non su focusout: arriva tra la pressione e il
-// rilascio del tasto, e la pagina che cambia sotto il dito farebbe perdere il clic.
+// altrimenti appena il cursore esce dai campi (un solo ridisegno):
+// - uscita senza dito/mouse premuto (tastiera del telefono chiusa, Tab): subito;
+// - uscita con un clic: DOPO il clic, perché tra pressione e rilascio la pagina
+//   che cambia sotto il dito farebbe perdere il clic.
 let ridisegnoInAttesa = false;
 function campoInUso() {
   const a = document.activeElement;
@@ -5099,9 +5100,15 @@ function ridisegnaQuandoLibero() {
   if (!currentDialect) return;
   if (guidedMode) renderGuided(); else renderTable();
 }
-document.addEventListener('click', () => {
+let puntatorePremuto = false;
+document.addEventListener('pointerdown', () => { puntatorePremuto = true; }, true);
+document.addEventListener('pointerup', () => { puntatorePremuto = false; }, true);
+document.addEventListener('pointercancel', () => { puntatorePremuto = false; }, true);
+function ridisegnoRimandato() {
   if (ridisegnoInAttesa) setTimeout(() => { if (ridisegnoInAttesa) ridisegnaQuandoLibero(); }, 0);
-});
+}
+document.addEventListener('focusout', () => { if (!puntatorePremuto) ridisegnoRimandato(); });
+document.addEventListener('click', ridisegnoRimandato);
 
 // Mentre si aspetta il vocabolario del quiz (rete lenta: fino a ~100 s) il
 // riquadro lo dice, invece di sembrare che "Aggiungi" non faccia niente.
