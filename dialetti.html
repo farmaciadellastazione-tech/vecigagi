@@ -4215,8 +4215,8 @@ function setDialect(d, el) {
   updateStats();
   // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
   // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico").
-  // Se il caricamento era fallito (vocabolario vuoto) si riprova qui.
-  if (!ADMIN && !(vocQuizPubblico && vocQuizPubblico.length)) {
+  // Se il caricamento era fallito si riprova qui (e poi si ridisegna).
+  if (!ADMIN && (riprovaVocQuizSeFallito() || !vocQuizPronto)) {
     caricaVocQuiz().then(() => {
       if (!currentDialect) return;
       if (guidedMode) renderGuided(); else renderTable();
@@ -5012,30 +5012,46 @@ let extraWords = []; // [{it, en, tr, audio: Blob|null, tipo: 'nuova'|'completa'
 // come prima: il modulo non si blocca mai.
 let vocQuizPubblico = null;
 let vocQuizPromise = null;
-const VOC_QUIZ_TIMEOUT_MS = 15000;
+let vocQuizFallito = false; // ultimo caricamento fallito: si riprova solo al cambio dialetto
+const VOC_QUIZ_TIMEOUT_MS = 15000;      // attesa della risposta del server
+const VOC_QUIZ_CORPO_TIMEOUT_MS = 90000; // scaricamento del file (~1,2 MB), anche su rete lenta
 function caricaVocQuiz() {
   if (ADMIN && adminIndexVoc.length) return Promise.resolve(adminIndexVoc);
   if (!vocQuizPromise) {
-    // tempo massimo 15 s PER LA RISPOSTA del server: su una rete mobile
-    // bloccata la richiesta può non finire mai, e la guidata resterebbe su
-    // "Carico le parole…" per sempre. Arrivata la risposta il limite cade:
-    // su rete lenta lo scaricamento (~1,2 MB) può durare di più senza errore.
+    // Due limiti: 15 s per la risposta del server, poi 90 s per scaricare il
+    // file. Senza limiti, su una rete mobile bloccata la richiesta può non
+    // finire mai e la guidata resterebbe su "Carico le parole…" per sempre;
+    // con un solo limite breve, su rete lenta scattava a metà scaricamento.
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
+    let timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
     vocQuizPromise = fetch('index.html', { cache: 'no-cache', signal: ctrl.signal })
-      .then(r => { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
-      .catch(err => {
+      .then(r => {
         clearTimeout(timer);
+        timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_CORPO_TIMEOUT_MS);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); vocQuizFallito = false; return vocQuizPubblico; })
+      .catch(err => {
         console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err);
-        // niente vuoto in memoria per sempre: il prossimo uso riprova
-        vocQuizPromise = null;
+        // si prosegue con i soli candidati; un nuovo tentativo solo al cambio
+        // dialetto (riprovaVocQuizSeFallito), mai a ogni lettera scritta
+        vocQuizFallito = true;
         vocQuizPubblico = [];
         return vocQuizPubblico;
       })
-      .then(voc => { mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
+      .then(voc => { clearTimeout(timer); mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
   }
   return vocQuizPromise;
+}
+
+// Se l'ultimo caricamento è fallito prepara un nuovo tentativo (il prossimo
+// caricaVocQuiz scarica di nuovo) e dice true. Un tentativo alla volta.
+function riprovaVocQuizSeFallito() {
+  if (!vocQuizFallito) return false;
+  vocQuizFallito = false;
+  vocQuizPromise = null;
+  return true;
 }
 
 // Voci già presenti per la parola scritta, nel dialetto scelto

@@ -3,7 +3,9 @@
 // 1. caricaVocQuiz: il limite di 15 s valeva anche per lo scaricamento del
 //    corpo di index.html (~1,2 MB). Su rete lenta scattava a metà download e
 //    il vocabolario vuoto restava in memoria fino al ricaricamento della
-//    pagina (nessun nuovo tentativo).
+//    pagina (nessun nuovo tentativo). Ora: 15 s per la risposta, 90 s per lo
+//    scaricamento; dopo un fallimento si riprova solo al cambio dialetto
+//    (riprovaVocQuizSeFallito), non a ogni lettera della lista libera.
 // 2. renderExtraWords: ridisegnava tutta la tabella a ogni parola della lista
 //    libera (salto della pagina, perdita del cursore). Va ridisegnata solo se
 //    cambiano i completamenti, che sono l'unica cosa da cui dipende.
@@ -38,7 +40,8 @@ function estraiFunzione(src, nome) {
 
 const attendi = () => new Promise(r => setImmediate(r));
 
-// Ambiente per caricaVocQuiz con timer finti: `scadi()` simula i 15 s passati.
+// Ambiente per caricaVocQuiz con timer finti: `scadi(ms)` simula il passare
+// di ms millisecondi (scattano i limiti non più lunghi di ms).
 function ambienteCarica(fetchFinto) {
   const timer = new Map();
   let prossimo = 1;
@@ -46,16 +49,19 @@ function ambienteCarica(fetchFinto) {
     ADMIN: false, adminIndexVoc: [], BLOCK_INDEX_RE: /x/,
     adminEstraiArray: t => JSON.parse(t),
     AbortController, console: { warn() {} },
-    setTimeout: (fn) => { const id = prossimo++; timer.set(id, fn); return id; },
+    setTimeout: (fn, ms) => { const id = prossimo++; timer.set(id, { fn, ms }); return id; },
     clearTimeout: (id) => { timer.delete(id); },
     fetch: fetchFinto,
   };
-  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
-  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null;
-    const VOC_QUIZ_TIMEOUT_MS = 15000;\n${codice}
-    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto });
-    this.caricaVocQuiz = caricaVocQuiz;`, ctx);
-  ctx.scadi = () => { [...timer.values()].forEach(fn => fn()); timer.clear(); };
+  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false;
+    const VOC_QUIZ_TIMEOUT_MS = 15000, VOC_QUIZ_CORPO_TIMEOUT_MS = 90000;\n${codice}
+    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito });
+    this.caricaVocQuiz = caricaVocQuiz;
+    this.riprovaVocQuizSeFallito = riprovaVocQuizSeFallito;`, ctx);
+  ctx.scadi = (ms) => {
+    for (const [id, t] of [...timer]) if (t.ms <= ms) { timer.delete(id); t.fn(); }
+  };
   return ctx;
 }
 
@@ -70,7 +76,7 @@ test('review4 punto 1: il limite di tempo non interrompe lo scaricamento già in
   }));
   const p = ctx.caricaVocQuiz();
   await attendi();          // il server ha risposto, il corpo sta arrivando
-  ctx.scadi();              // passano 15 s durante lo scaricamento
+  ctx.scadi(15000);         // passano 15 s durante lo scaricamento
   finisciCorpo();
   await p;
   const { mappa, pronto } = ctx.stato();
@@ -83,12 +89,31 @@ test('review4 punto 1: senza risposta del server il limite scatta (niente "Caric
     opt.signal.addEventListener('abort', () => rej(new Error('aborted')));
   }));
   const p = ctx.caricaVocQuiz();
-  ctx.scadi();
+  ctx.scadi(15000);
   await p;
   assert.strictEqual(ctx.stato().pronto, true);
+  assert.strictEqual(ctx.stato().fallito, true);
 });
 
-test('review4 punto 1: dopo un fallimento il caricamento successivo riprova', async () => {
+test('review4 punto 1: scaricamento bloccato dopo la risposta: scatta il limite lungo', async () => {
+  const ctx = ambienteCarica((url, opt) => Promise.resolve({
+    ok: true,
+    text: () => new Promise((res, rej) => {
+      opt.signal.addEventListener('abort', () => rej(new Error('aborted')));
+    }),
+  }));
+  const p = ctx.caricaVocQuiz();
+  await attendi();
+  ctx.scadi(15000);
+  await attendi();
+  assert.strictEqual(ctx.stato().pronto, false, '15 s non bastano a interrompere lo scaricamento');
+  ctx.scadi(90000);
+  await p;
+  assert.strictEqual(ctx.stato().pronto, true);
+  assert.strictEqual(ctx.stato().fallito, true);
+});
+
+test('review4 punto 1: dopo un fallimento si riprova solo su richiesta (cambio dialetto)', async () => {
   let chiamate = 0;
   const ctx = ambienteCarica(() => {
     chiamate++;
@@ -97,11 +122,16 @@ test('review4 punto 1: dopo un fallimento il caricamento successivo riprova', as
   });
   await ctx.caricaVocQuiz();
   assert.strictEqual(ctx.stato().pronto, true);
+  await ctx.caricaVocQuiz();               // lista libera mentre si scrive
+  assert.strictEqual(chiamate, 1, 'niente nuovo scaricamento a ogni lettera');
+  assert.strictEqual(ctx.riprovaVocQuizSeFallito(), true);  // cambio dialetto
+  assert.strictEqual(ctx.riprovaVocQuizSeFallito(), false, 'un tentativo alla volta');
   await ctx.caricaVocQuiz();
   assert.strictEqual(chiamate, 2, 'deve rifare la richiesta');
   assert.ok(ctx.stato().mappa.get('casa'));
+  assert.strictEqual(ctx.riprovaVocQuizSeFallito(), false, 'riuscito: niente altri tentativi');
   await ctx.caricaVocQuiz();
-  assert.strictEqual(chiamate, 2, 'riuscito: niente altre richieste');
+  assert.strictEqual(chiamate, 2);
 });
 
 // Ambiente per renderExtraWords con DOM finto e contatori dei ridisegni.
