@@ -49,16 +49,20 @@ function ambienteCarica(fetchFinto) {
     ADMIN: false, adminIndexVoc: [], BLOCK_INDEX_RE: /x/,
     adminEstraiArray: t => JSON.parse(t),
     AbortController, console: { warn() {} },
+    currentDialect: 'sp', guidedMode: true, conta: { guidata: 0, tabella: 0 },
+    renderGuided() { ctx.conta.guidata++; }, renderTable() { ctx.conta.tabella++; },
+    updateProgress() {}, updateStats() {},
     setTimeout: (fn, ms) => { const id = prossimo++; timer.set(id, { fn, ms }); return id; },
     clearTimeout: (id) => { timer.delete(id); },
     fetch: fetchFinto,
   };
-  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito', 'caricaVocQuizListaLibera'].map(n => estraiFunzione(DIAL, n)).join('\n');
   vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false;
     const VOC_QUIZ_TIMEOUT_MS = 15000, VOC_QUIZ_CORPO_TIMEOUT_MS = 90000;\n${codice}
     this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito });
     this.caricaVocQuiz = caricaVocQuiz;
-    this.riprovaVocQuizSeFallito = riprovaVocQuizSeFallito;`, ctx);
+    this.riprovaVocQuizSeFallito = riprovaVocQuizSeFallito;
+    this.caricaVocQuizListaLibera = caricaVocQuizListaLibera;`, ctx);
   ctx.scadi = (ms) => {
     for (const [id, t] of [...timer]) if (t.ms <= ms) { timer.delete(id); t.fn(); }
   };
@@ -185,4 +189,45 @@ test('review4 punto 2: con ridisegna=false (cambio dialetto) nessun ridisegno', 
   // e lo stato resta allineato: rimettere la lista vuota non ridisegna
   ctx.renderExtraWords();
   assert.strictEqual(ctx.conta.tabella, 1);
+});
+
+// Fetch che fallisce la prima volta e poi riesce, contando le richieste.
+function fallisceUnaVolta() {
+  const stato = { chiamate: 0 };
+  stato.fetch = () => {
+    stato.chiamate++;
+    if (stato.chiamate === 1) return Promise.reject(new Error('rete giù'));
+    return Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify([{ it: 'casa', sp: 'ca' }])) });
+  };
+  return stato;
+}
+
+test('review5: nuovo tentativo al cambio dialetto: la guidata torna su "Carico"', async () => {
+  const f = fallisceUnaVolta();
+  const ctx = ambienteCarica(f.fetch);
+  await ctx.caricaVocQuiz();
+  assert.strictEqual(ctx.riprovaVocQuizSeFallito(true), true);
+  assert.strictEqual(ctx.stato().pronto, false, 'niente lista senza filtro durante il tentativo');
+  assert.strictEqual(ctx.stato().mappa, null);
+  await ctx.caricaVocQuiz();
+  assert.strictEqual(ctx.stato().pronto, true);
+  assert.ok(ctx.stato().mappa.get('casa'));
+});
+
+test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, poi ridisegno', async () => {
+  const f = fallisceUnaVolta();
+  const ctx = ambienteCarica(f.fetch);
+  await ctx.caricaVocQuiz();                 // primo caricamento: fallito
+  ctx.caricaVocQuizListaLibera();            // clic sul campo
+  assert.strictEqual(ctx.stato().pronto, true, 'la guidata resta com\'è, niente salti');
+  ctx.caricaVocQuizListaLibera();            // altro clic mentre scarica
+  await ctx.caricaVocQuiz();                 // lettere scritte: stesso tentativo
+  await attendi();
+  assert.strictEqual(f.chiamate, 2, 'un solo nuovo scaricamento');
+  assert.ok(ctx.stato().mappa.get('casa'));
+  assert.strictEqual(ctx.conta.guidata, 1, 'guidata ridisegnata una volta col filtro');
+  ctx.caricaVocQuizListaLibera();            // riuscito: niente altro
+  await attendi();
+  assert.strictEqual(f.chiamate, 2);
+  assert.strictEqual(ctx.conta.guidata, 1);
 });

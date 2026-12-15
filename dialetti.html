@@ -1248,7 +1248,7 @@
     <div class="add-word-row">
       <div class="add-word-field">
         <label>Parola italiana</label>
-        <input type="text" id="add-it" placeholder="es. acciuga" onfocus="caricaVocQuiz()" oninput="onAddItInput()">
+        <input type="text" id="add-it" placeholder="es. acciuga" onfocus="caricaVocQuizListaLibera()" oninput="onAddItInput()">
       </div>
 
       <div class="add-word-field">
@@ -4209,14 +4209,17 @@ function setDialect(d, el) {
   }
   guidedBatch = GUIDED_BATCH_SIZE;
   aggiornaCharBar();
+  // caricamento del vocabolario del quiz fallito: si riprova (sotto) e la
+  // guidata mostra "Carico le parole…" invece della lista senza filtro
+  if (!ADMIN) riprovaVocQuizSeFallito(true);
   if (!ADMIN && guidedMode) renderGuided(); else renderTable();
   if (!ADMIN) renderAddCheck(); // lo stato dei doppioni dipende dal dialetto
   updateProgress();
   updateStats();
   // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
   // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico").
-  // Se il caricamento era fallito si riprova qui (e poi si ridisegna).
-  if (!ADMIN && (riprovaVocQuizSeFallito() || !vocQuizPronto)) {
+  // (anche il nuovo tentativo dopo un fallimento, preparato sopra)
+  if (!ADMIN && !vocQuizPronto) {
     caricaVocQuiz().then(() => {
       if (!currentDialect) return;
       if (guidedMode) renderGuided(); else renderTable();
@@ -5047,11 +5050,29 @@ function caricaVocQuiz() {
 
 // Se l'ultimo caricamento è fallito prepara un nuovo tentativo (il prossimo
 // caricaVocQuiz scarica di nuovo) e dice true. Un tentativo alla volta.
-function riprovaVocQuizSeFallito() {
+// mostraCarico: la guidata torna su "Carico le parole…" finché non finisce,
+// invece di proporre intanto anche le parole già nel quiz (cambio dialetto,
+// dove la lista si ridisegna comunque). Senza, la lista resta com'è fino al
+// risultato (lista libera: niente salti della pagina mentre si scrive).
+function riprovaVocQuizSeFallito(mostraCarico) {
   if (!vocQuizFallito) return false;
   vocQuizFallito = false;
   vocQuizPromise = null;
+  if (mostraCarico) { vocQuizPronto = false; mappaQuizPubblico = null; }
   return true;
+}
+
+// Ingresso nella lista libera (clic sul campo): se il caricamento era fallito
+// si riprova una volta, e riuscito si ridisegnano guidata/tabella. Le lettere
+// scritte dopo usano lo stesso tentativo (caricaVocQuiz), non ne aprono altri.
+function caricaVocQuizListaLibera() {
+  if (ADMIN || !riprovaVocQuizSeFallito(false)) { caricaVocQuiz(); return; }
+  caricaVocQuiz().then(() => {
+    if (!currentDialect || vocQuizFallito) return;
+    if (guidedMode) renderGuided(); else renderTable();
+    updateProgress();
+    updateStats();
+  });
 }
 
 // Voci già presenti per la parola scritta, nel dialetto scelto
