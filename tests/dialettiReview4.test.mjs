@@ -53,15 +53,19 @@ function ambienteCarica(fetchFinto) {
     renderGuided() { ctx.conta.guidata++; }, renderTable() { ctx.conta.tabella++; },
     updateProgress() {}, updateStats() {},
     renderAddCheck() { ctx.conta.riquadro = (ctx.conta.riquadro || 0) + 1; },
-    document: { getElementById: () => ({ value: 'casa' }) },
+    document: { getElementById: () => ({ value: 'casa' }), activeElement: null },
+    mostraAddCheck(html) { ctx.riquadroTesto = html; },
     setTimeout: (fn, ms) => { const id = prossimo++; timer.set(id, { fn, ms }); return id; },
     clearTimeout: (id) => { timer.delete(id); },
     fetch: fetchFinto,
   };
-  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito', 'caricaVocQuizListaLibera'].map(n => estraiFunzione(DIAL, n)).join('\n');
-  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false;
+  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito', 'caricaVocQuizListaLibera',
+    'campoInUso', 'ridisegnaQuandoLibero', 'avvisaAttesaVocQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false, vocQuizInCorso = false, ridisegnoInAttesa = false;
     const VOC_QUIZ_TIMEOUT_MS = 15000, VOC_QUIZ_CORPO_TIMEOUT_MS = 90000;\n${codice}
-    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito });
+    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito, inCorso: vocQuizInCorso, inAttesa: ridisegnoInAttesa });
+    this.ridisegnaQuandoLibero = ridisegnaQuandoLibero;
+    this.avvisaAttesaVocQuiz = avvisaAttesaVocQuiz;
     this.caricaVocQuiz = caricaVocQuiz;
     this.riprovaVocQuizSeFallito = riprovaVocQuizSeFallito;
     this.caricaVocQuizListaLibera = caricaVocQuizListaLibera;`, ctx);
@@ -220,7 +224,9 @@ test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, p
   const f = fallisceUnaVolta();
   const ctx = ambienteCarica(f.fetch);
   await ctx.caricaVocQuiz();                 // primo caricamento: fallito
+  ctx.document.activeElement = { tagName: 'INPUT' }; // la persona sta scrivendo
   ctx.caricaVocQuizListaLibera();            // clic sul campo
+  assert.strictEqual(ctx.stato().inCorso, true, 'il cambio dialetto deve vedere lo scaricamento in corso');
   assert.strictEqual(ctx.stato().pronto, true, 'la guidata resta com\'è, niente salti');
   ctx.caricaVocQuizListaLibera();            // altro clic mentre scarica
   await ctx.caricaVocQuiz();                 // lettere scritte: stesso tentativo
@@ -232,8 +238,30 @@ test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, p
   assert.strictEqual(ctx.conta.guidata, 0, 'la pagina non salta mentre si scrive');
   assert.strictEqual(ctx.conta.tabella, 0);
   assert.strictEqual(ctx.conta.riquadro, 1, 'riquadro doppioni ricalcolato col quiz');
+  assert.strictEqual(ctx.stato().inCorso, false);
+  assert.strictEqual(ctx.stato().inAttesa, true, 'ridisegno rimandato a quando non si scrive');
+  // review7: il cursore esce dai campi → un solo ridisegno, col filtro del quiz
+  ctx.document.activeElement = null;
+  ctx.ridisegnaQuandoLibero();
+  assert.strictEqual(ctx.conta.guidata, 1);
+  assert.strictEqual(ctx.stato().inAttesa, false);
   ctx.caricaVocQuizListaLibera();            // riuscito: niente altro
   await attendi();
   assert.strictEqual(f.chiamate, 2);
   assert.strictEqual(ctx.conta.riquadro, 1);
+  assert.strictEqual(ctx.conta.guidata, 1);
+});
+
+test('review7: in attesa del vocabolario il riquadro dice che sta controllando', async () => {
+  let rispondi;
+  const ctx = ambienteCarica(() => new Promise(r => { rispondi = r; }));
+  ctx.riquadroTesto = '';
+  ctx.avvisaAttesaVocQuiz();
+  assert.strictEqual(ctx.riquadroTesto, '', 'nessuno scaricamento: nessun avviso');
+  const p = ctx.caricaVocQuiz();
+  ctx.avvisaAttesaVocQuiz();
+  assert.match(ctx.riquadroTesto, /Controllo/);
+  rispondi({ ok: true, text: () => Promise.resolve('[]') });
+  await p;
+  assert.strictEqual(ctx.stato().inCorso, false);
 });

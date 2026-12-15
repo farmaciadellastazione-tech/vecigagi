@@ -4218,8 +4218,9 @@ function setDialect(d, el) {
   updateStats();
   // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
   // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico").
-  // (anche il nuovo tentativo dopo un fallimento, preparato sopra)
-  if (!ADMIN && !vocQuizPronto) {
+  // (anche il nuovo tentativo dopo un fallimento, preparato sopra, o quello
+  // già partito dalla lista libera: la guidata del nuovo dialetto va filtrata)
+  if (!ADMIN && (!vocQuizPronto || vocQuizInCorso)) {
     caricaVocQuiz().then(() => {
       if (!currentDialect) return;
       if (guidedMode) renderGuided(); else renderTable();
@@ -5015,7 +5016,8 @@ let extraWords = []; // [{it, en, tr, audio: Blob|null, tipo: 'nuova'|'completa'
 // come prima: il modulo non si blocca mai.
 let vocQuizPubblico = null;
 let vocQuizPromise = null;
-let vocQuizFallito = false; // ultimo caricamento fallito: si riprova solo al cambio dialetto
+let vocQuizFallito = false; // ultimo caricamento fallito: si riprova al cambio dialetto o dalla lista libera
+let vocQuizInCorso = false; // scaricamento di index.html in corso
 const VOC_QUIZ_TIMEOUT_MS = 15000;      // attesa della risposta del server
 const VOC_QUIZ_CORPO_TIMEOUT_MS = 90000; // scaricamento del file (~1,2 MB), anche su rete lenta
 function caricaVocQuiz() {
@@ -5027,6 +5029,7 @@ function caricaVocQuiz() {
     // con un solo limite breve, su rete lenta scattava a metà scaricamento.
     const ctrl = new AbortController();
     let timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
+    vocQuizInCorso = true;
     vocQuizPromise = fetch('index.html', { cache: 'no-cache', signal: ctrl.signal })
       .then(r => {
         clearTimeout(timer);
@@ -5043,7 +5046,7 @@ function caricaVocQuiz() {
         vocQuizPubblico = [];
         return vocQuizPubblico;
       })
-      .then(voc => { clearTimeout(timer); mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
+      .then(voc => { clearTimeout(timer); mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; vocQuizInCorso = false; return voc; });
   }
   return vocQuizPromise;
 }
@@ -5064,16 +5067,43 @@ function riprovaVocQuizSeFallito(mostraCarico) {
 
 // Ingresso nella lista libera (clic sul campo): se il caricamento era fallito
 // si riprova una volta. Le lettere scritte dopo usano lo stesso tentativo
-// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiorna solo il riquadro
-// dei doppioni (i suoi pulsanti erano calcolati senza il quiz); guidata e
-// tabella NON si ridisegnano qui: la persona può star scrivendo, e la pagina
-// salterebbe. Si aggiornano al loro prossimo ridisegno normale.
+// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiornano subito il
+// riquadro dei doppioni (i suoi pulsanti erano calcolati senza il quiz) e i
+// contatori; guidata e tabella appena nessun campo è in uso
+// (ridisegnaQuandoLibero), perché la pagina non salti mentre si scrive.
 function caricaVocQuizListaLibera() {
   if (ADMIN || !riprovaVocQuizSeFallito(false)) { caricaVocQuiz(); return; }
   caricaVocQuiz().then(() => {
     if (!currentDialect || vocQuizFallito) return;
     if (document.getElementById('add-it').value.trim()) renderAddCheck();
+    updateProgress();
+    updateStats();
+    ridisegnaQuandoLibero();
   });
+}
+
+// Ridisegna guidata/tabella subito se nessun campo di testo ha il cursore,
+// altrimenti appena il cursore esce da tutti i campi (un solo ridisegno).
+let ridisegnoInAttesa = false;
+function campoInUso() {
+  const a = document.activeElement;
+  return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
+}
+function ridisegnaQuandoLibero() {
+  if (campoInUso()) { ridisegnoInAttesa = true; return; }
+  ridisegnoInAttesa = false;
+  if (!currentDialect) return;
+  if (guidedMode) renderGuided(); else renderTable();
+}
+document.addEventListener('focusout', () => {
+  // il cursore può passare a un altro campo: si guarda dopo lo spostamento
+  if (ridisegnoInAttesa) setTimeout(() => { if (ridisegnoInAttesa) ridisegnaQuandoLibero(); }, 0);
+});
+
+// Mentre si aspetta il vocabolario del quiz (rete lenta: fino a ~100 s) il
+// riquadro lo dice, invece di sembrare che "Aggiungi" non faccia niente.
+function avvisaAttesaVocQuiz() {
+  if (vocQuizInCorso) mostraAddCheck('⏳ Controllo se la parola c\'è già…');
 }
 
 // Voci già presenti per la parola scritta, nel dialetto scelto
@@ -5093,7 +5123,7 @@ function onAddItInput() {
   addCheckVoci = [];
   addCheckParola = null;
   mostraAddCheck('');
-  addCheckTimer = setTimeout(async () => { await caricaVocQuiz(); renderAddCheck(); }, 250);
+  addCheckTimer = setTimeout(async () => { avvisaAttesaVocQuiz(); await caricaVocQuiz(); renderAddCheck(); }, 250);
 }
 
 function mostraAddCheck(html, kind) {
@@ -5175,6 +5205,7 @@ async function addCustomWord() {
   const tr = document.getElementById('add-tr').value.trim();
   if (!it || !tr) { mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn'); return; }
   clearTimeout(addCheckTimer);
+  avvisaAttesaVocQuiz();
   await caricaVocQuiz();
   // durante il download il campo può essere cambiato: si lavora su quello attuale
   const scritta = document.getElementById('add-it').value.trim();
