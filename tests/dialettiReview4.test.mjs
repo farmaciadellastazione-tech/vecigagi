@@ -1,0 +1,158 @@
+// Correzioni dalla code review a posteriori di a8e87de (dialetti.html).
+//
+// 1. caricaVocQuiz: il limite di 15 s valeva anche per lo scaricamento del
+//    corpo di index.html (~1,2 MB). Su rete lenta scattava a metà download e
+//    il vocabolario vuoto restava in memoria fino al ricaricamento della
+//    pagina (nessun nuovo tentativo).
+// 2. renderExtraWords: ridisegnava tutta la tabella a ogni parola della lista
+//    libera (salto della pagina, perdita del cursore). Va ridisegnata solo se
+//    cambiano i completamenti, che sono l'unica cosa da cui dipende.
+//   eseguire con:  node --test
+import { test } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
+const DIAL = fs.readFileSync(ROOT + '/dialetti.html', 'utf8');
+
+function estraiFunzione(src, nome) {
+  const i = src.indexOf('function ' + nome + '(');
+  assert.ok(i >= 0, `${nome} non trovata`);
+  let depth = 0, j = src.indexOf('{', i), inStr = false, q = null, esc = false, lc = false, bc = false;
+  for (; j < src.length; j++) {
+    const c = src[j], c2 = src[j + 1];
+    if (lc) { if (c === '\n') lc = false; continue; }
+    if (bc) { if (c === '*' && c2 === '/') { bc = false; j++; } continue; }
+    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === q) inStr = false; continue; }
+    if (c === '/' && c2 === '/') { lc = true; j++; continue; }
+    if (c === '/' && c2 === '*') { bc = true; j++; continue; }
+    if (c === '"' || c === "'" || c === '`') { inStr = true; q = c; continue; }
+    if (c === '{') depth++;
+    else if (c === '}') { depth--; if (depth === 0) return src.slice(i, j + 1); }
+  }
+  throw new Error(`graffe non bilanciate in ${nome}`);
+}
+
+const attendi = () => new Promise(r => setImmediate(r));
+
+// Ambiente per caricaVocQuiz con timer finti: `scadi()` simula i 15 s passati.
+function ambienteCarica(fetchFinto) {
+  const timer = new Map();
+  let prossimo = 1;
+  const ctx = {
+    ADMIN: false, adminIndexVoc: [], BLOCK_INDEX_RE: /x/,
+    adminEstraiArray: t => JSON.parse(t),
+    AbortController, console: { warn() {} },
+    setTimeout: (fn) => { const id = prossimo++; timer.set(id, fn); return id; },
+    clearTimeout: (id) => { timer.delete(id); },
+    fetch: fetchFinto,
+  };
+  const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null;
+    const VOC_QUIZ_TIMEOUT_MS = 15000;\n${codice}
+    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto });
+    this.caricaVocQuiz = caricaVocQuiz;`, ctx);
+  ctx.scadi = () => { [...timer.values()].forEach(fn => fn()); timer.clear(); };
+  return ctx;
+}
+
+test('review4 punto 1: il limite di tempo non interrompe lo scaricamento già iniziato', async () => {
+  let finisciCorpo;
+  const ctx = ambienteCarica((url, opt) => Promise.resolve({
+    ok: true,
+    text: () => new Promise((res, rej) => {
+      opt.signal.addEventListener('abort', () => rej(new Error('aborted')));
+      finisciCorpo = () => res(JSON.stringify([{ it: 'casa', sp: 'ca' }]));
+    }),
+  }));
+  const p = ctx.caricaVocQuiz();
+  await attendi();          // il server ha risposto, il corpo sta arrivando
+  ctx.scadi();              // passano 15 s durante lo scaricamento
+  finisciCorpo();
+  await p;
+  const { mappa, pronto } = ctx.stato();
+  assert.strictEqual(pronto, true);
+  assert.ok(mappa.get('casa'), 'il vocabolario scaricato lentamente deve arrivare');
+});
+
+test('review4 punto 1: senza risposta del server il limite scatta (niente "Carico" infinito)', async () => {
+  const ctx = ambienteCarica((url, opt) => new Promise((res, rej) => {
+    opt.signal.addEventListener('abort', () => rej(new Error('aborted')));
+  }));
+  const p = ctx.caricaVocQuiz();
+  ctx.scadi();
+  await p;
+  assert.strictEqual(ctx.stato().pronto, true);
+});
+
+test('review4 punto 1: dopo un fallimento il caricamento successivo riprova', async () => {
+  let chiamate = 0;
+  const ctx = ambienteCarica(() => {
+    chiamate++;
+    if (chiamate === 1) return Promise.reject(new Error('rete giù'));
+    return Promise.resolve({ ok: true, text: () => Promise.resolve(JSON.stringify([{ it: 'casa', sp: 'ca' }])) });
+  });
+  await ctx.caricaVocQuiz();
+  assert.strictEqual(ctx.stato().pronto, true);
+  await ctx.caricaVocQuiz();
+  assert.strictEqual(chiamate, 2, 'deve rifare la richiesta');
+  assert.ok(ctx.stato().mappa.get('casa'));
+  await ctx.caricaVocQuiz();
+  assert.strictEqual(chiamate, 2, 'riuscito: niente altre richieste');
+});
+
+// Ambiente per renderExtraWords con DOM finto e contatori dei ridisegni.
+function ambienteExtra() {
+  const ctx = {
+    ADMIN: false, currentDialect: 'sp', guidedMode: false,
+    document: { getElementById: () => ({ innerHTML: '' }) },
+    escapeHtml: s => String(s),
+    conta: { tabella: 0, guidata: 0 },
+  };
+  const codice = ['idVoce', 'renderExtraWords'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  vm.runInNewContext(`var extraWords = [];
+    var chiaveCompletamenti = '';
+    function renderTable() { conta.tabella++; }
+    function renderGuided() { conta.guidata++; }
+    ${codice}
+    this.metti = l => { extraWords = l; };
+    this.renderExtraWords = renderExtraWords;`, ctx);
+  return ctx;
+}
+
+test('review4 punto 2: parola nuova o variante non ridisegna la tabella', () => {
+  const ctx = ambienteExtra();
+  ctx.metti([{ it: 'gabbiano', tr: 'x', tipo: 'nuova' }]);
+  ctx.renderExtraWords();
+  ctx.metti([{ it: 'gabbiano', tr: 'x', tipo: 'nuova' }, { it: 'casa', tr: 'y', tipo: 'variante' }]);
+  ctx.renderExtraWords();
+  assert.strictEqual(ctx.conta.tabella, 0);
+});
+
+test('review4 punto 2: aggiungere o togliere un completamento ridisegna una volta', () => {
+  const ctx = ambienteExtra();
+  ctx.metti([{ it: 'pane', tr: 'x', tipo: 'completa' }]);
+  ctx.renderExtraWords();
+  assert.strictEqual(ctx.conta.tabella, 1);
+  ctx.metti([{ it: 'pane', tr: 'x', tipo: 'completa' }, { it: 'gabbiano', tr: 'y', tipo: 'nuova' }]);
+  ctx.renderExtraWords();
+  assert.strictEqual(ctx.conta.tabella, 1, 'i completamenti non sono cambiati');
+  ctx.metti([]);
+  ctx.renderExtraWords();
+  assert.strictEqual(ctx.conta.tabella, 2);
+});
+
+test('review4 punto 2: con ridisegna=false (cambio dialetto) nessun ridisegno', () => {
+  const ctx = ambienteExtra();
+  ctx.metti([{ it: 'pane', tr: 'x', tipo: 'completa' }]);
+  ctx.renderExtraWords();
+  ctx.metti([]);
+  ctx.renderExtraWords(false);
+  assert.strictEqual(ctx.conta.tabella, 1);
+  // e lo stato resta allineato: rimettere la lista vuota non ridisegna
+  ctx.renderExtraWords();
+  assert.strictEqual(ctx.conta.tabella, 1);
+});

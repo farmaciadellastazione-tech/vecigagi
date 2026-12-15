@@ -4204,7 +4204,7 @@ function setDialect(d, el) {
   if (!ADMIN) {
     contributions = {};
     extraWords = [];
-    renderExtraWords();
+    renderExtraWords(false); // guidata/tabella si ridisegnano qui sotto
     updateSubmit();
   }
   guidedBatch = GUIDED_BATCH_SIZE;
@@ -5156,7 +5156,11 @@ function removeExtra(idx) {
   updateSubmit();
 }
 
-function renderExtraWords() {
+// Completamenti della lista libera all'ultimo ridisegno di guidata/tabella:
+// sono l'unica cosa della lista libera da cui quelle dipendono.
+let chiaveCompletamenti = '';
+// ridisegna=false: chi chiama ridisegna già da sé (cambio dialetto).
+function renderExtraWords(ridisegna = true) {
   const list = document.getElementById('added-words-list');
   list.innerHTML = extraWords.map((e, i) => `
     <div class="added-word-item">
@@ -5170,8 +5174,12 @@ function renderExtraWords() {
     </div>
   `).join('');
   // lista guidata e tabella dipendono dai completamenti della lista libera
-  // (giaCompletataInLibera): aggiungendo o togliendo una parola si aggiornano
-  if (!ADMIN && currentDialect) { if (guidedMode) renderGuided(); else renderTable(); }
+  // (giaCompletataInLibera): si ridisegnano solo se questi cambiano, non a
+  // ogni parola nuova o variante (la tabella intera perderebbe scorrimento e cursore)
+  const chiave = extraWords.filter(e => e.tipo === 'completa').map(e => idVoce(e.it)).sort().join('\n');
+  const cambiati = chiave !== chiaveCompletamenti;
+  chiaveCompletamenti = chiave;
+  if (ridisegna && cambiati && !ADMIN && currentDialect) { if (guidedMode) renderGuided(); else renderTable(); }
 }
 
 // ── Registrazione pronuncia (facoltativa), solo per "aggiungi parola libera" ──
