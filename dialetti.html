@@ -4212,6 +4212,8 @@ function setDialect(d, el) {
   // caricamento del vocabolario del quiz fallito: si riprova (sotto) e la
   // guidata mostra "Carico le parole…" invece della lista senza filtro
   if (!ADMIN) riprovaVocQuizSeFallito(true);
+  // stesso discorso se il tentativo è già partito dalla lista libera
+  if (!ADMIN && vocQuizInCorso) { vocQuizPronto = false; mappaQuizPubblico = null; }
   if (!ADMIN && guidedMode) renderGuided(); else renderTable();
   if (!ADMIN) renderAddCheck(); // lo stato dei doppioni dipende dal dialetto
   updateProgress();
@@ -5083,7 +5085,9 @@ function caricaVocQuizListaLibera() {
 }
 
 // Ridisegna guidata/tabella subito se nessun campo di testo ha il cursore,
-// altrimenti appena il cursore esce da tutti i campi (un solo ridisegno).
+// altrimenti al primo clic fuori dai campi, DOPO che il clic ha fatto il suo
+// effetto (un solo ridisegno). Non su focusout: arriva tra la pressione e il
+// rilascio del tasto, e la pagina che cambia sotto il dito farebbe perdere il clic.
 let ridisegnoInAttesa = false;
 function campoInUso() {
   const a = document.activeElement;
@@ -5095,8 +5099,7 @@ function ridisegnaQuandoLibero() {
   if (!currentDialect) return;
   if (guidedMode) renderGuided(); else renderTable();
 }
-document.addEventListener('focusout', () => {
-  // il cursore può passare a un altro campo: si guarda dopo lo spostamento
+document.addEventListener('click', () => {
   if (ridisegnoInAttesa) setTimeout(() => { if (ridisegnoInAttesa) ridisegnaQuandoLibero(); }, 0);
 });
 
