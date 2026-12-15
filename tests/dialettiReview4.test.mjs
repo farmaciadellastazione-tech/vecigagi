@@ -60,11 +60,10 @@ function ambienteCarica(fetchFinto) {
     fetch: fetchFinto,
   };
   const codice = ['idVoce', 'mappaPerIdVoce', 'caricaVocQuiz', 'riprovaVocQuizSeFallito', 'caricaVocQuizListaLibera',
-    'campoInUso', 'ridisegnaQuandoLibero', 'avvisaAttesaVocQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
-  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false, vocQuizInCorso = false, ridisegnoInAttesa = false;
+    'avvisaAttesaVocQuiz'].map(n => estraiFunzione(DIAL, n)).join('\n');
+  vm.runInNewContext(`var mappaQuizPubblico = null, vocQuizPronto = false, vocQuizPubblico = null, vocQuizPromise = null, vocQuizFallito = false, vocQuizInCorso = false;
     const VOC_QUIZ_TIMEOUT_MS = 15000, VOC_QUIZ_CORPO_TIMEOUT_MS = 90000;\n${codice}
-    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito, inCorso: vocQuizInCorso, inAttesa: ridisegnoInAttesa });
-    this.ridisegnaQuandoLibero = ridisegnaQuandoLibero;
+    this.stato = () => ({ mappa: mappaQuizPubblico, pronto: vocQuizPronto, fallito: vocQuizFallito, inCorso: vocQuizInCorso });
     this.avvisaAttesaVocQuiz = avvisaAttesaVocQuiz;
     this.caricaVocQuiz = caricaVocQuiz;
     this.riprovaVocQuizSeFallito = riprovaVocQuizSeFallito;
@@ -239,17 +238,11 @@ test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, p
   assert.strictEqual(ctx.conta.tabella, 0);
   assert.strictEqual(ctx.conta.riquadro, 1, 'riquadro doppioni ricalcolato col quiz');
   assert.strictEqual(ctx.stato().inCorso, false);
-  assert.strictEqual(ctx.stato().inAttesa, true, 'ridisegno rimandato a quando non si scrive');
-  // review7: il cursore esce dai campi → un solo ridisegno, col filtro del quiz
-  ctx.document.activeElement = null;
-  ctx.ridisegnaQuandoLibero();
-  assert.strictEqual(ctx.conta.guidata, 1);
-  assert.strictEqual(ctx.stato().inAttesa, false);
   ctx.caricaVocQuizListaLibera();            // riuscito: niente altro
   await attendi();
   assert.strictEqual(f.chiamate, 2);
   assert.strictEqual(ctx.conta.riquadro, 1);
-  assert.strictEqual(ctx.conta.guidata, 1);
+  assert.strictEqual(ctx.conta.guidata, 0, 'guidata mai ridisegnata da qui (scelta di Dino)');
 });
 
 test('review7: in attesa del vocabolario il riquadro dice che sta controllando', async () => {

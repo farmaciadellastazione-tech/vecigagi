@@ -5069,10 +5069,13 @@ function riprovaVocQuizSeFallito(mostraCarico) {
 
 // Ingresso nella lista libera (clic sul campo): se il caricamento era fallito
 // si riprova una volta. Le lettere scritte dopo usano lo stesso tentativo
-// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiornano subito il
-// riquadro dei doppioni (i suoi pulsanti erano calcolati senza il quiz) e i
-// contatori; guidata e tabella appena nessun campo è in uso
-// (ridisegnaQuandoLibero), perché la pagina non salti mentre si scrive.
+// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiornano il riquadro
+// dei doppioni (i suoi pulsanti erano calcolati senza il quiz) e i contatori.
+// Guidata e tabella NON si ridisegnano qui (la persona sta scrivendo, la
+// pagina salterebbe): si filtrano al loro prossimo ridisegno normale. Scelta
+// di Dino 2026-12-16: un ridisegno "rimandato" apriva sempre nuovi casi
+// (tastiera Android, tocchi persi, Tab) per un caso raro; un eventuale
+// doppione arriva comunque tra i candidati, rivisti a mano.
 function caricaVocQuizListaLibera() {
   if (ADMIN || !riprovaVocQuizSeFallito(false)) { caricaVocQuiz(); return; }
   caricaVocQuiz().then(() => {
@@ -5080,35 +5083,8 @@ function caricaVocQuizListaLibera() {
     if (document.getElementById('add-it').value.trim()) renderAddCheck();
     updateProgress();
     updateStats();
-    ridisegnaQuandoLibero();
   });
 }
-
-// Ridisegna guidata/tabella subito se nessun campo di testo ha il cursore,
-// altrimenti appena il cursore esce dai campi (un solo ridisegno):
-// - uscita senza dito/mouse premuto (tastiera del telefono chiusa, Tab): subito;
-// - uscita con un clic: DOPO il clic, perché tra pressione e rilascio la pagina
-//   che cambia sotto il dito farebbe perdere il clic.
-let ridisegnoInAttesa = false;
-function campoInUso() {
-  const a = document.activeElement;
-  return !!a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA');
-}
-function ridisegnaQuandoLibero() {
-  if (campoInUso()) { ridisegnoInAttesa = true; return; }
-  ridisegnoInAttesa = false;
-  if (!currentDialect) return;
-  if (guidedMode) renderGuided(); else renderTable();
-}
-let puntatorePremuto = false;
-document.addEventListener('pointerdown', () => { puntatorePremuto = true; }, true);
-document.addEventListener('pointerup', () => { puntatorePremuto = false; }, true);
-document.addEventListener('pointercancel', () => { puntatorePremuto = false; }, true);
-function ridisegnoRimandato() {
-  if (ridisegnoInAttesa) setTimeout(() => { if (ridisegnoInAttesa) ridisegnaQuandoLibero(); }, 0);
-}
-document.addEventListener('focusout', () => { if (!puntatorePremuto) ridisegnoRimandato(); });
-document.addEventListener('click', ridisegnoRimandato);
 
 // Mentre si aspetta il vocabolario del quiz (rete lenta: fino a ~100 s) il
 // riquadro lo dice, invece di sembrare che "Aggiungi" non faccia niente.
