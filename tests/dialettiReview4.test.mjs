@@ -52,6 +52,8 @@ function ambienteCarica(fetchFinto) {
     currentDialect: 'sp', guidedMode: true, conta: { guidata: 0, tabella: 0 },
     renderGuided() { ctx.conta.guidata++; }, renderTable() { ctx.conta.tabella++; },
     updateProgress() {}, updateStats() {},
+    renderAddCheck() { ctx.conta.riquadro = (ctx.conta.riquadro || 0) + 1; },
+    document: { getElementById: () => ({ value: 'casa' }) },
     setTimeout: (fn, ms) => { const id = prossimo++; timer.set(id, { fn, ms }); return id; },
     clearTimeout: (id) => { timer.delete(id); },
     fetch: fetchFinto,
@@ -214,7 +216,7 @@ test('review5: nuovo tentativo al cambio dialetto: la guidata torna su "Carico"'
   assert.ok(ctx.stato().mappa.get('casa'));
 });
 
-test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, poi ridisegno', async () => {
+test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, poi riquadro doppioni aggiornato', async () => {
   const f = fallisceUnaVolta();
   const ctx = ambienteCarica(f.fetch);
   await ctx.caricaVocQuiz();                 // primo caricamento: fallito
@@ -225,9 +227,13 @@ test('review5: lista libera senza cambio dialetto: un nuovo tentativo al clic, p
   await attendi();
   assert.strictEqual(f.chiamate, 2, 'un solo nuovo scaricamento');
   assert.ok(ctx.stato().mappa.get('casa'));
-  assert.strictEqual(ctx.conta.guidata, 1, 'guidata ridisegnata una volta col filtro');
+  // review6: niente ridisegno di guidata/tabella mentre si scrive,
+  // ma il riquadro dei doppioni sì (i suoi pulsanti erano senza il quiz)
+  assert.strictEqual(ctx.conta.guidata, 0, 'la pagina non salta mentre si scrive');
+  assert.strictEqual(ctx.conta.tabella, 0);
+  assert.strictEqual(ctx.conta.riquadro, 1, 'riquadro doppioni ricalcolato col quiz');
   ctx.caricaVocQuizListaLibera();            // riuscito: niente altro
   await attendi();
   assert.strictEqual(f.chiamate, 2);
-  assert.strictEqual(ctx.conta.guidata, 1);
+  assert.strictEqual(ctx.conta.riquadro, 1);
 });

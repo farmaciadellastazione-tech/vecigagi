@@ -5063,15 +5063,16 @@ function riprovaVocQuizSeFallito(mostraCarico) {
 }
 
 // Ingresso nella lista libera (clic sul campo): se il caricamento era fallito
-// si riprova una volta, e riuscito si ridisegnano guidata/tabella. Le lettere
-// scritte dopo usano lo stesso tentativo (caricaVocQuiz), non ne aprono altri.
+// si riprova una volta. Le lettere scritte dopo usano lo stesso tentativo
+// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiorna solo il riquadro
+// dei doppioni (i suoi pulsanti erano calcolati senza il quiz); guidata e
+// tabella NON si ridisegnano qui: la persona può star scrivendo, e la pagina
+// salterebbe. Si aggiornano al loro prossimo ridisegno normale.
 function caricaVocQuizListaLibera() {
   if (ADMIN || !riprovaVocQuizSeFallito(false)) { caricaVocQuiz(); return; }
   caricaVocQuiz().then(() => {
     if (!currentDialect || vocQuizFallito) return;
-    if (guidedMode) renderGuided(); else renderTable();
-    updateProgress();
-    updateStats();
+    if (document.getElementById('add-it').value.trim()) renderAddCheck();
   });
 }
 
