@@ -1248,7 +1248,7 @@
     <div class="add-word-row">
       <div class="add-word-field">
         <label>Parola italiana</label>
-        <input type="text" id="add-it" placeholder="es. acciuga" onfocus="caricaVocQuiz()" oninput="onAddItInput()">
+        <input type="text" id="add-it" placeholder="es. acciuga" onfocus="caricaVocQuizListaLibera()" oninput="onAddItInput()">
       </div>
 
       <div class="add-word-field">
@@ -4204,18 +4204,25 @@ function setDialect(d, el) {
   if (!ADMIN) {
     contributions = {};
     extraWords = [];
-    renderExtraWords();
+    renderExtraWords(false); // guidata/tabella si ridisegnano qui sotto
     updateSubmit();
   }
   guidedBatch = GUIDED_BATCH_SIZE;
   aggiornaCharBar();
+  // caricamento del vocabolario del quiz fallito: si riprova (sotto) e la
+  // guidata mostra "Carico le parole…" invece della lista senza filtro
+  if (!ADMIN) riprovaVocQuizSeFallito(true);
+  // stesso discorso se il tentativo è già partito dalla lista libera
+  if (!ADMIN && vocQuizInCorso) { vocQuizPronto = false; mappaQuizPubblico = null; }
   if (!ADMIN && guidedMode) renderGuided(); else renderTable();
   if (!ADMIN) renderAddCheck(); // lo stato dei doppioni dipende dal dialetto
   updateProgress();
   updateStats();
   // pubblico: al primo dialetto scelto arriva il vocabolario del quiz, poi si
-  // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico")
-  if (!ADMIN && !vocQuizPronto) {
+  // ridisegna togliendo le parole già tradotte (renderGuided intanto dice "Carico").
+  // (anche il nuovo tentativo dopo un fallimento, preparato sopra, o quello
+  // già partito dalla lista libera: la guidata del nuovo dialetto va filtrata)
+  if (!ADMIN && (!vocQuizPronto || vocQuizInCorso)) {
     caricaVocQuiz().then(() => {
       if (!currentDialect) return;
       if (guidedMode) renderGuided(); else renderTable();
@@ -5011,22 +5018,78 @@ let extraWords = []; // [{it, en, tr, audio: Blob|null, tipo: 'nuova'|'completa'
 // come prima: il modulo non si blocca mai.
 let vocQuizPubblico = null;
 let vocQuizPromise = null;
-const VOC_QUIZ_TIMEOUT_MS = 15000;
+let vocQuizFallito = false; // ultimo caricamento fallito: si riprova al cambio dialetto o dalla lista libera
+let vocQuizInCorso = false; // scaricamento di index.html in corso
+const VOC_QUIZ_TIMEOUT_MS = 15000;      // attesa della risposta del server
+const VOC_QUIZ_CORPO_TIMEOUT_MS = 90000; // scaricamento del file (~1,2 MB), anche su rete lenta
 function caricaVocQuiz() {
   if (ADMIN && adminIndexVoc.length) return Promise.resolve(adminIndexVoc);
   if (!vocQuizPromise) {
-    // tempo massimo 15 s: su una rete mobile bloccata la richiesta può non
-    // finire mai, e la guidata resterebbe su "Carico le parole…" per sempre
+    // Due limiti: 15 s per la risposta del server, poi 90 s per scaricare il
+    // file. Senza limiti, su una rete mobile bloccata la richiesta può non
+    // finire mai e la guidata resterebbe su "Carico le parole…" per sempre;
+    // con un solo limite breve, su rete lenta scattava a metà scaricamento.
     const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
+    let timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_TIMEOUT_MS);
+    vocQuizInCorso = true;
     vocQuizPromise = fetch('index.html', { cache: 'no-cache', signal: ctrl.signal })
-      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .finally(() => clearTimeout(timer))
-      .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); return vocQuizPubblico; })
-      .catch(err => { console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err); vocQuizPubblico = []; return vocQuizPubblico; })
-      .then(voc => { mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; return voc; });
+      .then(r => {
+        clearTimeout(timer);
+        timer = setTimeout(() => ctrl.abort(), VOC_QUIZ_CORPO_TIMEOUT_MS);
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      })
+      .then(t => { vocQuizPubblico = adminEstraiArray(t, BLOCK_INDEX_RE, 'VOCABOLARIO_DEFAULT'); vocQuizFallito = false; return vocQuizPubblico; })
+      .catch(err => {
+        console.warn('Vocabolario del quiz non caricato, controllo solo i candidati:', err);
+        // si prosegue con i soli candidati; un nuovo tentativo solo al cambio
+        // dialetto (riprovaVocQuizSeFallito), mai a ogni lettera scritta
+        vocQuizFallito = true;
+        vocQuizPubblico = [];
+        return vocQuizPubblico;
+      })
+      .then(voc => { clearTimeout(timer); mappaQuizPubblico = mappaPerIdVoce(voc); vocQuizPronto = true; vocQuizInCorso = false; return voc; });
   }
   return vocQuizPromise;
+}
+
+// Se l'ultimo caricamento è fallito prepara un nuovo tentativo (il prossimo
+// caricaVocQuiz scarica di nuovo) e dice true. Un tentativo alla volta.
+// mostraCarico: la guidata torna su "Carico le parole…" finché non finisce,
+// invece di proporre intanto anche le parole già nel quiz (cambio dialetto,
+// dove la lista si ridisegna comunque). Senza, la lista resta com'è fino al
+// risultato (lista libera: niente salti della pagina mentre si scrive).
+function riprovaVocQuizSeFallito(mostraCarico) {
+  if (!vocQuizFallito) return false;
+  vocQuizFallito = false;
+  vocQuizPromise = null;
+  if (mostraCarico) { vocQuizPronto = false; mappaQuizPubblico = null; }
+  return true;
+}
+
+// Ingresso nella lista libera (clic sul campo): se il caricamento era fallito
+// si riprova una volta. Le lettere scritte dopo usano lo stesso tentativo
+// (caricaVocQuiz), non ne aprono altri. Riuscito, si aggiornano il riquadro
+// dei doppioni (i suoi pulsanti erano calcolati senza il quiz) e i contatori.
+// Guidata e tabella NON si ridisegnano qui (la persona sta scrivendo, la
+// pagina salterebbe): si filtrano al loro prossimo ridisegno normale. Scelta
+// di Dino 2026-12-16: un ridisegno "rimandato" apriva sempre nuovi casi
+// (tastiera Android, tocchi persi, Tab) per un caso raro; un eventuale
+// doppione arriva comunque tra i candidati, rivisti a mano.
+function caricaVocQuizListaLibera() {
+  if (ADMIN || !riprovaVocQuizSeFallito(false)) { caricaVocQuiz(); return; }
+  caricaVocQuiz().then(() => {
+    if (!currentDialect || vocQuizFallito) return;
+    if (document.getElementById('add-it').value.trim()) renderAddCheck();
+    updateProgress();
+    updateStats();
+  });
+}
+
+// Mentre si aspetta il vocabolario del quiz (rete lenta: fino a ~100 s) il
+// riquadro lo dice, invece di sembrare che "Aggiungi" non faccia niente.
+function avvisaAttesaVocQuiz() {
+  if (vocQuizInCorso) mostraAddCheck('⏳ Controllo se la parola c\'è già…');
 }
 
 // Voci già presenti per la parola scritta, nel dialetto scelto
@@ -5046,7 +5109,7 @@ function onAddItInput() {
   addCheckVoci = [];
   addCheckParola = null;
   mostraAddCheck('');
-  addCheckTimer = setTimeout(async () => { await caricaVocQuiz(); renderAddCheck(); }, 250);
+  addCheckTimer = setTimeout(async () => { avvisaAttesaVocQuiz(); await caricaVocQuiz(); renderAddCheck(); }, 250);
 }
 
 function mostraAddCheck(html, kind) {
@@ -5128,6 +5191,7 @@ async function addCustomWord() {
   const tr = document.getElementById('add-tr').value.trim();
   if (!it || !tr) { mostraAddCheck('Inserisci la parola italiana e la traduzione.', 'warn'); return; }
   clearTimeout(addCheckTimer);
+  avvisaAttesaVocQuiz();
   await caricaVocQuiz();
   // durante il download il campo può essere cambiato: si lavora su quello attuale
   const scritta = document.getElementById('add-it').value.trim();
@@ -5147,7 +5211,11 @@ function removeExtra(idx) {
   updateSubmit();
 }
 
-function renderExtraWords() {
+// Completamenti della lista libera all'ultimo ridisegno di guidata/tabella:
+// sono l'unica cosa della lista libera da cui quelle dipendono.
+let chiaveCompletamenti = '';
+// ridisegna=false: chi chiama ridisegna già da sé (cambio dialetto).
+function renderExtraWords(ridisegna = true) {
   const list = document.getElementById('added-words-list');
   list.innerHTML = extraWords.map((e, i) => `
     <div class="added-word-item">
@@ -5161,8 +5229,12 @@ function renderExtraWords() {
     </div>
   `).join('');
   // lista guidata e tabella dipendono dai completamenti della lista libera
-  // (giaCompletataInLibera): aggiungendo o togliendo una parola si aggiornano
-  if (!ADMIN && currentDialect) { if (guidedMode) renderGuided(); else renderTable(); }
+  // (giaCompletataInLibera): si ridisegnano solo se questi cambiano, non a
+  // ogni parola nuova o variante (la tabella intera perderebbe scorrimento e cursore)
+  const chiave = extraWords.filter(e => e.tipo === 'completa').map(e => idVoce(e.it)).sort().join('\n');
+  const cambiati = chiave !== chiaveCompletamenti;
+  chiaveCompletamenti = chiave;
+  if (ridisegna && cambiati && !ADMIN && currentDialect) { if (guidedMode) renderGuided(); else renderTable(); }
 }
 
 // ── Registrazione pronuncia (facoltativa), solo per "aggiungi parola libera" ──
