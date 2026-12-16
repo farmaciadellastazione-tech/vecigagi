@@ -4031,6 +4031,19 @@ async function adminAICall(prompt) {
 // - HTTP 429 giornaliero (TPD/RPD) o attesa oltre 90 s: niente ritentativi,
 //   errore marcato limiteGiornaliero (la promozione smette di chiamare l'IA).
 // Bug 2026-12-16: senza, la verifica si "bloccava" dopo qualche gruppo.
+// Secondi di attesa suggeriti dal provider: Groq/OpenAI "try again in 1m2.5s"
+// o "260ms", Gemini "retry in 34.5s" / "retryDelay":"34s". null se assente.
+function adminSecondiAttesaAI(msg) {
+  const m = String(msg).match(/(?:try again|retry) in ((?:\s*[\d.]+\s*(?:h|ms|m|s))+)/i) || String(msg).match(/"retryDelay"\s*:\s*"((?:[\d.]+(?:h|ms|m|s))+)"/i);
+  if (!m) return null;
+  let sec = 0;
+  for (const [, n, u] of m[1].matchAll(/([\d.]+)\s*(h|ms|m|s)/gi)) {
+    const v = parseFloat(n), unita = u.toLowerCase();
+    sec += unita === 'h' ? v * 3600 : unita === 'm' ? v * 60 : unita === 'ms' ? v / 1000 : v;
+  }
+  return { sec, testo: m[1].trim() };
+}
+
 async function adminConRetryAI(fn, onAttesa) {
   let n429 = 0, nJson = 0;
   for (;;) {
@@ -4038,10 +4051,10 @@ async function adminConRetryAI(fn, onAttesa) {
     catch(e) {
       if (/json_validate_failed|non in JSON/.test(e.message) && nJson < 2) { nJson++; continue; }
       if (!/HTTP 429/.test(e.message)) throw e;
-      const m = e.message.match(/try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)s)?/i);
-      const sec = m && m[0].length > 'try again in '.length ? (parseInt(m[1] || '0') * 3600 + parseInt(m[2] || '0') * 60 + parseFloat(m[3] || '0')) : 10;
-      if (/per day|\((?:TPD|RPD)\)/i.test(e.message) || sec > 90) {
-        const tra = m ? m[0].replace(/^try again in /i, '') : '';
+      const att = adminSecondiAttesaAI(e.message);
+      const sec = att ? att.sec : 10;
+      if (/per day|perday|\((?:TPD|RPD)\)/i.test(e.message) || sec > 90) {
+        const tra = att ? att.testo : '';
         const err = new Error(`limite giornaliero di ${aiConfig.provider} raggiunto${tra ? ' (riprova tra ' + tra + ')' : ''}: cambia provider da ⚙️ AI in edit.html o riprova più tardi.`);
         err.limiteGiornaliero = true;
         throw err;

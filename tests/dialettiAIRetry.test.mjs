@@ -33,7 +33,7 @@ function ambienteRetry() {
   const attese = [];
   const ctx = { setTimeout: (fn, ms) => { attese.push(ms); fn(); }, aiConfig: { provider: 'groq', key: 'k' } };
   vm.createContext(ctx);
-  vm.runInContext(estraiFunzione('adminConRetryAI'), ctx);
+  vm.runInContext(estraiFunzione('adminSecondiAttesaAI') + '\n' + estraiFunzione('adminConRetryAI'), ctx);
   return { ctx, attese };
 }
 
@@ -86,4 +86,30 @@ test('promozione: riempimento e verifica usano i ritentativi, pausa con Groq, st
   assert.ok((src.match(/adminPausaTraGruppiAI\(\)/g) || []).length >= 2, 'pausa tra i gruppi in entrambi i cicli');
   assert.match(src, /limiteGiornaliero/);
   assert.match(estraiFunzione('adminPausaTraGruppiAI'), /groq/);
+});
+
+test('review: attesa in millisecondi ("try again in 260ms") = meno di un secondo, non 260 minuti', async () => {
+  const { ctx, attese } = ambienteRetry();
+  let n = 0;
+  ctx.fn = async () => { if (++n < 2) throw new Error('Groq HTTP 429: Rate limit (TPM). Please try again in 260ms.'); return 'ok'; };
+  assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', ctx), 'ok');
+  assert.deepStrictEqual(attese, [760]);
+  const c2 = ambienteRetry();
+  let n2 = 0;
+  c2.ctx.fn = async () => { if (++n2 < 2) throw new Error('Groq HTTP 429: Please try again in 1m2.5s.'); return 'ok'; };
+  assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', c2.ctx), 'ok');
+  assert.deepStrictEqual(c2.attese, [63000]);
+});
+
+test('review: limite giornaliero di Gemini (PerDay) riconosciuto; "retry in" al minuto rispettato', async () => {
+  const { ctx, attese } = ambienteRetry();
+  ctx.aiConfig.provider = 'gemini';
+  ctx.fn = async () => { throw new Error('Gemini HTTP 429: {"error":{"code":429,"message":"You exceeded your current quota. Please retry in 34.5s.","details":[{"violations":[{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}]},{"retryDelay":"34s"}]}}'); };
+  await assert.rejects(vm.runInContext('adminConRetryAI(fn)', ctx), e => e.limiteGiornaliero === true);
+  assert.deepStrictEqual(attese, []);
+  const c2 = ambienteRetry();
+  let n = 0;
+  c2.ctx.fn = async () => { if (++n < 2) throw new Error('Gemini HTTP 429: {"error":{"message":"Quota exceeded for GenerateRequestsPerMinutePerProjectPerModel-FreeTier. Please retry in 12.2s."}}'); return 'ok'; };
+  assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', c2.ctx), 'ok');
+  assert.deepStrictEqual(c2.attese, [12700]);
 });
