@@ -1019,6 +1019,9 @@ function statoVsIndex(v) {
   // Dialetti ancora da tradurre nel quiz (né tradotti né non traducibili):
   // finché ce ne sono il candidato serve a proporli (regola di Dino 2026-12-16).
   const mancano = ['sp', 'mn', 'cr', 'ge'].filter(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)));
+  // "non traducibile" portato dal candidato su un dialetto che il quiz non copre: è un contributo
+  const ntNuovi = (Array.isArray(v.nt) ? v.nt : []).filter(c => mancano.includes(c));
+  if (ntNuovi.length) return { kind: 'arricchisce', badge: '➕', label: `ARRICCHISCE: segna non traducibile ${ntNuovi.join(', ')}, che nel quiz manca` };
   if (uguali && mancano.length) return { kind: 'duplicato', badge: '=', label: `DUPLICATO nei valori (svuotabili), ma nel quiz mancano ancora: ${mancano.join(', ')} — NON scartare la voce` };
   if (uguali) return { kind: 'duplicato', badge: '=', label: 'DUPLICATO: identica a index — promuoverla non cambia nulla, si può scartare' };
   if (mancano.length) return { kind: 'attesa', badge: '⏳', label: `NEL QUIZ, mancano ancora: ${mancano.join(', ')} — il candidato resta per farli tradurre` };

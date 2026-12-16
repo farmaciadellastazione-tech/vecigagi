@@ -66,10 +66,8 @@ test('tutti i dialetti tradotti nel quiz: il candidato sparisce', () => {
 test('review: un "non traducibile" del candidato non si perde', () => {
   const { residuoDopoPromozione } = ambiente();
   const cand = { tema: 'casa', it: 'calzini', mn: 'a', ok: true, nt: ['cr'] };
-  // se la voce del quiz non lo avesse, il candidato resta e lo conserva
+  // con la promozione l'nt arriva nel quiz (pulita.nt): tutto coperto, il candidato sparisce
   const voceQuiz = { tema: 'casa', it: 'calzini', sp: 'x', mn: 'a', ge: 'y' };
-  assert.deepStrictEqual(semplice(residuoDopoPromozione(cand, voceQuiz)), { tema: 'casa', it: 'calzini', nt: ['cr'] });
-  // con la promozione l'nt arriva nel quiz: tutto coperto, il candidato sparisce
   assert.strictEqual(residuoDopoPromozione(cand, Object.assign({}, voceQuiz, { nt: ['cr'] })), null);
   const src = estraiFunzione(DIAL, 'adminPromuovi');
   assert.match(src, /pulita\.nt = /, 'adminPromuovi deve portare l\'nt del candidato nel quiz');
@@ -99,12 +97,12 @@ test('review: due gemelli promossi insieme lasciano un solo residuo, con i dati 
   assert.match(src, /unisciResidui\(/, 'adminPromuovi deve unire i residui dei gemelli');
 });
 
-test('il residuo prende tema e livello dalla voce del quiz e tiene nt e campi extra', () => {
+test('il residuo prende tema e livello dalla voce del quiz e tiene i campi extra (nt passa nel quiz)', () => {
   const { residuoDopoPromozione } = ambiente();
   const cand = { tema: 'oggetti', livello: 'A1', it: 'scatola', sp: 'scatoa', nt: ['ge'], audio: { sp: 'x.mp3' } };
-  const voceQuiz = { tema: 'casa', livello: 'A2', it: 'scatola', sp: 'scatoa' };
+  const voceQuiz = { tema: 'casa', livello: 'A2', it: 'scatola', sp: 'scatoa', nt: ['ge'] };
   assert.deepStrictEqual(semplice(residuoDopoPromozione(cand, voceQuiz)),
-    { tema: 'casa', livello: 'A2', it: 'scatola', nt: ['ge'], audio: { sp: 'x.mp3' } });
+    { tema: 'casa', livello: 'A2', it: 'scatola', audio: { sp: 'x.mp3' } });
 });
 
 test('punto 4: tema e livello del quiz non vengono sovrascritti, le traduzioni sì', () => {
@@ -174,15 +172,20 @@ test('edit.html statoVsIndex: ⏳ se nel quiz mancano dialetti, ✓ se tutti tra
 
 test('review3: lista guidata e strumenti admin non chiedono un dialetto "non traducibile" nel quiz', () => {
   const ctx = { DIALECT_ALL_COLS: ['mn', 'sp', 'cr', 'ge'], adminIndexByIt: new Map(), adminIndexVoc: [1], ADMIN: true, mappaQuizPubblico: null };
-  vm.runInNewContext(['adminRowKey', 'dialettoCoperto', 'dialNT', 'idVoce', 'giaTradottaNelQuiz', 'dialMancante', 'mappaPerIdVoce']
-    .map(n => estraiFunzione(DIAL, n)).join('\n') + '\nObject.assign(this, {dialMancante, giaTradottaNelQuiz, mappaPerIdVoce, adminRowKey});', ctx);
+  vm.runInNewContext(['adminRowKey', 'dialettoCoperto', 'dialNT', 'idVoce', 'giaTradottaNelQuiz', 'ntNelQuiz', 'dialMancante', 'mappaPerIdVoce']
+    .map(n => estraiFunzione(DIAL, n)).join('\n') + '\nObject.assign(this, {dialMancante, giaTradottaNelQuiz, ntNelQuiz, mappaPerIdVoce, adminRowKey});', ctx);
   const aeroporto = { it: 'aeroporto', ge: 'b', nt: ['sp', 'mn'] };
   ctx.adminIndexByIt.set(ctx.adminRowKey(aeroporto), aeroporto);
   assert.strictEqual(ctx.dialMancante({ it: 'aeroporto' }, 'sp'), false, 'admin: nt del quiz');
   assert.strictEqual(ctx.dialMancante({ it: 'aeroporto' }, 'cr'), true);
   const mappa = ctx.mappaPerIdVoce([aeroporto]);
-  assert.strictEqual(ctx.giaTradottaNelQuiz({ it: 'aeroporto' }, 'mn', mappa), true, 'pubblico: nt del quiz');
-  assert.strictEqual(ctx.giaTradottaNelQuiz({ it: 'aeroporto' }, 'cr', mappa), false);
+  assert.strictEqual(ctx.ntNelQuiz({ it: 'aeroporto' }, 'mn', mappa), true, 'pubblico: nt del quiz');
+  assert.strictEqual(ctx.ntNelQuiz({ it: 'aeroporto' }, 'cr', mappa), false);
+  // review4: non traducibile ≠ tradotta (il contatore delle parole presenti non la conta)
+  assert.strictEqual(ctx.giaTradottaNelQuiz({ it: 'aeroporto' }, 'mn', mappa), false);
+  ctx.ADMIN = false; ctx.mappaQuizPubblico = mappa;
+  assert.strictEqual(ctx.dialMancante({ it: 'aeroporto' }, 'mn'), false, 'pubblico: non va proposta');
+  assert.match(estraiFunzione(DIAL, 'rigaPassaFiltri'), /ntNelQuiz\(e, col, mappaQuizPubblico\)/, 'nemmeno nella vista Tutte');
 });
 
 test('review3: dopo la promozione nt non copre mai un dialetto tradotto', () => {
@@ -193,6 +196,10 @@ test('review3: dopo la promozione nt non copre mai un dialetto tradotto', () => 
   const w = { it: 'x', sp: 'a', nt: ['sp'] };
   ntSenzaTradotti(w);
   assert.strictEqual('nt' in w, false, 'nt vuoto: tolto');
+  // review4: solo i dialetti promossi; un nt messo a mano altrove resta
+  const z = { it: 'x', sp: 'y', mn: 'nuovo', nt: ['sp', 'mn'] };
+  ntSenzaTradotti(z, ['mn']);
+  assert.deepStrictEqual(semplice(z), { it: 'x', sp: 'y', mn: 'nuovo', nt: ['sp'] });
   assert.match(estraiFunzione(DIAL, 'adminPromuovi'), /ntSenzaTradotti\(/);
 });
 
@@ -206,5 +213,16 @@ test('review3: il residuo tiene solo gli nt che il quiz non ha; voceUtile non tr
   const q = { it: 'calzini', sp: 'x', mn: 'a', ge: 'y', nt: ['cr'] };
   ctx.adminIndexByIt.set(ctx.chiave(q), q);
   assert.strictEqual(ctx.utile({ it: 'calzini', nt: ['cr'] }), false, 'nt già nel quiz: non serve più');
-  assert.strictEqual(ctx.utile({ it: 'calzini', nt: ['sp'] }), true, 'nt che il quiz non ha: si conserva');
+  assert.strictEqual(ctx.utile({ it: 'calzini', nt: ['sp'] }), false, 'review4: nt su un dialetto già tradotto nel quiz: non serve');
+});
+
+test('review4: edit.html, un "non traducibile" portato dal candidato su un dialetto mancante è un contributo', () => {
+  const EDIT = fs.readFileSync(ROOT + '/edit.html', 'utf8');
+  const ctx = { indexRefByIt: new Map(), isCandidatiMode: () => true,
+    KEY_ORDER: ['tema','livello','it','en','fr','es','de','pt','ru','ca','sp','mn','cr','ge','ko','ar','zh','ja','ia','la','grc','pron'] };
+  vm.runInNewContext(estraiFunzione(EDIT, 'rowKey') + '\n' + estraiFunzione(EDIT, 'statoVsIndex') +
+    '\nthis.stato = statoVsIndex; this.chiave = rowKey;', ctx);
+  ctx.indexRefByIt.set(ctx.chiave({ it: 'calzini' }), { it: 'calzini', mn: 'a', cr: 'b', ge: 'c' });
+  assert.strictEqual(ctx.stato({ it: 'calzini', nt: ['sp'] }).kind, 'arricchisce');
+  assert.strictEqual(ctx.stato({ it: 'calzini' }).kind, 'attesa');
 });
