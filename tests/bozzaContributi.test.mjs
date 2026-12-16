@@ -147,3 +147,19 @@ test('review: la bozza si rilegge dopo la domanda; con pronunce registrate la sc
   assert.strictEqual(ctx.cediSeAdottata(), false, 'tenute qui');
   assert.strictEqual(ctx.extraWords.length, 1, 'pronunce non perse');
 });
+
+test('review: scheda nascosta → niente domanda né salvataggio finché non torna visibile', () => {
+  const store = { 'p:mia': JSON.stringify({ adottata: true, adottataAt: 1 }) };
+  let domande = 0;
+  const ctx = ambiente(['togliBozza', 'cediSeAdottata'], {
+    SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', cedendoBozza: false, JSON,
+    contributions: { a: 'b' }, extraWords: [{ it: 'x', tr: 'y', audio: {} }],
+    document: { visibilityState: 'hidden', querySelectorAll: () => [] },
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    confirm: () => { domande++; return false; }, alert: () => {},
+  });
+  assert.strictEqual(ctx.cediSeAdottata(), true, 'chi chiama non salva');
+  assert.strictEqual(domande, 0);
+  assert.ok(JSON.parse(store['p:mia']).adottata, 'il segno resta per quando torna visibile');
+  assert.strictEqual(ctx.extraWords.length, 1);
+});

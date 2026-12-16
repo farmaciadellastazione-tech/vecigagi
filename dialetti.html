@@ -5359,6 +5359,9 @@ function cediSeAdottata() {
   let b = null;
   try { b = JSON.parse(localStorage.getItem(SK_BOZZA_PREFISSO + ID_SCHEDA) || 'null'); } catch (e) {}
   if (!b || !b.adottata) return false;
+  // scheda nascosta: niente domande (il browser potrebbe non mostrarle) e niente
+  // salvataggi; se ne riparla quando torna visibile (visibilitychange)
+  if (typeof document !== 'undefined' && document.visibilityState && document.visibilityState !== 'visible') return true;
   togliBozza(ID_SCHEDA);
   // le pronunce registrate qui non sono passate nell'altra scheda: si chiede
   if (extraWords.some(e => e.audio) && !confirm('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html, ma SENZA le pronunce registrate qui.\n\nOK = svuoto questa scheda (continua nell\'altra)\nAnnulla = le tengo qui con le pronunce (attenzione a non inviarle due volte)')) {
