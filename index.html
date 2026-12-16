@@ -2810,6 +2810,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"casa", livello:"A1", it:"ciotola", en:"bowl", fr:"bol", es:"cuenco", de:"Schüssel", pt:"tigela", sp:"cópa", mn:"ciùlaa", cr:"scodeda, scofna", ge:"coppetta", verif:"sp:g" },
       { tema:"cibo", livello:"A1", it:"cipolla", en:"onion", ru:"лук", ca:"cebolla", sp:"sióla, sigóla/sióla, sigóla", mn:"siuùla/siula", cr:"z'ipòda", ge:"çioula, sevulla, sioula", verif:"mn:g,sp:g", ro:"ceapă" },
       { tema:"natura", livello:"A2", it:"cipresso", en:"cypress", fr:"cyprès", es:"ciprés", de:"Zypresse", pt:"cipreste", sp:"arsiprèsso, aosiprèsso", mn:"sipresu", cr:"z'ipres', alcipres'", ge:"çipresso", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"sp:g,ge:g,cr:g" },
+      { tema:"dialogo", livello:"A2", it:"circa", en:"about, approximately", fr:"environ", es:"aprox.", de:"ungefähr", pt:"aprox.", sp:"circa", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"luoghi", livello:"A1", it:"città", en:"city|town", fr:"ville", es:"ciudad", de:"Stadt", pt:"cidade", ru:"город", ca:"ciutat", sp:"sità", mn:"sità", cr:"cità, z'ità", ge:"çittæ", ko:"도시", ar:"مدينة", zh:"城市", ja:"都市", ia:"citate", la:"urbs|civitas", grc:"πόλις", verif:"mn:g,sp:g,ge:g", ro:"oraș" },
       { tema:"persone", livello:"A2", it:"cittadino", en:"citizen", fr:"citoyen", es:"ciudadano", de:"Bürger", pt:"cidadão", sp:"sitadìn", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"animali", livello:"A1", it:"civetta", en:"owl", es:"búho", de:"Eule", pt:"coruja", sp:"sivéto'a/sivétoa", mn:"sìvëtua", cr:"z'ueta, lizera", ge:"siettuha/çiettoa", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
@@ -2863,16 +2864,21 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"astratti", livello:"B1", it:"condizione", en:"condition", sp:"condissión", mn:"cundisciùn", cr:"condiz'ion", ge:"condiçion" },
       { tema:"verbi", livello:"B1", it:"confermare", en:"to confirm", fr:"confirmer", es:"confirmar", de:"bestätigen", pt:"confirmar", sp:"confermà eh/confermae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"luoghi", livello:"A2", it:"confine", en:"border", fr:"frontière", es:"frontera", de:"Grenze", pt:"fronteira", sp:"tèrmo", mn:"tèrmu", cr:"cunfin", ge:"confin, terme", ko:"국경", ar:"حدود", zh:"边界", ja:"国境", ia:"limite", la:"finis", grc:"σύνορα", verif:"sp:g,mn:g" },
+      { tema:"verbi", livello:"B1", it:"confondere", en:"to confuse", fr:"confondre", es:"confundir", de:"verwirren", pt:"confundir", sp:"confonde", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"emotivi", livello:"B1", it:"confusione", en:"confusion", fr:"confusion", es:"confusión", de:"Verwirrung", pt:"confusão", sp:"confusiòn/confüsion", mn:"cunfüjiun", cr:"cunfusión ", ge:"cunfüjiun, remesciu/confuxon, remescio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"emotivi", livello:"B1", it:"confuso", en:"confused", de:"verwirrt", sp:"confüso", mn:"cunfüzu", cr:"cunfus", ge:"cunfusu/confuso", verif:"sp:g,mn:g,ge:g" },
       { tema:"animali", livello:"A2", it:"coniglio", en:"rabbit", fr:"lapin", es:"conejo", de:"Kaninchen", pt:"coelho", ru:"кролик", ca:"conill", sp:"conigio", mn:"cunìgiu", cr:"cuniig'/cunig'", ge:"cunìggiu/coniggio", ko:"토끼", ar:"أرنب", zh:"兔子", ja:"ウサギ", src:{"mn":"🤖 nmc"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"astratti", livello:"B1", it:"connessione", en:"connection", fr:"connexion", es:"conexión", de:"Verbindung", pt:"conexão", ca:"connexió", sp:"conessión", mn:"cunesciun", ge:"connescion", ro:"conexiune" },
       { tema:"verbi", livello:"A2", it:"conoscere", en:"to know", sp:"cognosse", mn:"cugnusse", cr:"conos'r", ge:"kuunusce/conosce", ia:"cognoscer", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g" },
+      { tema:"verbi", livello:"A2", it:"consegnare", en:"to deliver, to hand over", fr:"livrer", es:"entregar", de:"liefern", pt:"entregar", sp:"consegnà eh/consegnae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A2", it:"conservare", en:"to keep, to preserve", fr:"conserver", es:"conservar", de:"bewahren", pt:"conservar", sp:"conservà eh/conservae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"istruzioni", livello:"B1", it:"conservare in frigorifero", en:"keep refrigerated", fr:"conserver au réfrigérateur", es:"conservar en frío", de:"kühl lagern", pt:"conservar na geladeira", ca:"conservar a la nevera", sp:"conservàe nter frigo/conservae ente 'r frigorifero| conservae ente 'r frigo", mn:"cunservaa en frigu   ", ge:"conservâ into frigorifero", ko:"냉장 보관", ar:"يحفظ في الثلاجة", zh:"冷藏保存", ja:"冷蔵保管", ia:"refrigerar" },
+      { tema:"verbi", livello:"B1", it:"considerare", en:"to consider", fr:"considérer", es:"considerar", de:"betrachten", pt:"considerar", sp:"considerà eh/considerae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"dialogo", livello:"A2", it:"consiglio", en:"advice", fr:"conseil", es:"consejo", de:"Rat", pt:"conselho", sp:"conségio", mn:"kunsegiu/cùnsëgiu", cr:"cuns'igi", ge:"kunseggiu/conseggio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"aggettivi", livello:"A2", it:"consumato| abraso", en:"worn", sp:"consuma", mn:"smangiàa/zmangià", cr:"cuns'umà", ge:"consummou", verif:"mn:g" },
       { tema:"mestieri", livello:"B1", it:"contabile", en:"accountant", fr:"comptable", es:"contable", de:"Buchhalter", pt:"contador", ru:"бухгалтер", ca:"comptable", sp:"contabile", mn:"cuntabile", ge:"contabile", ko:"회계사", ar:"محاسب", zh:"会计", ja:"会計士", ia:"contabile", verif:"sp:g,ge:g,mn:g" },
       { tema:"mestieri", livello:"A2", it:"contadino", en:"farmer", fr:"fermier", es:"granjero", de:"Bauer", pt:"fazendeiro", sp:"contadìn/contadin", mn:"cuntadìn", cr:"cuntadin, ortolan", ge:"paisan, cuntadin/paisan, contadin", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
+      { tema:"verbi", livello:"A1", it:"contare", en:"to count", fr:"compter", es:"contar", de:"zählen", pt:"contar", sp:"contà eh/contae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"contento| lieto", en:"pleased", fr:"content|ravi", es:"contento|satisfecho", de:"erfreut", pt:"contente", ru:"доволен", ca:"content", sp:"contento", mn:"cuntëntu", cr:"content", ge:"contento", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"dialogo", livello:"A2", it:"continua", en:"keep going", fr:"continue", es:"continúa", pt:"continua", sp:"continüa", mn:"continua", cr:"continua", ge:"continua", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"continuare| continua", en:"keep going", fr:"continuer", es:"continuar", de:"fortsetzen", pt:"continuar", sp:"continüae", mn:"cuntinuâ", cr:"cuntinuar", ge:"continuâ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
@@ -2880,6 +2886,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"lavoro", livello:"A2", it:"contratto", en:"contract", fr:"contrat", es:"contrato", de:"Vertrag", pt:"contrato", sp:"contrato", mn:"cuntratu", cr:"contrat", ge:"contræto", ko:"계약", ar:"عقد", zh:"合同", ja:"契約", ia:"contracto", la:"pactum", grc:"συμβόλαιον", verif:"mn:g" },
       { tema:"farmaci", livello:"B2", it:"controindicazione", en:"contraindication", fr:"contre-indication", es:"contraindicación", de:"Kontraindikation", pt:"contraindicação|contraindicacao", ca:"contraindicació", ko:"금기사항", ar:"موانع الاستخدام", zh:"禁忌症", ja:"禁忌", nt:["mn"] },
       { tema:"verbi", livello:"A2", it:"controllare", en:"check", fr:"vérifier", es:"comprobar", de:"prüfen", pt:"verificar", sp:"controlahe/controlae", mn:"cuntrulaha/cuntrulaa", cr:"controlar", ge:"controlaha/controlâ", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
+      { tema:"verbi", livello:"B1", it:"convincere", en:"to convince", fr:"convaincre", es:"convencer", de:"überzeugen", pt:"convencer", sp:"convinse", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"casa", livello:"A2", it:"coperchio", en:"lid", fr:"couvercle", es:"tapa", de:"Deckel", pt:"tampa", sp:"covèrcio, co'ercio/covèrcio, coercio", mn:"kuerchoo/cùèrciu", cr:"coperc'", ge:"covercio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"casa", livello:"A1", it:"coperta", en:"blanket", fr:"couverture", es:"manta, cobija", de:"Decke", pt:"cobertor", sp:"coerta", mn:"cùèrta", cr:"coltròn", ge:"coverta", src:{"sp":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"sp:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"coprire", en:"to cover", sp:"crovie", mn:"cruii", cr:"cuprir", ge:"crovî", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
@@ -2908,6 +2915,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"corpo", livello:"A2", it:"costola", en:"rib", sp:"costigèa", mn:"custégina/cùstégina", cr:"costla, costa", ge:"costiggêua", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"aggettivi", livello:"A2", it:"costoso", en:"expensive", fr:"cher|coûteux", es:"caro", de:"teuer", pt:"caro", ru:"дорогой", ca:"car", sp:"caestiòso, cao", mn:"caestiusu/caestiuzu", cr:"gostos", ge:"caistioso , cao", verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"costruire", en:"build", sp:"costrüì'e/costrüie", mn:"custruii/cùstruii", cr:"custruir", ge:"costruî", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
+      { tema:"vestiti", livello:"A2", it:"costume", en:"costume, swimsuit", fr:"costume", es:"disfraz", de:"Kostüm", pt:"fantasia", sp:"costüme", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"verbi", livello:"B1", it:"covare", en:"to brood", sp:"coa'e/coae", mn:"cuàa", cr:"covar", ge:"ciossa", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"animali", livello:"B1", it:"covata", en:"brood", fr:"couvée", es:"nidada", de:"Brut", pt:"ninhada", sp:"coà", mn:"cuà", cr:"coata", ge:"coâ, niâ", verif:"mn:g" },
       { tema:"salute", livello:"B1", it:"crampo", en:"cramp", fr:"crampe", es:"calambre", de:"Krampf", pt:"cãibra|caibra", sp:"sgranfio, granfio", mn:"granfiu", cr:"granc', gronc'", ko:"경련", ar:"تشنج", zh:"抽筋", ja:"けいれん", verif:"sp:g,mn:g" },
@@ -2928,10 +2936,12 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"famiglia", livello:"A2", it:"cugina", en:"cousin", fr:"cousine", es:"prima", de:"Cousine", pt:"prima", sp:"cusìna", mn:"cusìna/cuzina", cr:"cusina", ge:"coxiña, coxa", verif:"mn:g" },
       { tema:"famiglia", livello:"A2", it:"cugino", en:"cousin", fr:"cousin", es:"primo", de:"Cousin", pt:"primo", ru:"двоюродный брат", ca:"cosí", sp:"cosìn", mn:"cusin/cuzin", cr:"cusin", ge:"coxìn|côxo", ko:"사촌", ar:"ابن عم", zh:"表兄弟", ja:"いとこ", ia:"cousino", la:"patrueles", grc:"ξάδελφος", src:{"mn":"🤖nmc"}, verif:"mn:g", ro:"văr" },
       { tema:"corpo", livello:"B1", it:"culo", en:"butt", sp:"cüo", mn:"cüü", cr:"cul", ge:"cuhu/cû", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
+      { tema:"astratti", livello:"A2", it:"cultura", en:"culture", fr:"culture", es:"cultura", de:"Kultur", pt:"cultura", sp:"cultùa/cultüa", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"verbi", livello:"A2", it:"cuocere", en:"cook", fr:"cuire", sp:"chése", mn:"kese/chéze", cr:"coz'r", ge:"cheuxe", verif:"mn:g" },
       { tema:"mestieri", livello:"A2", it:"cuoco", en:"cook", fr:"cuisinier", es:"cocinero", de:"Koch", pt:"cozinheiro", ru:"повар", ca:"cuiner", sp:"chègo", mn:"kegu/chégu", cr:"coc", ge:"cheugo", ko:"요리사", ar:"طاهٍ", zh:"厨师", ja:"料理人", ia:"coco", la:"coquus", grc:"μάγειρος", verif:"mn:g" },
       { tema:"oggetti", livello:"A2", it:"cuoio", en:"leather", sp:"chèio", mn:"cùamu", cr:"coi", ge:"cheuio", verif:"sp:g" },
       { tema:"corpo", livello:"A2", it:"cuore", en:"heart", fr:"cœur", es:"corazón", de:"Herz", pt:"coração|coracao", ru:"сердце", ca:"cor", sp:"kehe/chèe", mn:"kehe/chèe", cr:"cor", ge:"chêu", ko:"심장", ar:"قلب", zh:"心脏", ja:"心臓", ia:"corde", la:"cor", grc:"καρδία", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
+      { tema:"verbi", livello:"A2", it:"curare", en:"to treat, to take care of", fr:"soigner", es:"cuidar", de:"pflegen", pt:"cuidar", sp:"cuà eh/cuàe", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"curioso", en:"curious", fr:"curieux", es:"curioso", de:"neugierig", pt:"curioso", ca:"curiós", sp:"cüioso", mn:"cùiuzu", ge:"coioso" },
       { tema:"dialogo", livello:"A1", it:"da dove vieni?", en:"Where are you from?", fr:"D'où viens-tu ?", es:"¿De dónde eres?", de:"Woher kommst du?", pt:"De onde você é?", ca:"D'on ets?", sp:"donde tevén/donde te vén", mn:"dunde teve egnii/dunde te vegni", ge:"de donde ti vëgni", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g", ro:"de unde ești?" },
       { tema:"luoghi", livello:"B1", it:"da qualche parte", en:"somewhere|anywhere", fr:"quelque part", es:"en algún lugar", de:"irgendwo", pt:"em algum lugar", ru:"где-то", ca:"en algun lloc", sp:"da quarche pàrte", ge:"da quarche parte", nt:["mn"] },
@@ -4279,7 +4289,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 690;
+const VOC_VERSION = 691;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
