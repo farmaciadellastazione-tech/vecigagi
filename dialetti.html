@@ -4318,7 +4318,7 @@ async function adminPromuovi() {
   try {
     // 0. (opzionale) AI fill in batch su tutte le voci OK
     let aiStats = null;
-    let aiLimiteGiornaliero = false; // limite giornaliero o provider fermo nel riempimento: la verifica non riprova
+    let aiLimiteGiornaliero = false; // limite giornaliero raggiunto nel riempimento: la verifica non riprova
     if (adminAIFillIsOn()) {
       const daRiempire = ok.filter(v => AI_FILL_LANGS.some(c => !v[c]));
       if (daRiempire.length) {
@@ -4348,7 +4348,9 @@ async function adminPromuovi() {
               if (!confirm(`⛔ ${err.message}\n\nContinuare la promozione senza le traduzioni mancanti?`)) {
                 btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
               }
-              aiLimiteGiornaliero = true;
+              // solo il limite giornaliero salta la verifica; un provider fermo
+              // si riprova lì (può essere stato un blocco breve)
+              if (err.limiteGiornaliero) aiLimiteGiornaliero = true;
               break;
             }
             if (!confirm(`Batch AI fallito: ${testoErroreAI(err)}\n\nContinuare con la promozione comunque?`)) {
@@ -4364,7 +4366,7 @@ async function adminPromuovi() {
     // en/fr/es/de/pt rispetto all'italiano e segnala gli errori palesi prima
     // di promuovere. Non blocca: l'admin decide se procedere o correggere.
     if (adminAIVerifyIsOn() && aiLimiteGiornaliero) {
-      adminLog('🔍 Verifica AI saltata: provider non disponibile (limite giornaliero o nessuna risposta).', 'error');
+      adminLog('🔍 Verifica AI saltata: limite giornaliero del provider già raggiunto.', 'error');
     } else if (adminAIVerifyIsOn()) {
       adminLog('🔍 Verifica AI traduzioni…');
       btn.textContent = '🔍 Verifica…';

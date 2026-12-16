@@ -185,3 +185,9 @@ test('review: tempo scaduto avvisato a schermo; se si ripete il provider è "fer
   assert.match(src, /err\.limiteGiornaliero \|\| err\.providerFermo/);
   assert.match(src, /motivo === 'timeout'/);
 });
+
+test('review: un provider fermo nel riempimento non fa saltare la verifica (solo il limite giornaliero)', () => {
+  const src = estraiFunzione('adminPromuovi');
+  assert.match(src, /if \(err\.limiteGiornaliero\) aiLimiteGiornaliero = true;/);
+  assert.doesNotMatch(src, /\n\s*aiLimiteGiornaliero = true;/);
+});
