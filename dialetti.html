@@ -4021,6 +4021,10 @@ async function adminAICall(prompt) {
       text = (await r.json()).choices[0].message.content;
     } else throw new Error('Provider sconosciuto: ' + aiConfig.provider);
     return text;
+  } catch (e) {
+    // abort('timeout') rifiuta con la stringa 'timeout', non con un Error
+    if (ctrl.signal.aborted && e === ctrl.signal.reason) throw new Error(`il provider ${aiConfig.provider} non ha risposto entro 60 s (riprova, o cambia provider da ⚙️ AI in edit.html)`);
+    throw e;
   } finally { cleanup(); }
 }
 
@@ -4066,6 +4070,11 @@ async function adminConRetryAI(fn, onAttesa) {
       await new Promise(r => setTimeout(r, ms));
     }
   }
+}
+
+// Testo breve di un errore IA per gli avvisi (regge anche errori non-Error).
+function testoErroreAI(err) {
+  return String((err && err.message) || err).slice(0, 300);
 }
 
 // Pausa tra un gruppo e l'altro: Groq gratuito ha limiti al minuto stretti.
@@ -4327,7 +4336,7 @@ async function adminPromuovi() {
               aiLimiteGiornaliero = true;
               break;
             }
-            if (!confirm(`Batch AI fallito: ${err.message.slice(0, 300)}\n\nContinuare con la promozione comunque?`)) {
+            if (!confirm(`Batch AI fallito: ${testoErroreAI(err)}\n\nContinuare con la promozione comunque?`)) {
               btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
             }
           }
@@ -4357,8 +4366,8 @@ async function adminPromuovi() {
         } catch (err) {
           console.error('Verifica AI fallita:', err);
           verifyFallita = true;
-          adminLog(`⚠️ Verifica AI interrotta a ${i}/${ok.length}: ${err.message.slice(0, 300)}`, 'error');
-          if (!confirm(`Verifica AI fallita: ${err.message.slice(0, 300)}\n\nProcedere con la promozione SENZA verifica?`)) {
+          adminLog(`⚠️ Verifica AI interrotta a ${i}/${ok.length}: ${testoErroreAI(err)}`, 'error');
+          if (!confirm(`Verifica AI fallita: ${testoErroreAI(err)}\n\nProcedere con la promozione SENZA verifica?`)) {
             btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
           }
           break;

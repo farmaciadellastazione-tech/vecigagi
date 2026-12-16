@@ -137,6 +137,26 @@ test('review: errore 429 reale di Gemini (lungo, JSON indentato) → limite gior
 
 test('review: a schermo l\'errore generico resta corto', () => {
   const src = estraiFunzione('adminPromuovi');
-  assert.match(src, /Batch AI fallito: \$\{err\.message\.slice\(0, 300\)\}/);
-  assert.match(src, /Verifica AI fallita: \$\{err\.message\.slice\(0, 300\)\}/);
+  assert.match(src, /Batch AI fallito: \$\{testoErroreAI\(err\)\}/);
+  assert.match(src, /Verifica AI fallita: \$\{testoErroreAI\(err\)\}/);
+});
+
+test('review: tempo scaduto (abort con motivo stringa) → Error con messaggio leggibile', async () => {
+  const ctx = {
+    aiConfig: { provider: 'groq', key: 'k' }, AbortController, clearTimeout, JSON, encodeURIComponent,
+    setTimeout: (fn) => { fn(); return 0; }, // il timeout scatta subito
+    fetch: (url, opt) => new Promise((_, rej) => { if (opt.signal.aborted) rej(opt.signal.reason); else opt.signal.addEventListener('abort', () => rej(opt.signal.reason)); }),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(estraiFunzione('adminAICall'), ctx);
+  await assert.rejects(vm.runInContext('adminAICall("x")', ctx), e => typeof e.message === 'string' && /60 s/.test(e.message));
+});
+
+test('review: a schermo anche un errore senza message non manda in errore la promozione', () => {
+  const src = estraiFunzione('adminPromuovi');
+  assert.doesNotMatch(src, /err\.message\.slice/);
+  assert.match(src, /testoErroreAI\(err\)/);
+  const ctx = {}; vm.createContext(ctx); vm.runInContext(estraiFunzione('testoErroreAI'), ctx);
+  assert.strictEqual(vm.runInContext('testoErroreAI("timeout")', ctx), 'timeout');
+  assert.strictEqual(vm.runInContext('testoErroreAI(new Error("x".repeat(500))).length', ctx), 300);
 });
