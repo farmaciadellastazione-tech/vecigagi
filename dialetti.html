@@ -5341,6 +5341,38 @@ function leggiTutteLeBozze() {
   return tutte;
 }
 function togliBozza(id) { try { localStorage.removeItem(SK_BOZZA_PREFISSO + id); } catch (e) {} }
+// Bozza recuperata da un'altra scheda: al suo posto resta un segno. Se la scheda
+// d'origine era solo addormentata (background, bfcache) e si risveglia, lo trova
+// e cede invece di riscrivere: niente traduzioni doppie in due schede.
+function segnaBozzaAdottata(id) {
+  try { localStorage.setItem(SK_BOZZA_PREFISSO + id, JSON.stringify({ adottata: true, adottataAt: Date.now() })); } catch (e) {}
+}
+// Segni vecchi (schede d'origine chiuse per davvero): via dopo 7 giorni.
+function pulisciSegniAdottata(ora) {
+  const tutte = leggiTutteLeBozze();
+  for (const [id, b] of Object.entries(tutte)) if (b && b.adottata && ora - (b.adottataAt || 0) > 7 * 864e5) togliBozza(id);
+}
+let cedendoBozza = false;
+// La bozza di questa scheda è stata recuperata altrove? Allora si svuota.
+// Ritorna true se ha ceduto (chi chiama non deve salvare).
+function cediSeAdottata() {
+  let b = null;
+  try { b = JSON.parse(localStorage.getItem(SK_BOZZA_PREFISSO + ID_SCHEDA) || 'null'); } catch (e) {}
+  if (!b || !b.adottata) return false;
+  togliBozza(ID_SCHEDA);
+  cedendoBozza = true;
+  try {
+    contributions = {};
+    extraWords = [];
+    document.querySelectorAll('.td-input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+    renderExtraWords(false);
+    if (guidedMode) renderGuided(); else renderTable();
+    updateProgress();
+    updateSubmit();
+  } finally { cedendoBozza = false; }
+  alert('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html: continua lì (qui la lista è stata svuotata per non inviarle due volte).');
+  return true;
+}
 
 // Quale bozza proporre all'apertura (pura): la più recente fra quelle di
 // schede chiuse o ferme; `altre` = quante altre restano da proporre.
@@ -5360,7 +5392,8 @@ function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
 }
 
 function salvaBozzaContributi() {
-  if (ADMIN || ripristinoBozzaInCorso) return;
+  if (ADMIN || ripristinoBozzaInCorso || cedendoBozza) return;
+  if (cediSeAdottata()) return;
   try {
     const ora = Date.now();
     const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, ora);
@@ -5380,7 +5413,7 @@ function segnaBozzaChiusa() {
   if (ADMIN) return;
   try {
     const k = SK_BOZZA_PREFISSO + ID_SCHEDA, b = JSON.parse(localStorage.getItem(k) || 'null');
-    if (b) { b.chiusa = true; localStorage.setItem(k, JSON.stringify(b)); }
+    if (b && !b.adottata) { b.chiusa = true; localStorage.setItem(k, JSON.stringify(b)); }
   } catch (e) {}
 }
 if (!ADMIN) {
@@ -5428,11 +5461,12 @@ function ripristinaBozza(b) {
 }
 
 function proponiRecuperoBozza() {
+  pulisciSegniAdottata(Date.now());
   const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
   if (!scelta) return;
   const altre = scelta.altre ? `\n\n(Ci sono altre ${scelta.altre} bozze salvate: te le riproporrò alla prossima apertura.)` : '';
   if (confirm(testoRipristinoBozza(scelta.b) + altre)) {
-    if (ripristinaBozza(scelta.b)) togliBozza(scelta.id); // ora è la bozza di questa scheda
+    if (ripristinaBozza(scelta.b)) segnaBozzaAdottata(scelta.id); // ora è la bozza di questa scheda
   } else togliBozza(scelta.id);
 }
 

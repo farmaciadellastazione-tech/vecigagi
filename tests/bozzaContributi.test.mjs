@@ -65,8 +65,8 @@ test('messaggioCambioDialetto: chiede anche per le traduzioni di guidata/tabella
 test('salvataggio automatico: in un punto solo (updateSubmit), solo nella propria voce, mai per l\'admin', () => {
   assert.match(estraiFunzione('updateSubmit'), /salvaBozzaContributi\(\)/);
   const store = { 'p:altra': '{"v":1}' };
-  const ctx = ambiente(['bozzaDaStato', 'salvaBozzaContributi'], {
-    ADMIN: false, SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', ripristinoBozzaInCorso: false, currentDialect: 'sp', customDialectName: '',
+  const ctx = ambiente(['togliBozza', 'cediSeAdottata', 'bozzaDaStato', 'salvaBozzaContributi'], {
+    ADMIN: false, SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', ripristinoBozzaInCorso: false, cedendoBozza: false, currentDialect: 'sp', customDialectName: '',
     contributions: { casa: 'ca' }, extraWords: [], Date, JSON,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
   });
@@ -112,4 +112,24 @@ test('review: il nome di "Altro dialetto" entra nella bozza; recupero protetto d
   assert.match(estraiFunzione('updateCustomDialect'), /salvaBozzaContributi\(\)/);
   const r = estraiFunzione('ripristinaBozza');
   assert.match(r, /ripristinoBozzaInCorso = true;[\s\S]*finally \{\s*ripristinoBozzaInCorso = false;/);
+});
+
+test('review: bozza recuperata altrove → la scheda d\'origine, al risveglio, cede invece di riscriverla', () => {
+  const store = { 'p:mia': JSON.stringify({ adottata: true, adottataAt: 1 }) };
+  const svuotati = [];
+  const avvisi = [];
+  const ctx = ambiente(['togliBozza', 'cediSeAdottata', 'bozzaDaStato', 'salvaBozzaContributi'], {
+    ADMIN: false, SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', ripristinoBozzaInCorso: false, cedendoBozza: false,
+    currentDialect: 'sp', customDialectName: '', contributions: { casa: 'ca' }, extraWords: [], guidedMode: true, Date, JSON,
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    document: { querySelectorAll: () => [] }, renderExtraWords: () => {}, renderGuided: () => svuotati.push(1), renderTable: () => {},
+    updateProgress: () => {}, updateSubmit: () => {}, alert: m => avvisi.push(m),
+  });
+  ctx.salvaBozzaContributi(); // es. dal segnale "viva" o da pageshow
+  assert.deepStrictEqual(Object.keys(store), [], 'non riscrive la bozza adottata');
+  assert.deepStrictEqual(semplice(ctx.contributions), {}, 'svuota le traduzioni di questa scheda');
+  assert.strictEqual(avvisi.length, 1);
+  const p = estraiFunzione('proponiRecuperoBozza');
+  assert.match(p, /segnaBozzaAdottata\(scelta\.id\)/);
+  assert.match(estraiFunzione('segnaBozzaChiusa'), /!b\.adottata/);
 });
