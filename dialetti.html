@@ -3991,17 +3991,17 @@ async function adminAICall(prompt) {
       const r = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method:'POST', signal: ctrl.signal,
         headers:{'Authorization':'Bearer '+aiConfig.key,'Content-Type':'application/json'},
-        body:JSON.stringify({ model:'openai/gpt-oss-20b', messages:[{role:'user',content:prompt}], temperature:0.2, response_format:{type:'json_object'} })
+        body:JSON.stringify({ model:'openai/gpt-oss-20b', messages:[{role:'user',content:prompt}], temperature:0.2, response_format:{type:'json_object'}, reasoning_effort:'low' })
       });
-      if (!r.ok) throw new Error('Groq HTTP '+r.status);
+      if (!r.ok) throw new Error('Groq HTTP '+r.status+': '+(await r.text().catch(() => '')).slice(0, 8000));
       text = (await r.json()).choices[0].message.content;
     } else if (aiConfig.provider === 'gemini') {
       const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(aiConfig.key), {
         method:'POST', signal: ctrl.signal,
         headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.2, responseMimeType:'application/json'} })
+        body:JSON.stringify({ contents:[{parts:[{text:prompt}]}], generationConfig:{temperature:0.2, responseMimeType:'application/json', thinkingConfig:{thinkingBudget:0}} })
       });
-      if (!r.ok) throw new Error('Gemini HTTP '+r.status);
+      if (!r.ok) throw new Error('Gemini HTTP '+r.status+': '+(await r.text().catch(() => '')).slice(0, 8000));
       text = (await r.json()).candidates[0].content.parts[0].text;
     } else if (aiConfig.provider === 'anthropic') {
       const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -4009,7 +4009,7 @@ async function adminAICall(prompt) {
         headers:{'x-api-key':aiConfig.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true','Content-Type':'application/json'},
         body:JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:4000, messages:[{role:'user',content:prompt}] })
       });
-      if (!r.ok) throw new Error('Anthropic HTTP '+r.status);
+      if (!r.ok) throw new Error('Anthropic HTTP '+r.status+': '+(await r.text().catch(() => '')).slice(0, 8000));
       text = (await r.json()).content[0].text;
     } else if (aiConfig.provider === 'openai') {
       const r = await fetch('https://api.openai.com/v1/chat/completions', {
@@ -4017,11 +4017,81 @@ async function adminAICall(prompt) {
         headers:{'Authorization':'Bearer '+aiConfig.key,'Content-Type':'application/json'},
         body:JSON.stringify({ model:'gpt-4o-mini', messages:[{role:'user',content:prompt}], temperature:0.2, response_format:{type:'json_object'} })
       });
-      if (!r.ok) throw new Error('OpenAI HTTP '+r.status);
+      if (!r.ok) throw new Error('OpenAI HTTP '+r.status+': '+(await r.text().catch(() => '')).slice(0, 8000));
       text = (await r.json()).choices[0].message.content;
     } else throw new Error('Provider sconosciuto: ' + aiConfig.provider);
     return text;
+  } catch (e) {
+    // abort('timeout') rifiuta con la stringa 'timeout', non con un Error
+    if (ctrl.signal.aborted && e === ctrl.signal.reason) {
+      const err = new Error(`il provider ${aiConfig.provider} non ha risposto entro 60 s (riprova, o cambia provider da ⚙️ AI in edit.html)`);
+      err.timeout = true; // adminConRetryAI lo riprova una volta
+      throw err;
+    }
+    throw e;
   } finally { cleanup(); }
+}
+
+// Ritentativi sugli errori passeggeri (stessa logica di conRetryAI in edit.html):
+// - JSON non valido: subito, fino a 2 volte;
+// - HTTP 429 al minuto (piano gratuito Groq): attende il tempo suggerito dal
+//   provider ("try again in 7.5s"), altrimenti 10 s, fino a 3 volte;
+// - HTTP 429 giornaliero (TPD/RPD) o attesa oltre 90 s: niente ritentativi,
+//   errore marcato limiteGiornaliero (la promozione smette di chiamare l'IA).
+// Bug 2026-12-16: senza, la verifica si "bloccava" dopo qualche gruppo.
+// Secondi di attesa suggeriti dal provider: Groq/OpenAI "try again in 1m2.5s"
+// o "260ms", Gemini "retry in 34.5s" / "retryDelay":"34s". null se assente.
+function adminSecondiAttesaAI(msg) {
+  const m = String(msg).match(/(?:try again|retry) in ((?:\s*[\d.]+\s*(?:h|ms|m|s))+)/i) || String(msg).match(/"retryDelay"\s*:\s*"((?:[\d.]+(?:h|ms|m|s))+)"/i);
+  if (!m) return null;
+  let sec = 0;
+  for (const [, n, u] of m[1].matchAll(/([\d.]+)\s*(h|ms|m|s)/gi)) {
+    const v = parseFloat(n), unita = u.toLowerCase();
+    sec += unita === 'h' ? v * 3600 : unita === 'm' ? v * 60 : unita === 'ms' ? v / 1000 : v;
+  }
+  return { sec, testo: m[1].trim() };
+}
+
+async function adminConRetryAI(fn, onAttesa) {
+  let n429 = 0, nJson = 0, nTimeout = 0;
+  for (;;) {
+    try { return await fn(); }
+    catch(e) {
+      if (/json_validate_failed|non in JSON/.test(e.message) && nJson < 2) { nJson++; continue; }
+      if (e && e.timeout) {
+        // provider fermo: un nuovo tentativo, avvisato a schermo; se si ripete
+        // l'errore è marcato providerFermo (la promozione smette di chiamarlo)
+        if (nTimeout >= 1) { e.providerFermo = true; throw e; }
+        nTimeout++;
+        if (onAttesa) onAttesa(60, 1, 'timeout');
+        continue;
+      }
+      if (!/HTTP 429/.test(e.message)) throw e;
+      const att = adminSecondiAttesaAI(e.message);
+      const sec = att ? att.sec : 10;
+      if (/per day|perday|\((?:TPD|RPD)\)/i.test(e.message) || sec > 90) {
+        const tra = att ? att.testo : '';
+        const err = new Error(`limite giornaliero di ${aiConfig.provider} raggiunto${tra ? ' (riprova tra ' + tra + ')' : ''}: cambia provider da ⚙️ AI in edit.html o riprova più tardi.`);
+        err.limiteGiornaliero = true;
+        throw err;
+      }
+      if (n429 >= 3) throw e;
+      const tentativo = n429++;
+      const ms = Math.min(Math.ceil(sec * 1000) + 500, 90000);
+      if (onAttesa) onAttesa(Math.round(ms / 1000), tentativo + 1, '429');
+      await new Promise(r => setTimeout(r, ms));
+    }
+  }
+}
+
+// Testo breve di un errore IA per gli avvisi (regge anche errori non-Error).
+function testoErroreAI(err) {
+  return String((err && err.message) || err).slice(0, 300);
+}
+
+// Pausa tra un gruppo e l'altro: Groq gratuito ha limiti al minuto stretti.
+function adminPausaTraGruppiAI() {
+  return new Promise(r => setTimeout(r, aiConfig && aiConfig.provider === 'groq' ? 2000 : 250));
 }
 
 // Riempi en/fr/es/de/pt mancanti per un batch di voci. Modifica le voci in-place.
@@ -4248,6 +4318,7 @@ async function adminPromuovi() {
   try {
     // 0. (opzionale) AI fill in batch su tutte le voci OK
     let aiStats = null;
+    let aiLimiteGiornaliero = false; // limite giornaliero raggiunto nel riempimento: la verifica non riprova
     if (adminAIFillIsOn()) {
       const daRiempire = ok.filter(v => AI_FILL_LANGS.some(c => !v[c]));
       if (daRiempire.length) {
@@ -4259,15 +4330,30 @@ async function adminPromuovi() {
           const chunk = daRiempire.slice(i, i + AI_BATCH_SIZE);
           adminLog(`🤖 AI batch ${Math.floor(i/AI_BATCH_SIZE)+1}/${Math.ceil(daRiempire.length/AI_BATCH_SIZE)} (${chunk.length} voci)…`);
           btn.textContent = `🤖 AI ${i+chunk.length}/${daRiempire.length}…`;
+          if (i) await adminPausaTraGruppiAI();
           try {
-            const res = await adminAIFillBatch(chunk);
+            const res = await adminConRetryAI(() => adminAIFillBatch(chunk),
+              (sec, n, motivo) => {
+                if (motivo === 'timeout') { adminLog('⏳ AI: nessuna risposta dal provider in 60 s, riprovo (1/1)…'); btn.textContent = '⏳ Riprovo…'; return; }
+                adminLog(`⏳ AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`;
+              });
             aiStats.filled += res.filled;
             aiStats.errors += res.errors;
             aiStats.batches++;
           } catch (err) {
             console.error('AI batch fallito:', err);
             aiStats.errors += chunk.length;
-            if (!confirm(`Batch AI fallito: ${err.message}\n\nContinuare con la promozione comunque?`)) {
+            if (err.limiteGiornaliero || err.providerFermo) {
+              adminLog(`⛔ AI: ${err.message}`, 'error');
+              if (!confirm(`⛔ ${err.message}\n\nContinuare la promozione senza le traduzioni mancanti?`)) {
+                btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
+              }
+              // solo il limite giornaliero salta la verifica; un provider fermo
+              // si riprova lì (può essere stato un blocco breve)
+              if (err.limiteGiornaliero) aiLimiteGiornaliero = true;
+              break;
+            }
+            if (!confirm(`Batch AI fallito: ${testoErroreAI(err)}\n\nContinuare con la promozione comunque?`)) {
               btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
             }
           }
@@ -4279,21 +4365,29 @@ async function adminPromuovi() {
     // 0b. (opzionale) Verifica AI: controlla la coerenza delle traduzioni
     // en/fr/es/de/pt rispetto all'italiano e segnala gli errori palesi prima
     // di promuovere. Non blocca: l'admin decide se procedere o correggere.
-    if (adminAIVerifyIsOn()) {
+    if (adminAIVerifyIsOn() && aiLimiteGiornaliero) {
+      adminLog('🔍 Verifica AI saltata: limite giornaliero del provider già raggiunto.', 'error');
+    } else if (adminAIVerifyIsOn()) {
       adminLog('🔍 Verifica AI traduzioni…');
       btn.textContent = '🔍 Verifica…';
       const problemi = [];
       let verifyFallita = false;
       for (let i = 0; i < ok.length; i += AI_BATCH_SIZE) {
         const chunk = ok.slice(i, i + AI_BATCH_SIZE);
+        if (i) await adminPausaTraGruppiAI();
         btn.textContent = `🔍 Verifica ${Math.min(i + chunk.length, ok.length)}/${ok.length}…`;
         try {
-          const errs = await adminAIVerifyBatch(chunk);
+          const errs = await adminConRetryAI(() => adminAIVerifyBatch(chunk),
+            (sec, n, motivo) => {
+              if (motivo === 'timeout') { adminLog('⏳ Verifica AI: nessuna risposta dal provider in 60 s, riprovo (1/1)…'); btn.textContent = '⏳ Riprovo…'; return; }
+              adminLog(`⏳ Verifica AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`;
+            });
           problemi.push(...errs);
         } catch (err) {
           console.error('Verifica AI fallita:', err);
           verifyFallita = true;
-          if (!confirm(`Verifica AI fallita: ${err.message}\n\nProcedere con la promozione SENZA verifica?`)) {
+          adminLog(`⚠️ Verifica AI interrotta a ${i}/${ok.length}: ${testoErroreAI(err)}`, 'error');
+          if (!confirm(`Verifica AI fallita: ${testoErroreAI(err)}\n\nProcedere con la promozione SENZA verifica?`)) {
             btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
           }
           break;
