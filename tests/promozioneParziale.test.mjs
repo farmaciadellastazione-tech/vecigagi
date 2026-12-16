@@ -1,7 +1,8 @@
 // Promozione parziale dei candidati (Dino, 2026-12-16): promuovere un
 // candidato nel quiz non lo cancella per intero. Escono dai candidati solo le
 // traduzioni promosse; la voce resta, per gli altri dialetti, finché nella
-// voce del quiz mancano dialetti (sp/mn/cr/ge non tradotti né "non traducibili").
+// voce del quiz mancano dialetti (sp/mn/cr/ge non tradotti). Un "non
+// traducibile" (nt) vive solo nei candidati: il candidato che lo porta resta.
 // E alla fusione in una voce già nel quiz, tema e livello del quiz prevalgono
 // ("l'index prevale sul candidato"): il candidato li riempie solo se mancano.
 //   eseguire con:  node --test
@@ -39,10 +40,10 @@ function ambiente() {
     DIAL.match(/const DIALECT_ALL_COLS\s*=\s*\[[^\]]*\];/)[0],
     DIAL.match(/const ADMIN_KEY_ORDER_INDEX\s*=\s*\[[^\]]*\];/)[0],
   ].join('\n');
-  const codice = ['residuoDopoPromozione', 'campoDaFondere', 'candidatiDopoPromozione']
+  const codice = ['residuoDopoPromozione', 'unisciResidui', 'campoDaFondere', 'candidatiDopoPromozione']
     .map(n => estraiFunzione(DIAL, n)).join('\n');
   vm.runInNewContext(costanti + '\n' + codice +
-    '\nObject.assign(this, {residuoDopoPromozione, campoDaFondere, candidatiDopoPromozione});', ctx);
+    '\nObject.assign(this, {residuoDopoPromozione, unisciResidui, campoDaFondere, candidatiDopoPromozione});', ctx);
   return ctx;
 }
 const semplice = x => JSON.parse(JSON.stringify(x));
@@ -56,15 +57,35 @@ test('promosso solo lo spezzino: il candidato resta, senza sp né en, per gli al
     { tema: 'casa', livello: 'A1', it: 'divano', fonte: 'NVdB' });
 });
 
-test('tutti i dialetti nel quiz (tradotti o non traducibili): il candidato sparisce', () => {
+test('tutti i dialetti tradotti nel quiz: il candidato sparisce', () => {
   const { residuoDopoPromozione } = ambiente();
-  const cand = { tema: 'casa', it: 'divano', mn: 'sofà', ok: true, nt: ['cr'] };
-  const voceQuiz = { tema: 'casa', it: 'divano', sp: 'sofà', mn: 'sofà', ge: 'sofà' };
-  assert.strictEqual(residuoDopoPromozione(cand, voceQuiz), null, 'cr non traducibile nel candidato conta come coperto');
   const voceQuiz2 = { tema: 'casa', it: 'divano', sp: 'a', mn: 'b', cr: 'c', ge: 'd' };
-  assert.strictEqual(residuoDopoPromozione({ it: 'divano', ge: 'd' }, voceQuiz2), null);
-  const voceQuiz3 = { it: 'divano', sp: 'a', mn: 'b', ge: 'd', nt: ['cr'] };
-  assert.strictEqual(residuoDopoPromozione({ it: 'divano', ge: 'd' }, voceQuiz3), null, 'nt del quiz conta come coperto');
+  assert.strictEqual(residuoDopoPromozione({ it: 'divano', ge: 'd', ok: true }, voceQuiz2), null);
+});
+
+test('review: un "non traducibile" del candidato non si perde (nt vive solo nei candidati)', () => {
+  const { residuoDopoPromozione } = ambiente();
+  const cand = { tema: 'casa', it: 'calzini', mn: 'a', ok: true, nt: ['cr'] };
+  const voceQuiz = { tema: 'casa', it: 'calzini', sp: 'x', mn: 'a', ge: 'y' };
+  assert.deepStrictEqual(semplice(residuoDopoPromozione(cand, voceQuiz)), { tema: 'casa', it: 'calzini', nt: ['cr'] });
+});
+
+test('review: note, fonti e verifiche dei dialetti non promossi restano', () => {
+  const { residuoDopoPromozione } = ambiente();
+  const cand = { it: 'x', sp: 'a', ok: true, note: { sp: 'p.12', cr: 'forse "y"?' },
+    src: { sp: '📕 Capellini', cr: '👤 parlante' }, verif: 'sp:g,cr:y' };
+  const r = residuoDopoPromozione(cand, { it: 'x', sp: 'a' });
+  assert.deepStrictEqual(semplice(r), { it: 'x', note: { cr: 'forse "y"?' }, src: { cr: '👤 parlante' }, verif: 'cr:y' });
+});
+
+test('review: due gemelli promossi insieme lasciano un solo residuo, con i dati di entrambi', () => {
+  const { unisciResidui } = ambiente();
+  const a = { it: 'vassoio', nt: ['cr'], note: { ge: 'a' } };
+  const b = { it: 'vassoio', nt: ['ge'], note: { ge: 'b', cr: 'c' }, verif: 'cr:y', fonte: 'NVdB' };
+  assert.deepStrictEqual(semplice(unisciResidui(a, b)),
+    { it: 'vassoio', nt: ['cr', 'ge'], note: { ge: 'a', cr: 'c' }, verif: 'cr:y', fonte: 'NVdB' });
+  const src = estraiFunzione(DIAL, 'adminPromuovi');
+  assert.match(src, /unisciResidui\(/, 'adminPromuovi deve unire i residui dei gemelli');
 });
 
 test('il residuo prende tema e livello dalla voce del quiz e tiene nt e campi extra', () => {
@@ -102,4 +123,31 @@ test('adminPromuovi usa il residuo e la regola del punto 4', () => {
   const src = estraiFunzione(DIAL, 'adminPromuovi');
   assert.match(src, /residuoDopoPromozione\(/);
   assert.match(src, /campoDaFondere\(k, esistente\)/);
+});
+
+test('voceUtile: il candidato serve finché nel quiz manca un dialetto (pulizia e scarta non lo toccano)', () => {
+  const ctx = { DIALECT_ALL_COLS: ['mn', 'sp', 'cr', 'ge'], adminIndexByIt: new Map() };
+  vm.runInNewContext(estraiFunzione(DIAL, 'adminRowKey') + '\n' + estraiFunzione(DIAL, 'voceUtile') +
+    '\nthis.utile = voceUtile; this.chiave = adminRowKey;', ctx);
+  const parziale = { it: 'divano', sp: 'a' }, completa = { it: 'mare', sp: 'a', mn: 'b', cr: 'c', ge: 'd' };
+  ctx.adminIndexByIt.set(ctx.chiave(parziale), parziale);
+  ctx.adminIndexByIt.set(ctx.chiave(completa), completa);
+  assert.strictEqual(ctx.utile({ it: 'divano' }), true, 'manca mn/cr/ge nel quiz');
+  assert.strictEqual(ctx.utile({ it: 'mare' }), false, 'tutto tradotto e niente di nuovo');
+  assert.strictEqual(ctx.utile({ it: 'mare', ge: 'diverso' }), true, 'conflitto: come prima');
+  const scarta = estraiFunzione(DIAL, 'adminScartaGiaInIndex');
+  assert.match(scarta, /!voceUtile\(e\)/, 'scarta già-in-index deve rispettare voceUtile');
+});
+
+test('edit.html statoVsIndex: ⏳ se nel quiz mancano dialetti, ✓ se tutti tradotti', () => {
+  const EDIT = fs.readFileSync(ROOT + '/edit.html', 'utf8');
+  const ctx = { indexRefByIt: new Map(), isCandidatiMode: () => true,
+    KEY_ORDER: ['tema','livello','it','en','fr','es','de','pt','ru','ca','sp','mn','cr','ge','ko','ar','zh','ja','ia','la','grc','pron'] };
+  vm.runInNewContext(estraiFunzione(EDIT, 'rowKey') + '\n' + estraiFunzione(EDIT, 'statoVsIndex') +
+    '\nthis.stato = statoVsIndex; this.chiave = rowKey;', ctx);
+  ctx.indexRefByIt.set(ctx.chiave({ it: 'divano' }), { it: 'divano', sp: 'a' });
+  ctx.indexRefByIt.set(ctx.chiave({ it: 'mare' }), { it: 'mare', sp: 'a', mn: 'b', cr: 'c', ge: 'd' });
+  assert.strictEqual(ctx.stato({ it: 'divano' }).kind, 'attesa');
+  assert.match(ctx.stato({ it: 'divano' }).label, /mn, cr, ge/);
+  assert.strictEqual(ctx.stato({ it: 'mare' }).kind, 'gia-in-index');
 });

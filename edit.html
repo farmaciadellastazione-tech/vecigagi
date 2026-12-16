@@ -1017,6 +1017,10 @@ function statoVsIndex(v) {
   if (conflitti) return { kind: 'conflitto', badge: '⚠️', label: `CONFLITTO: ${conflitti} campo/i diversi da index (alla promozione vince il candidato)` };
   if (arricchisce) return { kind: 'arricchisce', badge: '➕', label: `ARRICCHISCE: porta ${arricchisce} campo/i che in index mancano` };
   if (uguali) return { kind: 'duplicato', badge: '=', label: 'DUPLICATO: identica a index — promuoverla non cambia nulla, si può scartare' };
+  // Senza traduzioni: se nel quiz manca ancora un dialetto il candidato serve
+  // a proporlo da tradurre (es. resto di una promozione parziale), non è finito.
+  const mancano = ['sp', 'mn', 'cr', 'ge'].filter(c => !(idx[c] || '').trim());
+  if (mancano.length) return { kind: 'attesa', badge: '⏳', label: `NEL QUIZ, mancano ancora: ${mancano.join(', ')} — il candidato resta per farli tradurre` };
   return { kind: 'gia-in-index', badge: '✓', label: 'Già in index: il candidato non porta traduzioni nuove' };
 }
 

@@ -109,6 +109,10 @@ test('dati: i candidati NVdB hanno fonte valida e non sono già nel quiz', () =>
   // confronto senza accenti, maiuscole e specificazioni, su ogni alternativa con |
   const chiave = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\([^)]*\)/g, '').trim();
   const nelQuiz = new Set(VOC.flatMap(v => String(v.it || '').split('|').map(chiave)));
-  const doppioni = nv.filter(v => String(v.it).split('|').some(p => nelQuiz.has(chiave(p)))).map(v => v.it);
+  // Un candidato NVdB già nel quiz va bene solo se è il resto di una promozione
+  // parziale: senza traduzioni proprie (le lingue compilate sono passate nel quiz).
+  const LINGUE = ['en','fr','es','de','pt','ru','ca','sp','mn','cr','ge','ko','ar','zh','ja','ia','la','grc'];
+  const haTraduzioni = v => LINGUE.some(k => String(v[k] || '').trim());
+  const doppioni = nv.filter(v => haTraduzioni(v) && String(v.it).split('|').some(p => nelQuiz.has(chiave(p)))).map(v => v.it);
   assert.deepStrictEqual([...doppioni], [], 'candidati NVdB già presenti nel quiz');
 });

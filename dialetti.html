@@ -3118,11 +3118,14 @@ function dialMancante(e, col) {
 
 // Una voce candidata è "utile" se offre qualcosa che index non ha già:
 // IT non in index (voce nuova) → sempre utile; altrimenti utile se almeno un
-// dialetto arricchisce (index vuoto) o è in conflitto (valore diverso).
+// dialetto arricchisce (index vuoto) o è in conflitto (valore diverso), oppure
+// se nella voce del quiz manca ancora un dialetto: il candidato serve a
+// proporlo da tradurre (regola di Dino, 2026-12-16, vedi residuoDopoPromozione).
 function voceUtile(e) {
   if (Array.isArray(e.nt) && e.nt.length) return true; // porta un flag "non traducibile" → da conservare (evita la re-importazione)
   const idx = adminIndexByIt.get(adminRowKey(e));
   if (!idx) return true; // IT non presente in index → voce nuova
+  if (DIALECT_ALL_COLS.some(col => !(idx[col] || '').trim())) return true; // manca un dialetto nel quiz
   return DIALECT_ALL_COLS.some(col => {
     const c = (e[col] || '').trim();
     if (!c) return false;                 // candidato vuoto → niente da offrire
@@ -3201,11 +3204,13 @@ function adminScartaGiaInIndex() {
     return;
   }
   const ALTRI = DIALECT_ALL_COLS.filter(c => c !== col);
-  // "già in index" per `col`: candidato vuoto in col, index ha il valore
+  // "già in index" per `col`: candidato vuoto in col, index ha il valore.
+  // Si scarta solo se il candidato non serve più a nulla (voceUtile): se nel
+  // quiz manca ancora un altro dialetto, resta per proporlo da tradurre.
   const target = adminVoc.filter(e => {
     if ((e[col] || '').trim()) return false;
     const idx = adminIndexByIt.get(adminRowKey(e));
-    return idx && (idx[col] || '').trim();
+    return idx && (idx[col] || '').trim() && !voceUtile(e);
   });
   if (!target.length) {
     alert(`✅ Nessuna voce «già in index» per ${DIALECT_NAMES[col]}.`);
@@ -4127,16 +4132,50 @@ function candidatiDopoPromozione(voci, promosse) {
 // Tema e livello vengono dalla voce del quiz (l'index prevale sul candidato).
 function residuoDopoPromozione(cand, voceIndex) {
   const v = voceIndex || {};
-  const nt = new Set([...(Array.isArray(cand.nt) ? cand.nt : []), ...(Array.isArray(v.nt) ? v.nt : [])]);
-  const coperto = c => !!String(v[c] || '').trim() || nt.has(c);
-  if (DIALECT_ALL_COLS.every(coperto)) return null;
+  // coperto = tradotto nel quiz. Un "non traducibile" del candidato NON basta:
+  // `nt` vive solo nei candidati (index lo ignora), quindi il candidato resta
+  // per conservarlo.
+  if (DIALECT_ALL_COLS.every(c => !!String(v[c] || '').trim())) return null;
   const r = {};
   const tema = v.tema || cand.tema, livello = v.livello || cand.livello;
   if (tema) r.tema = tema;
   if (livello) r.livello = livello;
   r.it = cand.it;
+  // campi promossi: le lingue compilate del candidato (sono passate nel quiz)
+  const promossi = new Set(ADMIN_KEY_ORDER_INDEX.filter(k => k !== 'tema' && k !== 'livello' && k !== 'it' && String(cand[k] || '').trim()));
   const via = new Set([...ADMIN_KEY_ORDER_INDEX, 'ok', 'src', 'verif', 'note']);
   Object.keys(cand).forEach(k => { if (!via.has(k) && cand[k] !== undefined) r[k] = cand[k]; });
+  // fonti e note per cella: restano quelle dei dialetti non promossi
+  ['src', 'note'].forEach(k => {
+    const o = cand[k];
+    if (!o || typeof o !== 'object' || Array.isArray(o)) return;
+    const resto = {};
+    Object.keys(o).forEach(c => { if (!promossi.has(c)) resto[c] = o[c]; });
+    if (Object.keys(resto).length) r[k] = resto;
+  });
+  if (typeof cand.verif === 'string') {
+    const resto = cand.verif.split(',').map(t => t.trim()).filter(t => t && !promossi.has(t.split(':')[0]));
+    if (resto.length) r.verif = resto.join(',');
+  }
+  return r;
+}
+
+// Due candidati con lo stesso italiano promossi insieme finiscono nella stessa
+// voce del quiz: ne resta UN solo residuo, che raccoglie "non traducibili",
+// fonti/note e campi extra del gemello senza sovrascrivere i propri.
+function unisciResidui(a, b) {
+  const r = Object.assign({}, a);
+  const nt = [...new Set([...(Array.isArray(a.nt) ? a.nt : []), ...(Array.isArray(b.nt) ? b.nt : [])])];
+  if (nt.length) r.nt = nt;
+  ['src', 'note'].forEach(k => {
+    if (b[k] && typeof b[k] === 'object') r[k] = Object.assign({}, b[k], a[k] || {});
+  });
+  if (b.verif) {
+    const visti = new Set(String(a.verif || '').split(',').map(t => t.split(':')[0]).filter(Boolean));
+    const extra = String(b.verif).split(',').filter(t => t && !visti.has(t.split(':')[0]));
+    if (extra.length) r.verif = [a.verif, ...extra].filter(Boolean).join(',');
+  }
+  Object.keys(b).forEach(k => { if (!(k in r)) r[k] = b[k]; });
   return r;
 }
 
@@ -4340,9 +4379,15 @@ async function adminPromuovi() {
     //    quiz resta, senza le traduzioni promosse (residuoDopoPromozione), al
     //    suo posto; un nuovo oggetto, quindi candidatiDopoPromozione non lo toglie.
     const residui = new Map();
+    const residuoPerVoce = new Map(); // voce del quiz → candidato che porta il residuo
     for (const cand of promosse) {
-      const r = residuoDopoPromozione(cand, voceQuizDi.get(cand));
-      if (r) residui.set(cand, r);
+      const voce = voceQuizDi.get(cand);
+      const r = residuoDopoPromozione(cand, voce);
+      if (!r) continue;
+      const primo = residuoPerVoce.get(voce);
+      if (primo) { residui.set(primo, unisciResidui(residui.get(primo), r)); continue; } // gemello: un solo residuo
+      residuoPerVoce.set(voce, cand);
+      residui.set(cand, r);
     }
     const nuoviCandidati = candidatiDopoPromozione(adminVoc.map(v => residui.get(v) || v), promosse);
     const rimaste = residui.size, uscite = promosse.size - rimaste;
