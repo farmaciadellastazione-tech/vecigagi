@@ -163,3 +163,70 @@ test('review: scheda nascosta → niente domanda né salvataggio finché non tor
   assert.ok(JSON.parse(store['p:mia']).adottata, 'il segno resta per quando torna visibile');
   assert.strictEqual(ctx.extraWords.length, 1);
 });
+
+// Ambiente per proponiRecuperoBozza: confirm scriptato, store finto.
+function ambienteProposta({ risposte, visibile = true, contributi = {}, chipOk = true, dialettoDopo = null }) {
+  const bozza = { v: 1, dialetto: 'sp', nome: '', contributi: { casa: 'ca' }, extra: [], savedAt: 1, vivaAt: 1, chiusa: true };
+  const store = { 'p:vecchia': JSON.stringify(bozza) };
+  const ascoltatori = [];
+  const ctx = ambiente(['leggiTutteLeBozze', 'togliBozza', 'segnaBozzaAdottata', 'pulisciSegniAdottata', 'sceltaBozzaDaRecuperare',
+    'testoRipristinoBozza', 'contributiNonInviati', 'ripristinaBozza', 'proponiRecuperoBozza'], {
+    ADMIN: false, SK_BOZZA_PREFISSO: 'p:', BOZZA_VIVA_MS: 180000, ID_SCHEDA: 'mia', DIALECT_NAMES: { sp: 'Spezzino' },
+    ripristinoBozzaInCorso: false, contributions: contributi, extraWords: [], currentDialect: null, customDialectName: '', guidedMode: true,
+    Date, JSON, Object,
+    localStorage: { get length() { return Object.keys(store).length; }, key: i => Object.keys(store)[i],
+      getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    document: { visibilityState: visibile ? 'visible' : 'hidden', querySelector: () => (chipOk ? {} : null), getElementById: () => null,
+      addEventListener: (ev, fn) => ascoltatori.push(fn), removeEventListener: () => {} },
+    confirm: () => risposte.shift(), alert: () => {},
+    renderExtraWords: () => {}, renderGuided: () => {}, renderTable: () => {}, updateProgress: () => {}, updateStats: () => {}, updateSubmit: () => {},
+  });
+  ctx.setDialect = d => { ctx.currentDialect = dialettoDopo === null ? d : dialettoDopo; };
+  return { ctx, store, ascoltatori };
+}
+
+test('review finale: confirm bloccato dal browser (sempre false) → la bozza NON si cancella', () => {
+  const { ctx, store } = ambienteProposta({ risposte: [false, false] });
+  ctx.proponiRecuperoBozza();
+  assert.ok(store['p:vecchia'], 'bozza ancora salvata');
+});
+
+test('review finale: NO esplicito e confermato → la bozza si cancella', () => {
+  const { ctx, store } = ambienteProposta({ risposte: [false, true] });
+  ctx.proponiRecuperoBozza();
+  assert.ok(!store['p:vecchia']);
+});
+
+test('review finale: scheda nascosta → nessuna domanda finché non diventa visibile', () => {
+  let domande = 0;
+  const { ctx, store, ascoltatori } = ambienteProposta({ risposte: [], visibile: false });
+  ctx.confirm = () => { domande++; return false; };
+  ctx.proponiRecuperoBozza();
+  assert.strictEqual(domande, 0);
+  assert.strictEqual(ascoltatori.length, 1, 'aspetta visibilitychange');
+  assert.ok(store['p:vecchia']);
+});
+
+test('review finale: lavoro già iniziato in questa scheda → niente proposta, bozza conservata', () => {
+  let domande = 0;
+  const { ctx, store } = ambienteProposta({ risposte: [], contributi: { mare: 'mâ' } });
+  ctx.confirm = () => { domande++; return true; };
+  ctx.proponiRecuperoBozza();
+  assert.strictEqual(domande, 0);
+  assert.ok(store['p:vecchia']);
+});
+
+test('review finale: cambio dialetto annullato durante il recupero → niente traduzioni nel dialetto sbagliato', () => {
+  const { ctx, store } = ambienteProposta({ risposte: [true], dialettoDopo: 'mn' });
+  ctx.currentDialect = 'mn';
+  ctx.proponiRecuperoBozza();
+  assert.deepStrictEqual(semplice(ctx.contributions), {}, 'nessuna traduzione sp in mn');
+  assert.ok(!JSON.parse(store['p:vecchia']).adottata, 'bozza non adottata');
+});
+
+test('review finale: recupero normale → traduzioni ripristinate e bozza adottata', () => {
+  const { ctx, store } = ambienteProposta({ risposte: [true] });
+  ctx.proponiRecuperoBozza();
+  assert.deepStrictEqual(semplice(ctx.contributions), { casa: 'ca' });
+  assert.ok(JSON.parse(store['p:vecchia']).adottata);
+});

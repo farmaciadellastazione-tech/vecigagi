@@ -5448,8 +5448,12 @@ function ripristinaBozza(b) {
   const chip = document.querySelector(`#dialect-chips .chip[data-dialect="${b.dialetto}"]`);
   if (!chip) return false;
   ripristinoBozzaInCorso = true;
+  let riuscito = false;
   try {
-    setDialect(b.dialetto, chip); // a pagina appena aperta non c'è nulla da perdere
+    setDialect(b.dialetto, chip);
+    // setDialect può essersi fermato (conferma "perdi le traduzioni" annullata):
+    // allora niente recupero, per non mettere le traduzioni nel dialetto sbagliato
+    if (currentDialect !== b.dialetto) return false;
     if (b.dialetto === 'new') {
       customDialectName = b.nome || '';
       const inp = document.getElementById('custom-dialect-name');
@@ -5461,14 +5465,30 @@ function ripristinaBozza(b) {
     if (guidedMode) renderGuided(); else renderTable();
     updateProgress();
     updateStats();
+    riuscito = true;
   } finally {
     ripristinoBozzaInCorso = false;
   }
+  if (!riuscito) return false;
   updateSubmit(); // ora la bozza è di questa scheda
   return true;
 }
 
 function proponiRecuperoBozza() {
+  // scheda nascosta (aperta in background, sessione ripristinata): la domanda
+  // si fa quando diventa visibile, altrimenti il browser può non mostrarla
+  if (document.visibilityState && document.visibilityState !== 'visible') {
+    const quandoVisibile = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', quandoVisibile);
+      proponiRecuperoBozza();
+    };
+    document.addEventListener('visibilitychange', quandoVisibile);
+    return;
+  }
+  // lavoro già iniziato in questa scheda: niente recupero ora (sovrascriverebbe
+  // o cambierebbe dialetto); la bozza resta per la prossima apertura
+  if (contributiNonInviati()) return;
   pulisciSegniAdottata(Date.now());
   const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
   if (!scelta) return;
@@ -5484,7 +5504,11 @@ function proponiRecuperoBozza() {
   }
   if (risposta) {
     if (ripristinaBozza(scelta.b)) segnaBozzaAdottata(scelta.id); // ora è la bozza di questa scheda
-  } else togliBozza(scelta.id);
+    return;
+  }
+  // si cancella solo con un NO esplicito e confermato: se il browser blocca le
+  // finestre di dialogo confirm() dà false senza chiedere, e la bozza resta
+  if (confirm('🗑️ Cancellare per sempre quella bozza?\n\nOK = cancella\nAnnulla = tienila, te la riproporrò alla prossima apertura')) togliBozza(scelta.id);
 }
 
 function contributiNonInviati() {
