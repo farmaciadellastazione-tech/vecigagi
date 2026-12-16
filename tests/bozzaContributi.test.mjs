@@ -133,3 +133,17 @@ test('review: bozza recuperata altrove → la scheda d\'origine, al risveglio, c
   assert.match(p, /segnaBozzaAdottata\(scelta\.id\)/);
   assert.match(estraiFunzione('segnaBozzaChiusa'), /!b\.adottata/);
 });
+
+test('review: la bozza si rilegge dopo la domanda; con pronunce registrate la scheda d\'origine chiede', () => {
+  const p = estraiFunzione('proponiRecuperoBozza');
+  assert.match(p, /const risposta = confirm\([\s\S]*?localStorage\.getItem\(SK_BOZZA_PREFISSO \+ scelta\.id\)[\s\S]*?!== JSON\.stringify\(scelta\.b\)/);
+  const store = { 'p:mia': JSON.stringify({ adottata: true, adottataAt: 1 }) };
+  const ctx = ambiente(['togliBozza', 'cediSeAdottata'], {
+    SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', cedendoBozza: false, JSON,
+    contributions: { a: 'b' }, extraWords: [{ it: 'x', tr: 'y', audio: {} }],
+    localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
+    confirm: () => false, alert: () => {},
+  });
+  assert.strictEqual(ctx.cediSeAdottata(), false, 'tenute qui');
+  assert.strictEqual(ctx.extraWords.length, 1, 'pronunce non perse');
+});

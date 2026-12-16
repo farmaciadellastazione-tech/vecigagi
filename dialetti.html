@@ -5360,6 +5360,11 @@ function cediSeAdottata() {
   try { b = JSON.parse(localStorage.getItem(SK_BOZZA_PREFISSO + ID_SCHEDA) || 'null'); } catch (e) {}
   if (!b || !b.adottata) return false;
   togliBozza(ID_SCHEDA);
+  // le pronunce registrate qui non sono passate nell'altra scheda: si chiede
+  if (extraWords.some(e => e.audio) && !confirm('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html, ma SENZA le pronunce registrate qui.\n\nOK = svuoto questa scheda (continua nell\'altra)\nAnnulla = le tengo qui con le pronunce (attenzione a non inviarle due volte)')) {
+    return false; // tenute: chi chiama risalva la bozza di questa scheda
+  }
+  const conAudio = extraWords.some(e => e.audio);
   cedendoBozza = true;
   try {
     contributions = {};
@@ -5370,7 +5375,7 @@ function cediSeAdottata() {
     updateProgress();
     updateSubmit();
   } finally { cedendoBozza = false; }
-  alert('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html: continua lì (qui la lista è stata svuotata per non inviarle due volte).');
+  if (!conAudio) alert('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html: continua lì (qui la lista è stata svuotata per non inviarle due volte).');
   return true;
 }
 
@@ -5465,7 +5470,16 @@ function proponiRecuperoBozza() {
   const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
   if (!scelta) return;
   const altre = scelta.altre ? `\n\n(Ci sono altre ${scelta.altre} bozze salvate: te le riproporrò alla prossima apertura.)` : '';
-  if (confirm(testoRipristinoBozza(scelta.b) + altre)) {
+  const risposta = confirm(testoRipristinoBozza(scelta.b) + altre);
+  // mentre la domanda era aperta l'altra scheda può essersi svegliata e aver
+  // salvato di nuovo: si rilegge, e se la bozza è cambiata non la si tocca
+  let ora = null;
+  try { ora = localStorage.getItem(SK_BOZZA_PREFISSO + scelta.id); } catch (e) {}
+  if (ora !== JSON.stringify(scelta.b)) {
+    if (risposta) alert('ℹ️ Nel frattempo quella bozza è cambiata: la sua scheda è ancora aperta. Continua lì.');
+    return;
+  }
+  if (risposta) {
     if (ripristinaBozza(scelta.b)) segnaBozzaAdottata(scelta.id); // ora è la bozza di questa scheda
   } else togliBozza(scelta.id);
 }
