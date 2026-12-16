@@ -5496,9 +5496,12 @@ function proponiRecuperoBozza() {
   const risposta = confirm(testoRipristinoBozza(scelta.b) + altre);
   // mentre la domanda era aperta l'altra scheda può essersi svegliata e aver
   // salvato di nuovo: si rilegge, e se la bozza è cambiata non la si tocca
-  let ora = null;
-  try { ora = localStorage.getItem(SK_BOZZA_PREFISSO + scelta.id); } catch (e) {}
-  if (ora !== JSON.stringify(scelta.b)) {
+  const invariata = () => {
+    let ora = null;
+    try { ora = localStorage.getItem(SK_BOZZA_PREFISSO + scelta.id); } catch (e) {}
+    return ora === JSON.stringify(scelta.b);
+  };
+  if (!invariata()) {
     if (risposta) alert('ℹ️ Nel frattempo quella bozza è cambiata: la sua scheda è ancora aperta. Continua lì.');
     return;
   }
@@ -5508,7 +5511,7 @@ function proponiRecuperoBozza() {
   }
   // si cancella solo con un NO esplicito e confermato: se il browser blocca le
   // finestre di dialogo confirm() dà false senza chiedere, e la bozza resta
-  if (confirm('🗑️ Cancellare per sempre quella bozza?\n\nOK = cancella\nAnnulla = tienila, te la riproporrò alla prossima apertura')) togliBozza(scelta.id);
+  if (confirm('🗑️ Cancellare per sempre quella bozza?\n\nOK = cancella\nAnnulla = tienila, te la riproporrò alla prossima apertura') && invariata()) togliBozza(scelta.id); // riletta: non cambiata nel frattempo
 }
 
 function contributiNonInviati() {

@@ -136,7 +136,7 @@ test('review: bozza recuperata altrove → la scheda d\'origine, al risveglio, c
 
 test('review: la bozza si rilegge dopo la domanda; con pronunce registrate la scheda d\'origine chiede', () => {
   const p = estraiFunzione('proponiRecuperoBozza');
-  assert.match(p, /const risposta = confirm\([\s\S]*?localStorage\.getItem\(SK_BOZZA_PREFISSO \+ scelta\.id\)[\s\S]*?!== JSON\.stringify\(scelta\.b\)/);
+  assert.match(p, /const risposta = confirm\([\s\S]*?localStorage\.getItem\(SK_BOZZA_PREFISSO \+ scelta\.id\)[\s\S]*?=== JSON\.stringify\(scelta\.b\)/);
   const store = { 'p:mia': JSON.stringify({ adottata: true, adottataAt: 1 }) };
   const ctx = ambiente(['togliBozza', 'cediSeAdottata'], {
     SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', cedendoBozza: false, JSON,
@@ -229,4 +229,11 @@ test('review finale: recupero normale → traduzioni ripristinate e bozza adotta
   ctx.proponiRecuperoBozza();
   assert.deepStrictEqual(semplice(ctx.contributions), { casa: 'ca' });
   assert.ok(JSON.parse(store['p:vecchia']).adottata);
+});
+
+test('review: bozza cambiata mentre è aperta la domanda "Cancellare per sempre?" → non si cancella', () => {
+  const { ctx, store } = ambienteProposta({ risposte: [false] });
+  ctx.confirm = (() => { let n = 0; return () => { n++; if (n === 2) { const b = JSON.parse(store['p:vecchia']); b.vivaAt = 999; b.chiusa = false; store['p:vecchia'] = JSON.stringify(b); return true; } return false; }; })();
+  ctx.proponiRecuperoBozza();
+  assert.ok(store['p:vecchia'], 'la bozza aggiornata resta');
 });
