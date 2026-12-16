@@ -5318,41 +5318,39 @@ function updateSubmit() {
 // (traduzioni + parole libere + dialetto), proposta di recupero all'avvio,
 // avviso alla chiusura. L'audio non entra (troppo grande per localStorage):
 // resta solo il segno "c'era una pronuncia", da registrare di nuovo.
-// Una bozza PER SCHEDA (review 2026-12-17): una seconda scheda aperta non deve
-// cancellare né proporre il lavoro ancora vivo della prima. Ogni scheda ha un
-// id (sessionStorage: resta col ricaricamento) e segnala di essere viva ogni
-// 10 s; all'apertura si propongono solo la propria bozza o quelle di schede
-// ferme da più di 30 s (chiuse o andate in crash).
-const SK_BOZZA_CONTRIBUTI = 'dialetti_bozze_contributi_v2';
-const BOZZA_VIVA_MS = 30000;
-const ID_SCHEDA = (() => {
-  try {
-    let id = sessionStorage.getItem('dialetti_id_scheda');
-    if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('dialetti_id_scheda', id); }
-    return id;
-  } catch (e) { return 'scheda'; }
-})();
+// Una bozza PER APERTURA DELLA PAGINA, ciascuna in una voce sua di
+// localStorage (review 2026-12-17): le schede non si riscrivono mai a vicenda
+// (né con "Duplica scheda", né salvando insieme). Una bozza si propone
+// all'apertura se la sua scheda è stata chiusa/ricaricata (segno "chiusa" su
+// pagehide) o non dà segni di vita da oltre 3 minuti (crash; le schede in
+// background rallentano i timer fino a ~1 al minuto).
+const SK_BOZZA_PREFISSO = 'dialetti_bozza_contributi_v3:';
+const BOZZA_VIVA_MS = 180000;
+const ID_SCHEDA = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 let ripristinoBozzaInCorso = false; // durante il recupero non si tocca la bozza salvata
 
 function leggiTutteLeBozze() {
-  try { const t = JSON.parse(localStorage.getItem(SK_BOZZA_CONTRIBUTI) || '{}'); return t && typeof t === 'object' ? t : {}; }
-  catch (e) { return {}; }
+  const tutte = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(SK_BOZZA_PREFISSO)) continue;
+      try { tutte[k.slice(SK_BOZZA_PREFISSO.length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+    }
+  } catch (e) {}
+  return tutte;
 }
-function scriviTutteLeBozze(tutte) {
-  if (Object.keys(tutte).length) localStorage.setItem(SK_BOZZA_CONTRIBUTI, JSON.stringify(tutte));
-  else localStorage.removeItem(SK_BOZZA_CONTRIBUTI);
-}
+function togliBozza(id) { try { localStorage.removeItem(SK_BOZZA_PREFISSO + id); } catch (e) {} }
 
-// Quale bozza proporre all'apertura (pura): la propria (ricaricamento) o la
-// più recente di una scheda non più viva. null se nessuna.
+// Quale bozza proporre all'apertura (pura): la più recente fra quelle di
+// schede chiuse o ferme; `altre` = quante altre restano da proporre.
 function sceltaBozzaDaRecuperare(tutte, mioId, ora) {
-  let scelta = null;
-  for (const [id, b] of Object.entries(tutte || {})) {
-    if (!b || b.v !== 1 || !b.dialetto || !(Object.keys(b.contributi || {}).length || (b.extra || []).length)) continue;
-    if (id !== mioId && ora - (b.vivaAt || b.savedAt || 0) < BOZZA_VIVA_MS) continue; // scheda ancora aperta
-    if (!scelta || (b.savedAt || 0) > (scelta.b.savedAt || 0)) scelta = { id, b };
-  }
-  return scelta;
+  const buone = Object.entries(tutte || {}).filter(([id, b]) => id !== mioId && b && b.v === 1 && b.dialetto
+    && (Object.keys(b.contributi || {}).length || (b.extra || []).length)
+    && (b.chiusa || ora - (b.vivaAt || b.savedAt || 0) > BOZZA_VIVA_MS));
+  if (!buone.length) return null;
+  buone.sort((x, y) => (y[1].savedAt || 0) - (x[1].savedAt || 0));
+  return { id: buone[0][0], b: buone[0][1], altre: buone.length - 1 };
 }
 
 function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
@@ -5366,21 +5364,31 @@ function salvaBozzaContributi() {
   try {
     const ora = Date.now();
     const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, ora);
-    const tutte = leggiTutteLeBozze();
-    if (b) { b.vivaAt = ora; tutte[ID_SCHEDA] = b; } else delete tutte[ID_SCHEDA]; // solo la propria
-    scriviTutteLeBozze(tutte);
+    if (b) { b.vivaAt = ora; localStorage.setItem(SK_BOZZA_PREFISSO + ID_SCHEDA, JSON.stringify(b)); } // solo la propria voce
+    else localStorage.removeItem(SK_BOZZA_PREFISSO + ID_SCHEDA);
   } catch (e) {} // localStorage pieno/non disponibile: resta l'avviso alla chiusura
 }
 
-// "Sono ancora aperta": tiene la propria bozza fuori dalle proposte delle altre schede.
+// "Sono ancora aperta": riscrive la propria bozza (anche se un'altra scheda
+// l'avesse presa per abbandonata durante un sonno lungo, torna al suo posto).
 function segnalaSchedaViva() {
+  if (!ADMIN && contributiNonInviati()) salvaBozzaContributi();
+}
+// Chiusura o ricaricamento: la bozza si segna "chiusa" e alla riapertura è
+// proposta subito; se la pagina torna (bfcache) si risalva da viva.
+function segnaBozzaChiusa() {
   if (ADMIN) return;
   try {
-    const tutte = leggiTutteLeBozze();
-    if (tutte[ID_SCHEDA]) { tutte[ID_SCHEDA].vivaAt = Date.now(); scriviTutteLeBozze(tutte); }
+    const k = SK_BOZZA_PREFISSO + ID_SCHEDA, b = JSON.parse(localStorage.getItem(k) || 'null');
+    if (b) { b.chiusa = true; localStorage.setItem(k, JSON.stringify(b)); }
   } catch (e) {}
 }
-if (!ADMIN) setInterval(segnalaSchedaViva, 10000);
+if (!ADMIN) {
+  setInterval(segnalaSchedaViva, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') segnalaSchedaViva(); });
+  window.addEventListener('pagehide', segnaBozzaChiusa);
+  window.addEventListener('pageshow', e => { if (e.persisted) segnalaSchedaViva(); });
+}
 
 function testoRipristinoBozza(b) {
   const n = Object.keys(b.contributi || {}).length + (b.extra || []).length;
@@ -5422,10 +5430,10 @@ function ripristinaBozza(b) {
 function proponiRecuperoBozza() {
   const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
   if (!scelta) return;
-  const togli = () => { try { const t = leggiTutteLeBozze(); delete t[scelta.id]; scriviTutteLeBozze(t); } catch (e) {} };
-  if (confirm(testoRipristinoBozza(scelta.b))) {
-    if (ripristinaBozza(scelta.b) && scelta.id !== ID_SCHEDA) togli(); // adottata da questa scheda
-  } else togli();
+  const altre = scelta.altre ? `\n\n(Ci sono altre ${scelta.altre} bozze salvate: te le riproporrò alla prossima apertura.)` : '';
+  if (confirm(testoRipristinoBozza(scelta.b) + altre)) {
+    if (ripristinaBozza(scelta.b)) togliBozza(scelta.id); // ora è la bozza di questa scheda
+  } else togliBozza(scelta.id);
 }
 
 function contributiNonInviati() {

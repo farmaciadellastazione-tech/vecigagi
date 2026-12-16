@@ -62,22 +62,22 @@ test('messaggioCambioDialetto: chiede anche per le traduzioni di guidata/tabella
   assert.match(messaggioCambioDialetto(1, 3), /1 traduzione non inviata.*3 parole/s);
 });
 
-test('salvataggio automatico: in un punto solo (updateSubmit), mai per l\'admin', () => {
+test('salvataggio automatico: in un punto solo (updateSubmit), solo nella propria voce, mai per l\'admin', () => {
   assert.match(estraiFunzione('updateSubmit'), /salvaBozzaContributi\(\)/);
-  const store = { k: JSON.stringify({ altra: { v: 1, dialetto: 'mn', contributi: { a: 'b' }, extra: [], savedAt: 1 } }) };
-  const ctx = ambiente(['bozzaDaStato', 'leggiTutteLeBozze', 'scriviTutteLeBozze', 'salvaBozzaContributi'], {
-    ADMIN: false, SK_BOZZA_CONTRIBUTI: 'k', ID_SCHEDA: 'mia', ripristinoBozzaInCorso: false, currentDialect: 'sp', customDialectName: '',
+  const store = { 'p:altra': '{"v":1}' };
+  const ctx = ambiente(['bozzaDaStato', 'salvaBozzaContributi'], {
+    ADMIN: false, SK_BOZZA_PREFISSO: 'p:', ID_SCHEDA: 'mia', ripristinoBozzaInCorso: false, currentDialect: 'sp', customDialectName: '',
     contributions: { casa: 'ca' }, extraWords: [], Date, JSON,
     localStorage: { getItem: k => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: k => { delete store[k]; } },
   });
   ctx.salvaBozzaContributi();
-  assert.deepStrictEqual(JSON.parse(store.k).mia.contributi, { casa: 'ca' });
+  assert.deepStrictEqual(JSON.parse(store['p:mia']).contributi, { casa: 'ca' });
   ctx.contributions = {}; ctx.salvaBozzaContributi();
-  assert.deepStrictEqual(Object.keys(JSON.parse(store.k)), ['altra'], 'vuota: tolta solo la propria, non quella dell\'altra scheda');
+  assert.deepStrictEqual(Object.keys(store), ['p:altra'], 'vuota: tolta solo la propria');
   ctx.ripristinoBozzaInCorso = true; ctx.contributions = { x: 'y' }; ctx.salvaBozzaContributi();
-  assert.deepStrictEqual(Object.keys(JSON.parse(store.k)), ['altra'], 'durante il recupero non si tocca');
+  assert.deepStrictEqual(Object.keys(store), ['p:altra'], 'durante il recupero non si tocca');
   ctx.ripristinoBozzaInCorso = false; ctx.ADMIN = true; ctx.salvaBozzaContributi();
-  assert.deepStrictEqual(Object.keys(JSON.parse(store.k)), ['altra'], 'admin: mai');
+  assert.deepStrictEqual(Object.keys(store), ['p:altra'], 'admin: mai');
 });
 
 test('cablaggio: avviso alla chiusura, conferma al cambio dialetto, recupero all\'avvio', () => {
@@ -89,15 +89,23 @@ test('cablaggio: avviso alla chiusura, conferma al cambio dialetto, recupero all
   assert.match(r, /setDialect\(/);
 });
 
-test('review: si propone la propria bozza o quella di una scheda chiusa, mai di una ancora aperta', () => {
-  const { sceltaBozzaDaRecuperare } = ambiente(['sceltaBozzaDaRecuperare'], { BOZZA_VIVA_MS: 30000 });
-  const b = (savedAt, vivaAt) => ({ v: 1, dialetto: 'sp', contributi: { a: 'x' }, extra: [], savedAt, vivaAt });
-  const ora = 100000;
-  assert.strictEqual(sceltaBozzaDaRecuperare({ altra: b(95000, 95000) }, 'mia', ora), null, 'altra scheda viva');
-  assert.strictEqual(sceltaBozzaDaRecuperare({ altra: b(50000, 60000) }, 'mia', ora).id, 'altra', 'scheda ferma da 40 s');
-  assert.strictEqual(sceltaBozzaDaRecuperare({ mia: b(99000, 99000) }, 'mia', ora).id, 'mia', 'ricaricamento della stessa scheda');
-  assert.strictEqual(sceltaBozzaDaRecuperare({ a: b(10, 10), c: b(20, 20) }, 'mia', ora).id, 'c', 'la più recente');
+test('review: si propone la bozza di una scheda chiusa o ferma da oltre 3 minuti, mai di una aperta', () => {
+  const { sceltaBozzaDaRecuperare } = ambiente(['sceltaBozzaDaRecuperare'], { BOZZA_VIVA_MS: 180000 });
+  const b = (savedAt, vivaAt, chiusa) => ({ v: 1, dialetto: 'sp', contributi: { a: 'x' }, extra: [], savedAt, vivaAt, chiusa });
+  const ora = 1000000;
+  assert.strictEqual(sceltaBozzaDaRecuperare({ altra: b(ora - 90000, ora - 90000) }, 'mia', ora), null, 'in background da 90 s: viva');
+  assert.strictEqual(sceltaBozzaDaRecuperare({ altra: b(ora - 5000, ora - 5000, true) }, 'mia', ora).id, 'altra', 'chiusa o ricaricata: subito');
+  assert.strictEqual(sceltaBozzaDaRecuperare({ altra: b(1, ora - 200000) }, 'mia', ora).id, 'altra', 'crash: ferma da oltre 3 minuti');
+  const s = sceltaBozzaDaRecuperare({ a: b(10, 10), c: b(20, 20), d: b(5, 5) }, 'mia', ora);
+  assert.strictEqual(s.id, 'c', 'la più recente');
+  assert.strictEqual(s.altre, 2, 'le altre restano per la prossima apertura');
   assert.strictEqual(sceltaBozzaDaRecuperare({}, 'mia', ora), null);
+});
+
+test('review: chiusura segnata, scheda viva riscrive la sua bozza, niente id condiviso fra schede duplicate', () => {
+  assert.match(DIAL, /addEventListener\('pagehide', segnaBozzaChiusa\)/);
+  assert.match(estraiFunzione('segnalaSchedaViva'), /salvaBozzaContributi\(\)/);
+  assert.doesNotMatch(DIAL, /sessionStorage\.getItem\('dialetti_id_scheda'\)/);
 });
 
 test('review: il nome di "Altro dialetto" entra nella bozza; recupero protetto da errori', () => {
