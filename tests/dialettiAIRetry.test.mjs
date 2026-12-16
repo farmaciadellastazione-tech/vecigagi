@@ -113,3 +113,30 @@ test('review: limite giornaliero di Gemini (PerDay) riconosciuto; "retry in" al 
   assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', c2.ctx), 'ok');
   assert.deepStrictEqual(c2.attese, [12700]);
 });
+
+test('review: errore 429 reale di Gemini (lungo, JSON indentato) → limite giornaliero riconosciuto', async () => {
+  const corpo = JSON.stringify({ error: { code: 429,
+    message: 'You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://ai.google.dev/gemini-api/docs/rate-limits. To monitor your current usage, head to: https://ai.dev/usage?tab=rate-limit. \n* Quota exceeded for metric: generativelanguage.googleapis.com/generate_content_free_tier_requests, limit: 250, model: gemini-2.5-flash\nPlease retry in 34.567890123s.',
+    status: 'RESOURCE_EXHAUSTED',
+    details: [
+      { '@type': 'type.googleapis.com/google.rpc.Help', links: [{ description: 'Learn more about Gemini API quotas', url: 'https://ai.google.dev/gemini-api/docs/rate-limits' }] },
+      { '@type': 'type.googleapis.com/google.rpc.QuotaFailure', violations: [{ quotaMetric: 'generativelanguage.googleapis.com/generate_content_free_tier_requests', quotaId: 'GenerateRequestsPerDayPerProjectPerModel-FreeTier', quotaDimensions: { location: 'global', model: 'gemini-2.5-flash' }, quotaValue: '250' }] },
+      { '@type': 'type.googleapis.com/google.rpc.RetryInfo', retryDelay: '34s' } ] } }, null, 2);
+  assert.ok(corpo.length > 1000, 'precondizione: corpo lungo come quelli veri');
+  const ctx = {
+    aiConfig: { provider: 'gemini', key: 'k' }, AbortController, setTimeout: (fn) => fn(), clearTimeout, JSON, encodeURIComponent,
+    fetch: async () => ({ ok: false, status: 429, text: async () => corpo }),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(estraiFunzione('adminAICall') + '\n' + estraiFunzione('adminSecondiAttesaAI') + '\n' + estraiFunzione('adminConRetryAI'), ctx);
+  let chiamate = 0;
+  const vero = ctx.fetch; ctx.fetch = async (...a) => { chiamate++; return vero(...a); };
+  await assert.rejects(vm.runInContext('adminConRetryAI(() => adminAICall("x"))', ctx), e => e.limiteGiornaliero === true);
+  assert.strictEqual(chiamate, 1);
+});
+
+test('review: a schermo l\'errore generico resta corto', () => {
+  const src = estraiFunzione('adminPromuovi');
+  assert.match(src, /Batch AI fallito: \$\{err\.message\.slice\(0, 300\)\}/);
+  assert.match(src, /Verifica AI fallita: \$\{err\.message\.slice\(0, 300\)\}/);
+});
