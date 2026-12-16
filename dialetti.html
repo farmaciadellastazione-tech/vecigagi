@@ -4366,8 +4366,11 @@ async function adminPromuovi() {
       if (verifSer) pulita.verif = verifSer; else delete pulita.verif;
 
       // "non traducibile" del candidato: passa nella voce del quiz (unione)
-      if (Array.isArray(cand.nt) && cand.nt.length) {
-        pulita.nt = [...new Set([...((esistente && Array.isArray(esistente.nt)) ? esistente.nt : []), ...cand.nt])];
+      // (non sui dialetti che il quiz o il candidato stesso traducono già)
+      const ntCand = (Array.isArray(cand.nt) ? cand.nt : [])
+        .filter(c => !String(cand[c] || '').trim() && !String((esistente && esistente[c]) || '').trim());
+      if (ntCand.length) {
+        pulita.nt = [...new Set([...((esistente && Array.isArray(esistente.nt)) ? esistente.nt : []), ...ntCand])];
       }
       if (esistente) {
         // Merge: le traduzioni non vuote del candidato sovrascrivono index;
@@ -5194,7 +5197,10 @@ function updateStats() {
   const isNew = currentDialect === 'new';
   const isAll = ADMIN && currentDialect === 'all';
   const col = DIALECT_COL[currentDialect];
-  const src = ADMIN ? adminVoc : CANDIDATI.filter(pubblicoVisibile);
+  // pubblico: le parole non traducibili in quel dialetto (nel candidato o nel
+  // quiz) non sono lavoro da fare: fuori dal totale, come dalla tabella
+  const src = ADMIN ? adminVoc : CANDIDATI.filter(pubblicoVisibile)
+    .filter(e => isNew || !col || !(dialNT(e, col) || ntNelQuiz(e, col, mappaQuizPubblico)));
   const total = src.length;
   if (isAll) {
     document.getElementById('stats-badge').textContent = `Tutti i dialetti: ${total} voci`;

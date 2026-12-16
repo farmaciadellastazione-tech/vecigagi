@@ -226,3 +226,13 @@ test('review4: edit.html, un "non traducibile" portato dal candidato su un diale
   assert.strictEqual(ctx.stato({ it: 'calzini', nt: ['sp'] }).kind, 'arricchisce');
   assert.strictEqual(ctx.stato({ it: 'calzini' }).kind, 'attesa');
 });
+
+test('review5: promozione, un nt del candidato su un dialetto già tradotto non arriva nel quiz', () => {
+  const src = estraiFunzione(DIAL, 'adminPromuovi');
+  assert.match(src, /const ntCand = \(Array\.isArray\(cand\.nt\)[\s\S]*?esistente\[c\]/, 'nt filtrato sui dialetti già tradotti');
+});
+
+test('review5: contatore pubblico, le parole non traducibili sono fuori dal totale', () => {
+  const corpo = estraiFunzione(DIAL, 'updateStats');
+  assert.match(corpo, /ntNelQuiz\(e, col, mappaQuizPubblico\)/);
+});
