@@ -2,7 +2,8 @@
 // vocabolario di base (De Mauro 2016) aggiunte ai CANDIDATI portano
 // fonte:"NVdB", per riconoscerle e filtrarle in edit.html e nella tabella
 // admin di dialetti.html. Alla promozione nel quiz il campo non passa in
-// index.html e la voce esce dai candidati (comportamento già esistente).
+// index.html; il candidato esce dai candidati, o resta senza le traduzioni
+// promosse se mancano altri dialetti (tests/promozioneParziale.test.mjs).
 //   eseguire con:  node --test
 import { test } from 'node:test';
 import assert from 'node:assert';
@@ -88,7 +89,7 @@ test('edit.html: salvando i candidati il campo fonte non si perde', () => {
   assert.match(corpo, /Object\.keys\(v\)\.forEach\(k => \{ if \(!KEY_ORDER\.includes\(k\)/);
 });
 
-test('promozione: fonte non passa in index.html e la voce esce dai candidati', () => {
+test('promozione: fonte non passa in index.html e il candidato promosso è tolto per identità', () => {
   const ctx = {};
   vm.runInNewContext(DIAL.match(/const ADMIN_KEY_ORDER_INDEX\s*=\s*\[[^\]]*\];/)[0] + '\nthis.k = ADMIN_KEY_ORDER_INDEX;', ctx);
   assert.ok(!ctx.k.includes('fonte'), 'fonte non deve finire in index.html');

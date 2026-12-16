@@ -4119,6 +4119,35 @@ function candidatiDopoPromozione(voci, promosse) {
   return voci.filter(v => !promosse.has(v));
 }
 
+// Promozione parziale (Dino, 2026-12-16): cosa resta di un candidato dopo la
+// promozione. Escono le traduzioni promosse (tutti i campi lingua, con le loro
+// fonti/note/verifiche) e la ☑️; la voce resta per gli altri dialetti finché
+// nella voce del quiz manca un dialetto (né tradotto né "non traducibile").
+// null = tutti i dialetti coperti: il candidato sparisce.
+// Tema e livello vengono dalla voce del quiz (l'index prevale sul candidato).
+function residuoDopoPromozione(cand, voceIndex) {
+  const v = voceIndex || {};
+  const nt = new Set([...(Array.isArray(cand.nt) ? cand.nt : []), ...(Array.isArray(v.nt) ? v.nt : [])]);
+  const coperto = c => !!String(v[c] || '').trim() || nt.has(c);
+  if (DIALECT_ALL_COLS.every(coperto)) return null;
+  const r = {};
+  const tema = v.tema || cand.tema, livello = v.livello || cand.livello;
+  if (tema) r.tema = tema;
+  if (livello) r.livello = livello;
+  r.it = cand.it;
+  const via = new Set([...ADMIN_KEY_ORDER_INDEX, 'ok', 'src', 'verif', 'note']);
+  Object.keys(cand).forEach(k => { if (!via.has(k) && cand[k] !== undefined) r[k] = cand[k]; });
+  return r;
+}
+
+// Fusione di un candidato in una voce già nel quiz: le traduzioni la
+// aggiornano, tema e livello del quiz invece prevalgono (il candidato li
+// riempie solo se mancano). Il campo it non passa mai (vedi adminPromuovi).
+function campoDaFondere(k, esistente) {
+  if ((k === 'tema' || k === 'livello') && String((esistente && esistente[k]) || '').trim()) return false;
+  return true;
+}
+
 async function adminPromuovi() {
   let ok = adminVoc.filter(v => v.ok);
   if (!ok.length) { alert('Nessuna voce marcata OK.'); return; }
@@ -4148,7 +4177,7 @@ async function adminPromuovi() {
     `Branch: ${GH_BRANCH}${GH_BRANCH_IS_PROD ? ' (PRODUZIONE)' : ' (test)'}\n\n${anteprima}${extra}\n\n` +
     `Sarà fatto:\n` +
     `  1. PUT index.html — aggiunge/aggiorna le voci, bumpa VOC_VERSION\n` +
-    `  2. PUT dialetti.html — rimuove le voci promosse dai candidati\n\n` +
+    `  2. PUT dialetti.html — toglie dai candidati le traduzioni promosse (la voce resta per i dialetti ancora mancanti)\n\n` +
     `In caso di CONFLITTO il valore del candidato VINCE su quello in index.`
   )) return;
 
@@ -4239,6 +4268,7 @@ async function adminPromuovi() {
     const doppieIndex = chiaviDoppie(nuovoIndex);
     const saltateOmonimi = [];
     const promosse = new Set(); // per identità: solo ciò che viene davvero fuso
+    const voceQuizDi = new Map(); // candidato promosso → sua voce nel nuovo index
     let aggiunte = 0, aggiornate = 0;
     for (const cand of ok) {
       const key = adminRowKey(cand);
@@ -4274,12 +4304,15 @@ async function adminPromuovi() {
       if (verifSer) pulita.verif = verifSer; else delete pulita.verif;
 
       if (esistente) {
-        // Merge: i valori non vuoti del candidato sovrascrivono index
-        Object.keys(pulita).forEach(k => { if (k !== 'it') esistente[k] = pulita[k]; }); // it: resta quello di index (il candidato può differire solo per punteggiatura/case)
+        // Merge: le traduzioni non vuote del candidato sovrascrivono index;
+        // tema e livello di index prevalgono (campoDaFondere)
+        Object.keys(pulita).forEach(k => { if (k !== 'it' && campoDaFondere(k, esistente)) esistente[k] = pulita[k]; }); // it: resta quello di index (il candidato può differire solo per punteggiatura/case)
+        voceQuizDi.set(cand, esistente);
         aggiornate++;
       } else {
         nuovoIndex.push(pulita);
         indexByIt.set(key, pulita);
+        voceQuizDi.set(cand, pulita);
         aggiunte++;
       }
     }
@@ -4303,7 +4336,16 @@ async function adminPromuovi() {
     //    Rimozione per IDENTITÀ, non per chiave it: un gemello omonimo non
     //    promosso deve restare in staging (bug storico: il secondo candidato
     //    "vassoio" senza ☑️ veniva cancellato in silenzio).
-    const nuoviCandidati = candidatiDopoPromozione(adminVoc, promosse);
+    //    Promozione parziale: un candidato a cui mancano ancora dialetti nel
+    //    quiz resta, senza le traduzioni promosse (residuoDopoPromozione), al
+    //    suo posto; un nuovo oggetto, quindi candidatiDopoPromozione non lo toglie.
+    const residui = new Map();
+    for (const cand of promosse) {
+      const r = residuoDopoPromozione(cand, voceQuizDi.get(cand));
+      if (r) residui.set(cand, r);
+    }
+    const nuoviCandidati = candidatiDopoPromozione(adminVoc.map(v => residui.get(v) || v), promosse);
+    const rimaste = residui.size, uscite = promosse.size - rimaste;
 
     // 3. Ricostruisci i sorgenti
     const nuovoIndexSrc    = adminRicostruisciIndex(nuovoIndex);
@@ -4314,7 +4356,7 @@ async function adminPromuovi() {
     adminLog('⏳ PUT index.html…');
     await adminGhPutFile(GH_PATH_INDEX, nuovoIndexSrc, `Promozione ${promosse.size} voci da dialetti (${aggiunte} nuove, ${aggiornate} aggiornate)${aiSuffix}`);
     adminLog('⏳ PUT dialetti.html…');
-    await adminGhPutFile(GH_PATH_DIALETTI, nuoviDialettiSrc, `Rimozione ${promosse.size} voci promosse a index`);
+    await adminGhPutFile(GH_PATH_DIALETTI, nuoviDialettiSrc, `Promozione ${promosse.size} voci a index: ${uscite} tolte dai candidati, ${rimaste} rimaste per gli altri dialetti`);
 
     // 5. Aggiorna stato locale
     adminIndexFile = nuovoIndexSrc;
@@ -4323,7 +4365,7 @@ async function adminPromuovi() {
     adminDialFile = nuoviDialettiSrc;
     adminVoc = nuoviCandidati;
     adminModifiedKeys.clear();
-    const okMsg = `✅ Promosse ${ok.length} voci (${aggiunte} nuove, ${aggiornate} aggiornate).${aiSuffix} Index bumpato.`;
+    const okMsg = `✅ Promosse ${ok.length} voci (${aggiunte} nuove, ${aggiornate} aggiornate).${aiSuffix} Index bumpato. Candidati: ${uscite} tolti, ${rimaste} restano per i dialetti mancanti.`;
     adminLog(okMsg, 'success');
     btn.textContent = '✅ Promosse!';
     setTimeout(() => { btn.textContent = '🚀 Promuovi'; adminUpdateBadges(); }, 3000);
