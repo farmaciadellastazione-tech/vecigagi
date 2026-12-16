@@ -4699,13 +4699,11 @@ function aggiornaRicercaLink() {
 function setDialect(d, el) {
   // stesso dialetto: niente da fare (un clic in più non deve svuotare nulla)
   if (!ADMIN && d === currentDialect) return;
-  // le parole libere sono legate al dialetto e vanno perse: chiedere prima
-  if (!ADMIN && extraWords.length) {
-    const n = extraWords.length;
-    const msg = n === 1
-      ? 'Cambiando dialetto perdi la parola che hai aggiunto (con la pronuncia, se registrata). Continuare?'
-      : `Cambiando dialetto perdi le ${n} parole che hai aggiunto (con le pronunce, se registrate). Continuare?`;
-    if (!confirm(msg)) return;
+  // traduzioni e parole libere sono legate al dialetto e vanno perse: chiedere prima
+  // (2026-12-17: prima si chiedeva solo per le parole libere)
+  if (!ADMIN) {
+    const msg = messaggioCambioDialetto(Object.keys(contributions).length, extraWords.length);
+    if (msg && !confirm(msg)) return;
   }
   currentDialect = d;
   document.querySelectorAll('#dialect-chips .chip').forEach(c => c.classList.remove('active'));
@@ -4819,6 +4817,7 @@ window.addEventListener('resize', aggiornaHeaderH);
 
 function updateCustomDialect() {
   customDialectName = document.getElementById('custom-dialect-name').value.trim();
+  salvaBozzaContributi(); // il nome del dialetto fa parte della bozza
 }
 
 function setMissing(val, el) {
@@ -5310,6 +5309,228 @@ function updateSubmit() {
   const n = Object.keys(contributions).length + extraWords.length;
   document.getElementById('count-filled').textContent = n;
   document.getElementById('btn-submit').disabled = n === 0;
+  salvaBozzaContributi(); // ogni cambio di traduzioni/parole libere passa di qui
+}
+
+// ─── BOZZA DEI CONTRIBUTI (pubblico) ────────────────────────────────────
+// Richiesta di Dino 2026-12-17: come edit.html, il lavoro non inviato non si
+// perde chiudendo/ricaricando la pagina o con un crash. Bozza nel browser
+// (traduzioni + parole libere + dialetto), proposta di recupero all'avvio,
+// avviso alla chiusura. L'audio non entra (troppo grande per localStorage):
+// resta solo il segno "c'era una pronuncia", da registrare di nuovo.
+// Una bozza PER APERTURA DELLA PAGINA, ciascuna in una voce sua di
+// localStorage (review 2026-12-17): le schede non si riscrivono mai a vicenda
+// (né con "Duplica scheda", né salvando insieme). Una bozza si propone
+// all'apertura se la sua scheda è stata chiusa/ricaricata (segno "chiusa" su
+// pagehide) o non dà segni di vita da oltre 3 minuti (crash; le schede in
+// background rallentano i timer fino a ~1 al minuto).
+const SK_BOZZA_PREFISSO = 'dialetti_bozza_contributi_v3:';
+const BOZZA_VIVA_MS = 180000;
+const ID_SCHEDA = Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+let ripristinoBozzaInCorso = false; // durante il recupero non si tocca la bozza salvata
+
+function leggiTutteLeBozze() {
+  const tutte = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith(SK_BOZZA_PREFISSO)) continue;
+      try { tutte[k.slice(SK_BOZZA_PREFISSO.length)] = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+    }
+  } catch (e) {}
+  return tutte;
+}
+function togliBozza(id) { try { localStorage.removeItem(SK_BOZZA_PREFISSO + id); } catch (e) {} }
+// Bozza recuperata da un'altra scheda: al suo posto resta un segno. Se la scheda
+// d'origine era solo addormentata (background, bfcache) e si risveglia, lo trova
+// e cede invece di riscrivere: niente traduzioni doppie in due schede.
+function segnaBozzaAdottata(id) {
+  try { localStorage.setItem(SK_BOZZA_PREFISSO + id, JSON.stringify({ adottata: true, adottataAt: Date.now() })); } catch (e) {}
+}
+// Segni vecchi (schede d'origine chiuse per davvero): via dopo 7 giorni.
+function pulisciSegniAdottata(ora) {
+  const tutte = leggiTutteLeBozze();
+  for (const [id, b] of Object.entries(tutte)) if (b && b.adottata && ora - (b.adottataAt || 0) > 7 * 864e5) togliBozza(id);
+}
+let cedendoBozza = false;
+// La bozza di questa scheda è stata recuperata altrove? Allora si svuota.
+// Ritorna true se ha ceduto (chi chiama non deve salvare).
+function cediSeAdottata() {
+  let b = null;
+  try { b = JSON.parse(localStorage.getItem(SK_BOZZA_PREFISSO + ID_SCHEDA) || 'null'); } catch (e) {}
+  if (!b || !b.adottata) return false;
+  // scheda nascosta: niente domande (il browser potrebbe non mostrarle) e niente
+  // salvataggi; se ne riparla quando torna visibile (visibilitychange)
+  if (typeof document !== 'undefined' && document.visibilityState && document.visibilityState !== 'visible') return true;
+  togliBozza(ID_SCHEDA);
+  // le pronunce registrate qui non sono passate nell'altra scheda: si chiede
+  if (extraWords.some(e => e.audio) && !confirm('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html, ma SENZA le pronunce registrate qui.\n\nOK = svuoto questa scheda (continua nell\'altra)\nAnnulla = le tengo qui con le pronunce (attenzione a non inviarle due volte)')) {
+    return false; // tenute: chi chiama risalva la bozza di questa scheda
+  }
+  const conAudio = extraWords.some(e => e.audio);
+  cedendoBozza = true;
+  try {
+    contributions = {};
+    extraWords = [];
+    document.querySelectorAll('.td-input').forEach(i => { i.value = ''; i.classList.remove('filled'); });
+    renderExtraWords(false);
+    if (guidedMode) renderGuided(); else renderTable();
+    updateProgress();
+    updateSubmit();
+  } finally { cedendoBozza = false; }
+  if (!conAudio) alert('ℹ️ Le traduzioni non inviate di questa scheda sono state recuperate in un\'altra scheda di dialetti.html: continua lì (qui la lista è stata svuotata per non inviarle due volte).');
+  return true;
+}
+
+// Quale bozza proporre all'apertura (pura): la più recente fra quelle di
+// schede chiuse o ferme; `altre` = quante altre restano da proporre.
+function sceltaBozzaDaRecuperare(tutte, mioId, ora) {
+  const buone = Object.entries(tutte || {}).filter(([id, b]) => id !== mioId && b && b.v === 1 && b.dialetto
+    && (Object.keys(b.contributi || {}).length || (b.extra || []).length)
+    && (b.chiusa || ora - (b.vivaAt || b.savedAt || 0) > BOZZA_VIVA_MS));
+  if (!buone.length) return null;
+  buone.sort((x, y) => (y[1].savedAt || 0) - (x[1].savedAt || 0));
+  return { id: buone[0][0], b: buone[0][1], altre: buone.length - 1 };
+}
+
+function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
+  if (!Object.keys(contributi).length && !extra.length) return null;
+  return { v: 1, dialetto, nome: nome || '', contributi: Object.assign({}, contributi), savedAt: ora,
+    extra: extra.map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: !!e.audio })) };
+}
+
+function salvaBozzaContributi() {
+  if (ADMIN || ripristinoBozzaInCorso || cedendoBozza) return;
+  if (cediSeAdottata()) return;
+  try {
+    const ora = Date.now();
+    const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, ora);
+    if (b) { b.vivaAt = ora; localStorage.setItem(SK_BOZZA_PREFISSO + ID_SCHEDA, JSON.stringify(b)); } // solo la propria voce
+    else localStorage.removeItem(SK_BOZZA_PREFISSO + ID_SCHEDA);
+  } catch (e) {} // localStorage pieno/non disponibile: resta l'avviso alla chiusura
+}
+
+// "Sono ancora aperta": riscrive la propria bozza (anche se un'altra scheda
+// l'avesse presa per abbandonata durante un sonno lungo, torna al suo posto).
+function segnalaSchedaViva() {
+  if (!ADMIN && contributiNonInviati()) salvaBozzaContributi();
+}
+// Chiusura o ricaricamento: la bozza si segna "chiusa" e alla riapertura è
+// proposta subito; se la pagina torna (bfcache) si risalva da viva.
+function segnaBozzaChiusa() {
+  if (ADMIN) return;
+  try {
+    const k = SK_BOZZA_PREFISSO + ID_SCHEDA, b = JSON.parse(localStorage.getItem(k) || 'null');
+    if (b && !b.adottata) { b.chiusa = true; localStorage.setItem(k, JSON.stringify(b)); }
+  } catch (e) {}
+}
+if (!ADMIN) {
+  setInterval(segnalaSchedaViva, 10000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') segnalaSchedaViva(); });
+  window.addEventListener('pagehide', segnaBozzaChiusa);
+  window.addEventListener('pageshow', e => { if (e.persisted) segnalaSchedaViva(); });
+}
+
+function testoRipristinoBozza(b) {
+  const n = Object.keys(b.contributi || {}).length + (b.extra || []).length;
+  const dial = b.dialetto === 'new' ? (b.nome || 'altro dialetto') : (DIALECT_NAMES[b.dialetto] || b.dialetto);
+  const quando = new Date(b.savedAt).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const conAudio = (b.extra || []).some(e => e.audio);
+  return `📝 Hai ${n === 1 ? '1 traduzione non inviata' : n + ' traduzioni non inviate'} in ${dial} (${quando}).\n\nLe recupero?` +
+    (conAudio ? '\n\n🎙️ Le pronunce registrate non si possono recuperare: andranno registrate di nuovo.' : '') +
+    '\n\n(Annulla = la bozza viene cancellata)';
+}
+
+// Durante il recupero la bozza salvata resta intatta (ripristinoBozzaInCorso):
+// se qualcosa fallisce a metà, non è andata persa. Solo a recupero riuscito
+// diventa la bozza di questa scheda.
+function ripristinaBozza(b) {
+  const chip = document.querySelector(`#dialect-chips .chip[data-dialect="${b.dialetto}"]`);
+  if (!chip) return false;
+  ripristinoBozzaInCorso = true;
+  let riuscito = false;
+  try {
+    setDialect(b.dialetto, chip);
+    // setDialect può essersi fermato (conferma "perdi le traduzioni" annullata):
+    // allora niente recupero, per non mettere le traduzioni nel dialetto sbagliato
+    if (currentDialect !== b.dialetto) return false;
+    if (b.dialetto === 'new') {
+      customDialectName = b.nome || '';
+      const inp = document.getElementById('custom-dialect-name');
+      if (inp) inp.value = customDialectName;
+    }
+    contributions = Object.assign({}, b.contributi || {});
+    extraWords = (b.extra || []).map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: null }));
+    renderExtraWords(false);
+    if (guidedMode) renderGuided(); else renderTable();
+    updateProgress();
+    updateStats();
+    riuscito = true;
+  } finally {
+    ripristinoBozzaInCorso = false;
+  }
+  if (!riuscito) return false;
+  updateSubmit(); // ora la bozza è di questa scheda
+  return true;
+}
+
+function proponiRecuperoBozza() {
+  // scheda nascosta (aperta in background, sessione ripristinata): la domanda
+  // si fa quando diventa visibile, altrimenti il browser può non mostrarla
+  if (document.visibilityState && document.visibilityState !== 'visible') {
+    const quandoVisibile = () => {
+      if (document.visibilityState !== 'visible') return;
+      document.removeEventListener('visibilitychange', quandoVisibile);
+      proponiRecuperoBozza();
+    };
+    document.addEventListener('visibilitychange', quandoVisibile);
+    return;
+  }
+  // lavoro già iniziato in questa scheda: niente recupero ora (sovrascriverebbe
+  // o cambierebbe dialetto); la bozza resta per la prossima apertura
+  if (contributiNonInviati()) return;
+  pulisciSegniAdottata(Date.now());
+  const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
+  if (!scelta) return;
+  const altre = scelta.altre ? `\n\n(Ci sono altre ${scelta.altre} bozze salvate: te le riproporrò alla prossima apertura.)` : '';
+  const risposta = confirm(testoRipristinoBozza(scelta.b) + altre);
+  // mentre la domanda era aperta l'altra scheda può essersi svegliata e aver
+  // salvato di nuovo: si rilegge, e se la bozza è cambiata non la si tocca
+  const invariata = () => {
+    let ora = null;
+    try { ora = localStorage.getItem(SK_BOZZA_PREFISSO + scelta.id); } catch (e) {}
+    return ora === JSON.stringify(scelta.b);
+  };
+  if (!invariata()) {
+    if (risposta) alert('ℹ️ Nel frattempo quella bozza è cambiata: la sua scheda è ancora aperta. Continua lì.');
+    return;
+  }
+  if (risposta) {
+    if (ripristinaBozza(scelta.b)) segnaBozzaAdottata(scelta.id); // ora è la bozza di questa scheda
+    return;
+  }
+  // si cancella solo con un NO esplicito e confermato: se il browser blocca le
+  // finestre di dialogo confirm() dà false senza chiedere, e la bozza resta
+  if (confirm('🗑️ Cancellare per sempre quella bozza?\n\nOK = cancella\nAnnulla = tienila, te la riproporrò alla prossima apertura') && invariata()) togliBozza(scelta.id); // riletta: non cambiata nel frattempo
+}
+
+function contributiNonInviati() {
+  return !ADMIN && (Object.keys(contributions).length > 0 || extraWords.length > 0);
+}
+
+window.addEventListener('beforeunload', e => {
+  if (!contributiNonInviati()) return;
+  e.preventDefault();
+  e.returnValue = ''; // il browser mostra il suo avviso "lasciare la pagina?"
+});
+
+// Avviso al cambio dialetto: traduzioni e parole libere sono legate al dialetto.
+function messaggioCambioDialetto(nContributi, nExtra) {
+  if (!nContributi && !nExtra) return null;
+  const parti = [];
+  if (nContributi) parti.push(nContributi === 1 ? '1 traduzione non inviata' : `${nContributi} traduzioni non inviate`);
+  if (nExtra) parti.push(nExtra === 1 ? 'la parola che hai aggiunto' : `le ${nExtra} parole che hai aggiunto`);
+  return `Cambiando dialetto perdi ${parti.join(' e ')}${nExtra ? ' (con le pronunce, se registrate)' : ''}. Continuare?`;
 }
 
 function clearAll() {
@@ -5930,6 +6151,8 @@ if (ADMIN) {
   updateProgress();
   updateStats();
   aggiornaRicercaLink();
+  // traduzioni non inviate da una visita precedente? (dopo il primo disegno)
+  setTimeout(() => { proponiRecuperoBozza(); }, 300);
 }
 </script>
 </body>
