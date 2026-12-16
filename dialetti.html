@@ -3092,10 +3092,11 @@ function traduzioneNelQuiz(e, col, mappaQuiz) {
   return v ? v[col] : '';
 }
 
-// La stessa voce è già tradotta nel quiz in quel dialetto?
+// La stessa voce è già tradotta nel quiz in quel dialetto? Conta anche il
+// "non traducibile" (nt) della voce del quiz: lì non c'è niente da tradurre.
 function giaTradottaNelQuiz(e, col, mappaQuiz) {
   if (!mappaQuiz || !e || !e.it) return false;
-  return (mappaQuiz.get(idVoce(e.it)) || []).some(x => x[col]);
+  return (mappaQuiz.get(idVoce(e.it)) || []).some(x => x[col] || (Array.isArray(x.nt) && x.nt.includes(col)));
 }
 
 // La voce è già tradotta nella lista guidata/tabella? (`contributions` ha come
@@ -3110,9 +3111,9 @@ function dialMancante(e, col) {
   if (e[col]) return false;
   if (ADMIN && adminIndexVoc.length) {
     const idx = adminIndexByIt.get(adminRowKey(e));
-    if (idx && idx[col]) return false;
+    if (idx && dialettoCoperto(idx, col)) return false; // tradotta o non traducibile nel quiz
   }
-  // pubblico: niente lavoro su parole già tradotte nel quiz
+  // pubblico: niente lavoro su parole già tradotte (o non traducibili) nel quiz
   if (!ADMIN && giaTradottaNelQuiz(e, col, mappaQuizPubblico)) return false;
   return true;
 }
@@ -3128,9 +3129,10 @@ function dialettoCoperto(idx, col) {
 }
 
 function voceUtile(e) {
-  if (Array.isArray(e.nt) && e.nt.length) return true; // porta un flag "non traducibile" → da conservare (evita la re-importazione)
   const idx = adminIndexByIt.get(adminRowKey(e));
   if (!idx) return true; // IT non presente in index → voce nuova
+  // porta un "non traducibile" che il quiz non ha ancora → da conservare (evita la re-importazione)
+  if (Array.isArray(e.nt) && e.nt.some(c => !(Array.isArray(idx.nt) && idx.nt.includes(c)))) return true;
   if (DIALECT_ALL_COLS.some(col => !dialettoCoperto(idx, col))) return true; // manca un dialetto nel quiz
   return DIALECT_ALL_COLS.some(col => {
     const c = (e[col] || '').trim();
@@ -4148,8 +4150,13 @@ function residuoDopoPromozione(cand, voceIndex) {
   r.it = cand.it;
   // campi promossi: le lingue compilate del candidato (sono passate nel quiz)
   const promossi = new Set(ADMIN_KEY_ORDER_INDEX.filter(k => k !== 'tema' && k !== 'livello' && k !== 'it' && String(cand[k] || '').trim()));
-  const via = new Set([...ADMIN_KEY_ORDER_INDEX, 'ok', 'src', 'verif', 'note']);
+  const via = new Set([...ADMIN_KEY_ORDER_INDEX, 'ok', 'src', 'verif', 'note', 'nt']);
   Object.keys(cand).forEach(k => { if (!via.has(k) && cand[k] !== undefined) r[k] = cand[k]; });
+  // "non traducibile": resta solo per i dialetti che il quiz non copre ancora
+  if (Array.isArray(cand.nt)) {
+    const nt = cand.nt.filter(c => !dialettoCoperto(v, c));
+    if (nt.length) r.nt = nt;
+  }
   // fonti e note per cella: restano quelle dei dialetti non promossi
   ['src', 'note'].forEach(k => {
     const o = cand[k];
@@ -4182,6 +4189,14 @@ function unisciResidui(a, b) {
   }
   Object.keys(b).forEach(k => { if (!(k in r)) r[k] = b[k]; });
   return r;
+}
+
+// Toglie da `nt` i dialetti che la voce traduce (dopo una promozione un
+// "non traducibile" vecchio non deve coprire una traduzione nuova); nt vuoto → via.
+function ntSenzaTradotti(voce) {
+  if (!voce || !Array.isArray(voce.nt)) return;
+  const nt = voce.nt.filter(c => !String(voce[c] || '').trim());
+  if (nt.length) voce.nt = nt; else delete voce.nt;
 }
 
 // Fusione di un candidato in una voce già nel quiz: le traduzioni la
@@ -4363,6 +4378,7 @@ async function adminPromuovi() {
         voceQuizDi.set(cand, pulita);
         aggiunte++;
       }
+      ntSenzaTradotti(voceQuizDi.get(cand)); // un dialetto tradotto non è "non traducibile"
     }
     nuovoIndex.sort((a, b) => (a.it || '').localeCompare(b.it || '', 'it'));
 

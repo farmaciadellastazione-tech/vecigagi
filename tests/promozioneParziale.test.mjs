@@ -40,10 +40,10 @@ function ambiente() {
     DIAL.match(/const DIALECT_ALL_COLS\s*=\s*\[[^\]]*\];/)[0],
     DIAL.match(/const ADMIN_KEY_ORDER_INDEX\s*=\s*\[[^\]]*\];/)[0],
   ].join('\n');
-  const codice = ['dialettoCoperto', 'residuoDopoPromozione', 'unisciResidui', 'campoDaFondere', 'candidatiDopoPromozione']
+  const codice = ['dialettoCoperto', 'ntSenzaTradotti', 'residuoDopoPromozione', 'unisciResidui', 'campoDaFondere', 'candidatiDopoPromozione']
     .map(n => estraiFunzione(DIAL, n)).join('\n');
   vm.runInNewContext(costanti + '\n' + codice +
-    '\nObject.assign(this, {residuoDopoPromozione, unisciResidui, campoDaFondere, candidatiDopoPromozione});', ctx);
+    '\nObject.assign(this, {ntSenzaTradotti, residuoDopoPromozione, unisciResidui, campoDaFondere, candidatiDopoPromozione});', ctx);
   return ctx;
 }
 const semplice = x => JSON.parse(JSON.stringify(x));
@@ -170,4 +170,41 @@ test('edit.html statoVsIndex: ⏳ se nel quiz mancano dialetti, ✓ se tutti tra
   assert.strictEqual(ctx.stato({ it: 'divano', sp: 'a' }).kind, 'duplicato');
   assert.match(ctx.stato({ it: 'divano', sp: 'a' }).label, /NON scartare/);
   assert.match(ctx.stato({ it: 'mare', sp: 'a' }).label, /si può scartare/);
+});
+
+test('review3: lista guidata e strumenti admin non chiedono un dialetto "non traducibile" nel quiz', () => {
+  const ctx = { DIALECT_ALL_COLS: ['mn', 'sp', 'cr', 'ge'], adminIndexByIt: new Map(), adminIndexVoc: [1], ADMIN: true, mappaQuizPubblico: null };
+  vm.runInNewContext(['adminRowKey', 'dialettoCoperto', 'dialNT', 'idVoce', 'giaTradottaNelQuiz', 'dialMancante', 'mappaPerIdVoce']
+    .map(n => estraiFunzione(DIAL, n)).join('\n') + '\nObject.assign(this, {dialMancante, giaTradottaNelQuiz, mappaPerIdVoce, adminRowKey});', ctx);
+  const aeroporto = { it: 'aeroporto', ge: 'b', nt: ['sp', 'mn'] };
+  ctx.adminIndexByIt.set(ctx.adminRowKey(aeroporto), aeroporto);
+  assert.strictEqual(ctx.dialMancante({ it: 'aeroporto' }, 'sp'), false, 'admin: nt del quiz');
+  assert.strictEqual(ctx.dialMancante({ it: 'aeroporto' }, 'cr'), true);
+  const mappa = ctx.mappaPerIdVoce([aeroporto]);
+  assert.strictEqual(ctx.giaTradottaNelQuiz({ it: 'aeroporto' }, 'mn', mappa), true, 'pubblico: nt del quiz');
+  assert.strictEqual(ctx.giaTradottaNelQuiz({ it: 'aeroporto' }, 'cr', mappa), false);
+});
+
+test('review3: dopo la promozione nt non copre mai un dialetto tradotto', () => {
+  const { ntSenzaTradotti } = ambiente();
+  const v = { it: 'antenna', sp: 'lanténa', nt: ['sp', 'cr'] };
+  ntSenzaTradotti(v);
+  assert.deepStrictEqual(semplice(v), { it: 'antenna', sp: 'lanténa', nt: ['cr'] });
+  const w = { it: 'x', sp: 'a', nt: ['sp'] };
+  ntSenzaTradotti(w);
+  assert.strictEqual('nt' in w, false, 'nt vuoto: tolto');
+  assert.match(estraiFunzione(DIAL, 'adminPromuovi'), /ntSenzaTradotti\(/);
+});
+
+test('review3: il residuo tiene solo gli nt che il quiz non ha; voceUtile non trattiene nt già nel quiz', () => {
+  const { residuoDopoPromozione } = ambiente();
+  const r = residuoDopoPromozione({ it: 'calzini', mn: 'a', nt: ['cr'] }, { it: 'calzini', mn: 'a', nt: ['cr'] });
+  assert.deepStrictEqual(semplice(r), { it: 'calzini' }, 'manca sp/ge: resta, ma senza nt già nel quiz');
+  const ctx = { DIALECT_ALL_COLS: ['mn', 'sp', 'cr', 'ge'], adminIndexByIt: new Map() };
+  vm.runInNewContext(['adminRowKey', 'dialettoCoperto', 'voceUtile'].map(n => estraiFunzione(DIAL, n)).join('\n') +
+    '\nthis.utile = voceUtile; this.chiave = adminRowKey;', ctx);
+  const q = { it: 'calzini', sp: 'x', mn: 'a', ge: 'y', nt: ['cr'] };
+  ctx.adminIndexByIt.set(ctx.chiave(q), q);
+  assert.strictEqual(ctx.utile({ it: 'calzini', nt: ['cr'] }), false, 'nt già nel quiz: non serve più');
+  assert.strictEqual(ctx.utile({ it: 'calzini', nt: ['sp'] }), true, 'nt che il quiz non ha: si conserva');
 });
