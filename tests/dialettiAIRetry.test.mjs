@@ -1,0 +1,89 @@
+// IA in dialetti.html durante la promozione (bug 2026-12-16, Dino: "dopo un
+// po' che lavora si blocca", sulla verifica delle traduzioni en/fr/es/de/pt).
+//
+// Prima: gruppi da 15 parole uno dopo l'altro senza pausa e senza nuovi
+// tentativi; al limite al minuto di Groq gratuito ogni gruppo falliva con
+// "Groq HTTP 429" (senza dire quanto attendere) e la verifica si fermava.
+// Dopo: stessi ritentativi di edit.html (attesa suggerita dal provider,
+// stop al limite giornaliero), pausa tra i gruppi con Groq, testo
+// dell'errore del provider, ragionamento ridotto (Groq low, Gemini 0).
+//   eseguire con:  node --test
+import { test } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
+const DIAL = fs.readFileSync(ROOT + '/dialetti.html', 'utf8').replace(/\r\n/g, '\n');
+
+function estraiFunzione(nome) {
+  let start = DIAL.indexOf('async function ' + nome + '(');
+  if (start === -1) start = DIAL.indexOf('function ' + nome + '(');
+  assert.ok(start >= 0, `funzione ${nome} non trovata in dialetti.html`);
+  const chiusura = DIAL.indexOf('\n}', start);
+  return DIAL.slice(start, chiusura + 2);
+}
+
+const MSG_TPD = 'Groq HTTP 429: {"error":{"message":"Rate limit reached for model `openai/gpt-oss-20b` on tokens per day (TPD): Limit 200000, Used 199654, Requested 734. Please try again in 2m50.4s."}}';
+const MSG_TPM = 'Groq HTTP 429: {"error":{"message":"Rate limit reached for model `openai/gpt-oss-20b` on tokens per minute (TPM): Limit 8000, Used 7800, Requested 734. Please try again in 7.5s."}}';
+
+function ambienteRetry() {
+  const attese = [];
+  const ctx = { setTimeout: (fn, ms) => { attese.push(ms); fn(); }, aiConfig: { provider: 'groq', key: 'k' } };
+  vm.createContext(ctx);
+  vm.runInContext(estraiFunzione('adminConRetryAI'), ctx);
+  return { ctx, attese };
+}
+
+test('limite al minuto (TPM): attende il tempo suggerito e riprova', async () => {
+  const { ctx, attese } = ambienteRetry();
+  let n = 0;
+  ctx.fn = async () => { if (++n < 3) throw new Error(MSG_TPM); return 'ok'; };
+  assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', ctx), 'ok');
+  assert.strictEqual(n, 3);
+  assert.deepStrictEqual(attese, [8000, 8000]);
+});
+
+test('limite giornaliero (TPD): nessun ritentativo, errore marcato', async () => {
+  const { ctx, attese } = ambienteRetry();
+  let n = 0;
+  ctx.fn = async () => { n++; throw new Error(MSG_TPD); };
+  await assert.rejects(vm.runInContext('adminConRetryAI(fn)', ctx), e => e.limiteGiornaliero === true && /giornaliero/i.test(e.message));
+  assert.strictEqual(n, 1);
+  assert.deepStrictEqual(attese, []);
+});
+
+test('JSON non valido: riprova subito fino a 2 volte', async () => {
+  const { ctx } = ambienteRetry();
+  let n = 0;
+  ctx.fn = async () => { n++; throw new Error('Risposta AI non in JSON: bla'); };
+  await assert.rejects(vm.runInContext('adminConRetryAI(fn)', ctx), /non in JSON/);
+  assert.strictEqual(n, 3);
+});
+
+test('adminAICall: l\'errore HTTP riporta il testo del provider (serve a sapere quanto attendere)', async () => {
+  const ctx = {
+    aiConfig: { provider: 'groq', key: 'k' }, AbortController, setTimeout, clearTimeout, JSON, encodeURIComponent,
+    fetch: async () => ({ ok: false, status: 429, text: async () => MSG_TPM.replace('Groq HTTP 429: ', '') }),
+  };
+  vm.createContext(ctx);
+  vm.runInContext(estraiFunzione('adminAICall'), ctx);
+  await assert.rejects(vm.runInContext('adminAICall("x")', ctx), e => /HTTP 429/.test(e.message) && /try again in 7\.5s/.test(e.message));
+});
+
+test('adminAICall: Groq con ragionamento ridotto, Gemini senza ragionamento', () => {
+  const src = estraiFunzione('adminAICall');
+  assert.match(src, /reasoning_effort:\s*'low'/);
+  assert.match(src, /thinkingBudget:\s*0/);
+});
+
+test('promozione: riempimento e verifica usano i ritentativi, pausa con Groq, stop al limite giornaliero', () => {
+  const src = estraiFunzione('adminPromuovi');
+  assert.match(src, /adminConRetryAI\(\(\) => adminAIFillBatch\(chunk\)/);
+  assert.match(src, /adminConRetryAI\(\(\) => adminAIVerifyBatch\(chunk\)/);
+  assert.ok((src.match(/adminPausaTraGruppiAI\(\)/g) || []).length >= 2, 'pausa tra i gruppi in entrambi i cicli');
+  assert.match(src, /limiteGiornaliero/);
+  assert.match(estraiFunzione('adminPausaTraGruppiAI'), /groq/);
+});
