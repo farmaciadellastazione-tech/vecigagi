@@ -71,7 +71,7 @@ function makeCtx({ confirmReturns = true } = {}) {
   };
   const ctx = vm.createContext(sandbox);
   // funzioni reali estratte dal sorgente
-  const fns = ['adminRowKey', 'dialNT', 'voceUtile', 'dialMancante', 'adminPulisciGiaInIndex', 'adminImportaDaIndex', 'adminScartaGiaInIndex']
+  const fns = ['adminRowKey', 'dialNT', 'dialettoCoperto', 'voceUtile', 'dialMancante', 'adminPulisciGiaInIndex', 'adminImportaDaIndex', 'adminScartaGiaInIndex']
     .map(n => extractFn(DIAL, n)).join('\n\n');
   vm.runInContext(fns, ctx);
   // popola la mappa di lookup come fa adminCaricaDaGitHub
@@ -101,8 +101,8 @@ test('la pulizia: dopo l\'esecuzione non restano duplicati né voci interamente 
     if (Array.isArray(e.nt) && e.nt.length) return true; // voce non-traducibile (flag nt): sempre conservata
     const idx = byIt.get(chiaveIt(e.it));
     if (!idx) return true;
-    // 2026-12-16 (Dino): nel quiz manca ancora un dialetto → il candidato serve a proporlo
-    if (COLS.some(c => !(idx[c] || '').trim())) return true;
+    // 2026-12-16 (Dino): nel quiz manca ancora un dialetto (né tradotto né nt) → il candidato serve a proporlo
+    if (COLS.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)))) return true;
     return COLS.some(c => { const v = (e[c] || '').trim(); return v && v !== (idx[c] || '').trim(); });
   };
   // Invariante 1: nessuna cella superstite identica a index (duplicato)
@@ -171,7 +171,7 @@ test('importa da index: niente duplicati e no-op su Annulla', () => {
 // 2026-12-16 (Dino): si scarta solo se il candidato non serve più a nulla;
 // se nella voce del quiz manca ancora un dialetto, resta per proporlo.
 const serveAncora = (e, idx) => (Array.isArray(e.nt) && e.nt.length)
-  || COLS.some(c => !(idx[c] || '').trim())
+  || COLS.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)))
   || COLS.some(c => { const v = (e[c] || '').trim(); return v && v !== (idx[c] || '').trim(); });
 
 test('scarta già-in-index: rimuove le voci con dialetto vuoto ma presente in index (se non servono più)', () => {

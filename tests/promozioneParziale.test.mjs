@@ -1,8 +1,8 @@
 // Promozione parziale dei candidati (Dino, 2026-12-16): promuovere un
 // candidato nel quiz non lo cancella per intero. Escono dai candidati solo le
 // traduzioni promosse; la voce resta, per gli altri dialetti, finché nella
-// voce del quiz mancano dialetti (sp/mn/cr/ge non tradotti). Un "non
-// traducibile" (nt) vive solo nei candidati: il candidato che lo porta resta.
+// voce del quiz mancano dialetti (sp/mn/cr/ge né tradotti né "non traducibili",
+// nt: lo usa anche index.html). L'nt del candidato passa nel quiz alla promozione.
 // E alla fusione in una voce già nel quiz, tema e livello del quiz prevalgono
 // ("l'index prevale sul candidato"): il candidato li riempie solo se mancano.
 //   eseguire con:  node --test
@@ -40,7 +40,7 @@ function ambiente() {
     DIAL.match(/const DIALECT_ALL_COLS\s*=\s*\[[^\]]*\];/)[0],
     DIAL.match(/const ADMIN_KEY_ORDER_INDEX\s*=\s*\[[^\]]*\];/)[0],
   ].join('\n');
-  const codice = ['residuoDopoPromozione', 'unisciResidui', 'campoDaFondere', 'candidatiDopoPromozione']
+  const codice = ['dialettoCoperto', 'residuoDopoPromozione', 'unisciResidui', 'campoDaFondere', 'candidatiDopoPromozione']
     .map(n => estraiFunzione(DIAL, n)).join('\n');
   vm.runInNewContext(costanti + '\n' + codice +
     '\nObject.assign(this, {residuoDopoPromozione, unisciResidui, campoDaFondere, candidatiDopoPromozione});', ctx);
@@ -63,11 +63,22 @@ test('tutti i dialetti tradotti nel quiz: il candidato sparisce', () => {
   assert.strictEqual(residuoDopoPromozione({ it: 'divano', ge: 'd', ok: true }, voceQuiz2), null);
 });
 
-test('review: un "non traducibile" del candidato non si perde (nt vive solo nei candidati)', () => {
+test('review: un "non traducibile" del candidato non si perde', () => {
   const { residuoDopoPromozione } = ambiente();
   const cand = { tema: 'casa', it: 'calzini', mn: 'a', ok: true, nt: ['cr'] };
+  // se la voce del quiz non lo avesse, il candidato resta e lo conserva
   const voceQuiz = { tema: 'casa', it: 'calzini', sp: 'x', mn: 'a', ge: 'y' };
   assert.deepStrictEqual(semplice(residuoDopoPromozione(cand, voceQuiz)), { tema: 'casa', it: 'calzini', nt: ['cr'] });
+  // con la promozione l'nt arriva nel quiz: tutto coperto, il candidato sparisce
+  assert.strictEqual(residuoDopoPromozione(cand, Object.assign({}, voceQuiz, { nt: ['cr'] })), null);
+  const src = estraiFunzione(DIAL, 'adminPromuovi');
+  assert.match(src, /pulita\.nt = /, 'adminPromuovi deve portare l\'nt del candidato nel quiz');
+});
+
+test('review: un dialetto "non traducibile" nel quiz (nt di index.html) conta come coperto', () => {
+  const { residuoDopoPromozione } = ambiente();
+  const voceQuiz = { it: 'aeroporto', cr: 'a', ge: 'b', nt: ['sp', 'mn'] };
+  assert.strictEqual(residuoDopoPromozione({ it: 'aeroporto', ge: 'b' }, voceQuiz), null);
 });
 
 test('review: note, fonti e verifiche dei dialetti non promossi restano', () => {
@@ -127,7 +138,7 @@ test('adminPromuovi usa il residuo e la regola del punto 4', () => {
 
 test('voceUtile: il candidato serve finché nel quiz manca un dialetto (pulizia e scarta non lo toccano)', () => {
   const ctx = { DIALECT_ALL_COLS: ['mn', 'sp', 'cr', 'ge'], adminIndexByIt: new Map() };
-  vm.runInNewContext(estraiFunzione(DIAL, 'adminRowKey') + '\n' + estraiFunzione(DIAL, 'voceUtile') +
+  vm.runInNewContext(estraiFunzione(DIAL, 'adminRowKey') + '\n' + estraiFunzione(DIAL, 'dialettoCoperto') + '\n' + estraiFunzione(DIAL, 'voceUtile') +
     '\nthis.utile = voceUtile; this.chiave = adminRowKey;', ctx);
   const parziale = { it: 'divano', sp: 'a' }, completa = { it: 'mare', sp: 'a', mn: 'b', cr: 'c', ge: 'd' };
   ctx.adminIndexByIt.set(ctx.chiave(parziale), parziale);
@@ -135,6 +146,9 @@ test('voceUtile: il candidato serve finché nel quiz manca un dialetto (pulizia 
   assert.strictEqual(ctx.utile({ it: 'divano' }), true, 'manca mn/cr/ge nel quiz');
   assert.strictEqual(ctx.utile({ it: 'mare' }), false, 'tutto tradotto e niente di nuovo');
   assert.strictEqual(ctx.utile({ it: 'mare', ge: 'diverso' }), true, 'conflitto: come prima');
+  const conNt = { it: 'aeroporto', cr: 'a', ge: 'b', nt: ['sp', 'mn'] };
+  ctx.adminIndexByIt.set(ctx.chiave(conNt), conNt);
+  assert.strictEqual(ctx.utile({ it: 'aeroporto' }), false, 'nt del quiz conta come coperto');
   const scarta = estraiFunzione(DIAL, 'adminScartaGiaInIndex');
   assert.match(scarta, /!voceUtile\(e\)/, 'scarta già-in-index deve rispettare voceUtile');
 });
@@ -150,4 +164,10 @@ test('edit.html statoVsIndex: ⏳ se nel quiz mancano dialetti, ✓ se tutti tra
   assert.strictEqual(ctx.stato({ it: 'divano' }).kind, 'attesa');
   assert.match(ctx.stato({ it: 'divano' }).label, /mn, cr, ge/);
   assert.strictEqual(ctx.stato({ it: 'mare' }).kind, 'gia-in-index');
+  ctx.indexRefByIt.set(ctx.chiave({ it: 'aeroporto' }), { it: 'aeroporto', cr: 'a', ge: 'b', nt: ['sp', 'mn'] });
+  assert.strictEqual(ctx.stato({ it: 'aeroporto' }).kind, 'gia-in-index', 'nt del quiz conta come coperto');
+  // duplicato nei valori ma con dialetti mancanti: l'etichetta non dice di scartare
+  assert.strictEqual(ctx.stato({ it: 'divano', sp: 'a' }).kind, 'duplicato');
+  assert.match(ctx.stato({ it: 'divano', sp: 'a' }).label, /NON scartare/);
+  assert.match(ctx.stato({ it: 'mare', sp: 'a' }).label, /si può scartare/);
 });

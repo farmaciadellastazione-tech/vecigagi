@@ -2999,7 +2999,8 @@ function adminAggiornaValore(it, col, nuovoValore) {
 }
 
 // Imposta/rimuove il flag "non traducibile" (campo `nt`: array di codici dialetto)
-// sulla voce. `nt` resta solo nei candidati (dialetti.html): index lo ignora.
+// sulla voce. Lo usano i candidati e anche index.html (es. aeroporto nt:["sp","mn"]);
+// alla promozione quello del candidato passa nella voce del quiz.
 function ntSet(voce, col, on) {
   const set = new Set(Array.isArray(voce.nt) ? voce.nt : []);
   if (on) set.add(col); else set.delete(col);
@@ -3121,11 +3122,16 @@ function dialMancante(e, col) {
 // dialetto arricchisce (index vuoto) o è in conflitto (valore diverso), oppure
 // se nella voce del quiz manca ancora un dialetto: il candidato serve a
 // proporlo da tradurre (regola di Dino, 2026-12-16, vedi residuoDopoPromozione).
+// Dialetto "coperto" nella voce del quiz: tradotto o segnato non traducibile (nt).
+function dialettoCoperto(idx, col) {
+  return !!String((idx && idx[col]) || '').trim() || (!!idx && Array.isArray(idx.nt) && idx.nt.includes(col));
+}
+
 function voceUtile(e) {
   if (Array.isArray(e.nt) && e.nt.length) return true; // porta un flag "non traducibile" → da conservare (evita la re-importazione)
   const idx = adminIndexByIt.get(adminRowKey(e));
   if (!idx) return true; // IT non presente in index → voce nuova
-  if (DIALECT_ALL_COLS.some(col => !(idx[col] || '').trim())) return true; // manca un dialetto nel quiz
+  if (DIALECT_ALL_COLS.some(col => !dialettoCoperto(idx, col))) return true; // manca un dialetto nel quiz
   return DIALECT_ALL_COLS.some(col => {
     const c = (e[col] || '').trim();
     if (!c) return false;                 // candidato vuoto → niente da offrire
@@ -4132,10 +4138,9 @@ function candidatiDopoPromozione(voci, promosse) {
 // Tema e livello vengono dalla voce del quiz (l'index prevale sul candidato).
 function residuoDopoPromozione(cand, voceIndex) {
   const v = voceIndex || {};
-  // coperto = tradotto nel quiz. Un "non traducibile" del candidato NON basta:
-  // `nt` vive solo nei candidati (index lo ignora), quindi il candidato resta
-  // per conservarlo.
-  if (DIALECT_ALL_COLS.every(c => !!String(v[c] || '').trim())) return null;
+  // coperto = tradotto o non traducibile nella voce del quiz (l'nt del
+  // candidato ci arriva con la promozione, vedi adminPromuovi)
+  if (DIALECT_ALL_COLS.every(c => dialettoCoperto(v, c))) return null;
   const r = {};
   const tema = v.tema || cand.tema, livello = v.livello || cand.livello;
   if (tema) r.tema = tema;
@@ -4342,6 +4347,10 @@ async function adminPromuovi() {
       const verifSer = verifMap.size ? [...verifMap.entries()].map(([k, val]) => `${k}:${val}`).join(',') : '';
       if (verifSer) pulita.verif = verifSer; else delete pulita.verif;
 
+      // "non traducibile" del candidato: passa nella voce del quiz (unione)
+      if (Array.isArray(cand.nt) && cand.nt.length) {
+        pulita.nt = [...new Set([...((esistente && Array.isArray(esistente.nt)) ? esistente.nt : []), ...cand.nt])];
+      }
       if (esistente) {
         // Merge: le traduzioni non vuote del candidato sovrascrivono index;
         // tema e livello di index prevalgono (campoDaFondere)

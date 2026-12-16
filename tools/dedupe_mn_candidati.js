@@ -76,7 +76,8 @@ for (const c of candVoc) {
   const matches = indexByLemma.get(normIt(c.it)) || [];
   if (!matches.length) { keep.push(c); continue; }
   // nel quiz manca ancora un dialetto (in nessuna voce combaciante) → serve ancora
-  if (DIAL_COLS.some(col => !matches.some(m => norm(m[col])))) { keep.push(c); continue; }
+  // (coperto = tradotto o segnato non traducibile, nt, nella voce di index)
+  if (DIAL_COLS.some(col => !matches.some(m => norm(m[col]) || (Array.isArray(m.nt) && m.nt.includes(col))))) { keep.push(c); continue; }
   // Per ogni dialetto valorizzato nel candidato, qualche voce index combaciante
   // deve avere LO STESSO valore. Se ne aggiunge/cambia uno → utile, si tiene.
   let offreQualcosa = false;
