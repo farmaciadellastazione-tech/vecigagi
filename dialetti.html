@@ -4699,13 +4699,11 @@ function aggiornaRicercaLink() {
 function setDialect(d, el) {
   // stesso dialetto: niente da fare (un clic in più non deve svuotare nulla)
   if (!ADMIN && d === currentDialect) return;
-  // le parole libere sono legate al dialetto e vanno perse: chiedere prima
-  if (!ADMIN && extraWords.length) {
-    const n = extraWords.length;
-    const msg = n === 1
-      ? 'Cambiando dialetto perdi la parola che hai aggiunto (con la pronuncia, se registrata). Continuare?'
-      : `Cambiando dialetto perdi le ${n} parole che hai aggiunto (con le pronunce, se registrate). Continuare?`;
-    if (!confirm(msg)) return;
+  // traduzioni e parole libere sono legate al dialetto e vanno perse: chiedere prima
+  // (2026-12-17: prima si chiedeva solo per le parole libere)
+  if (!ADMIN) {
+    const msg = messaggioCambioDialetto(Object.keys(contributions).length, extraWords.length);
+    if (msg && !confirm(msg)) return;
   }
   currentDialect = d;
   document.querySelectorAll('#dialect-chips .chip').forEach(c => c.classList.remove('active'));
@@ -5310,6 +5308,92 @@ function updateSubmit() {
   const n = Object.keys(contributions).length + extraWords.length;
   document.getElementById('count-filled').textContent = n;
   document.getElementById('btn-submit').disabled = n === 0;
+  salvaBozzaContributi(); // ogni cambio di traduzioni/parole libere passa di qui
+}
+
+// ─── BOZZA DEI CONTRIBUTI (pubblico) ────────────────────────────────────
+// Richiesta di Dino 2026-12-17: come edit.html, il lavoro non inviato non si
+// perde chiudendo/ricaricando la pagina o con un crash. Bozza nel browser
+// (traduzioni + parole libere + dialetto), proposta di recupero all'avvio,
+// avviso alla chiusura. L'audio non entra (troppo grande per localStorage):
+// resta solo il segno "c'era una pronuncia", da registrare di nuovo.
+const SK_BOZZA_CONTRIBUTI = 'dialetti_bozza_contributi_v1';
+
+function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
+  if (!Object.keys(contributi).length && !extra.length) return null;
+  return { v: 1, dialetto, nome: nome || '', contributi: Object.assign({}, contributi), savedAt: ora,
+    extra: extra.map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: !!e.audio })) };
+}
+
+function salvaBozzaContributi() {
+  if (ADMIN) return;
+  try {
+    const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, Date.now());
+    if (b) localStorage.setItem(SK_BOZZA_CONTRIBUTI, JSON.stringify(b));
+    else localStorage.removeItem(SK_BOZZA_CONTRIBUTI);
+  } catch (e) {} // localStorage pieno/non disponibile: resta l'avviso alla chiusura
+}
+
+function leggiBozzaContributi() {
+  try {
+    const b = JSON.parse(localStorage.getItem(SK_BOZZA_CONTRIBUTI) || 'null');
+    return b && b.v === 1 && b.dialetto && (Object.keys(b.contributi || {}).length || (b.extra || []).length) ? b : null;
+  } catch (e) { return null; }
+}
+
+function testoRipristinoBozza(b) {
+  const n = Object.keys(b.contributi || {}).length + (b.extra || []).length;
+  const dial = b.dialetto === 'new' ? (b.nome || 'altro dialetto') : (DIALECT_NAMES[b.dialetto] || b.dialetto);
+  const quando = new Date(b.savedAt).toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const conAudio = (b.extra || []).some(e => e.audio);
+  return `📝 Hai ${n === 1 ? '1 traduzione non inviata' : n + ' traduzioni non inviate'} in ${dial} (${quando}).\n\nLe recupero?` +
+    (conAudio ? '\n\n🎙️ Le pronunce registrate non si possono recuperare: andranno registrate di nuovo.' : '') +
+    '\n\n(Annulla = la bozza viene cancellata)';
+}
+
+function ripristinaBozza(b) {
+  const chip = document.querySelector(`#dialect-chips .chip[data-dialect="${b.dialetto}"]`);
+  if (!chip) return false;
+  setDialect(b.dialetto, chip); // a pagina appena aperta non c'è nulla da perdere
+  if (b.dialetto === 'new') {
+    customDialectName = b.nome || '';
+    const inp = document.getElementById('custom-dialect-name');
+    if (inp) inp.value = customDialectName;
+  }
+  contributions = Object.assign({}, b.contributi || {});
+  extraWords = (b.extra || []).map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: null }));
+  renderExtraWords(false);
+  if (guidedMode) renderGuided(); else renderTable();
+  updateProgress();
+  updateStats();
+  updateSubmit();
+  return true;
+}
+
+function proponiRecuperoBozza() {
+  const b = leggiBozzaContributi();
+  if (!b) return;
+  if (confirm(testoRipristinoBozza(b))) ripristinaBozza(b);
+  else { try { localStorage.removeItem(SK_BOZZA_CONTRIBUTI); } catch (e) {} }
+}
+
+function contributiNonInviati() {
+  return !ADMIN && (Object.keys(contributions).length > 0 || extraWords.length > 0);
+}
+
+window.addEventListener('beforeunload', e => {
+  if (!contributiNonInviati()) return;
+  e.preventDefault();
+  e.returnValue = ''; // il browser mostra il suo avviso "lasciare la pagina?"
+});
+
+// Avviso al cambio dialetto: traduzioni e parole libere sono legate al dialetto.
+function messaggioCambioDialetto(nContributi, nExtra) {
+  if (!nContributi && !nExtra) return null;
+  const parti = [];
+  if (nContributi) parti.push(nContributi === 1 ? '1 traduzione non inviata' : `${nContributi} traduzioni non inviate`);
+  if (nExtra) parti.push(nExtra === 1 ? 'la parola che hai aggiunto' : `le ${nExtra} parole che hai aggiunto`);
+  return `Cambiando dialetto perdi ${parti.join(' e ')}${nExtra ? ' (con le pronunce, se registrate)' : ''}. Continuare?`;
 }
 
 function clearAll() {
@@ -5930,6 +6014,8 @@ if (ADMIN) {
   updateProgress();
   updateStats();
   aggiornaRicercaLink();
+  // traduzioni non inviate da una visita precedente? (dopo il primo disegno)
+  setTimeout(() => { proponiRecuperoBozza(); }, 300);
 }
 </script>
 </body>
