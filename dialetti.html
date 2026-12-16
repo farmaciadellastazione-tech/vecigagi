@@ -4023,7 +4023,11 @@ async function adminAICall(prompt) {
     return text;
   } catch (e) {
     // abort('timeout') rifiuta con la stringa 'timeout', non con un Error
-    if (ctrl.signal.aborted && e === ctrl.signal.reason) throw new Error(`il provider ${aiConfig.provider} non ha risposto entro 60 s (riprova, o cambia provider da ⚙️ AI in edit.html)`);
+    if (ctrl.signal.aborted && e === ctrl.signal.reason) {
+      const err = new Error(`il provider ${aiConfig.provider} non ha risposto entro 60 s (riprova, o cambia provider da ⚙️ AI in edit.html)`);
+      err.timeout = true; // adminConRetryAI lo riprova una volta
+      throw err;
+    }
     throw e;
   } finally { cleanup(); }
 }
@@ -4049,11 +4053,12 @@ function adminSecondiAttesaAI(msg) {
 }
 
 async function adminConRetryAI(fn, onAttesa) {
-  let n429 = 0, nJson = 0;
+  let n429 = 0, nJson = 0, nTimeout = 0;
   for (;;) {
     try { return await fn(); }
     catch(e) {
       if (/json_validate_failed|non in JSON/.test(e.message) && nJson < 2) { nJson++; continue; }
+      if (e && e.timeout && nTimeout < 1) { nTimeout++; continue; } // provider fermo: un nuovo tentativo
       if (!/HTTP 429/.test(e.message)) throw e;
       const att = adminSecondiAttesaAI(e.message);
       const sec = att ? att.sec : 10;

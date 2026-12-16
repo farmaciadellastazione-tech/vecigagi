@@ -160,3 +160,16 @@ test('review: a schermo anche un errore senza message non manda in errore la pro
   assert.strictEqual(vm.runInContext('testoErroreAI("timeout")', ctx), 'timeout');
   assert.strictEqual(vm.runInContext('testoErroreAI(new Error("x".repeat(500))).length', ctx), 300);
 });
+
+test('review: tempo scaduto → un nuovo tentativo prima di arrendersi', async () => {
+  const { ctx } = ambienteRetry();
+  let n = 0;
+  ctx.fn = async () => { n++; const e = new Error('il provider groq non ha risposto entro 60 s'); e.timeout = true; if (n < 2) throw e; return 'ok'; };
+  assert.strictEqual(await vm.runInContext('adminConRetryAI(fn)', ctx), 'ok');
+  const c2 = ambienteRetry();
+  let n2 = 0;
+  c2.ctx.fn = async () => { n2++; const e = new Error('non ha risposto entro 60 s'); e.timeout = true; throw e; };
+  await assert.rejects(vm.runInContext('adminConRetryAI(fn)', c2.ctx), /60 s/);
+  assert.strictEqual(n2, 2, 'un solo nuovo tentativo');
+  assert.match(estraiFunzione('adminAICall'), /\.timeout = true/);
+});
