@@ -4817,6 +4817,7 @@ window.addEventListener('resize', aggiornaHeaderH);
 
 function updateCustomDialect() {
   customDialectName = document.getElementById('custom-dialect-name').value.trim();
+  salvaBozzaContributi(); // il nome del dialetto fa parte della bozza
 }
 
 function setMissing(val, el) {
@@ -5317,7 +5318,42 @@ function updateSubmit() {
 // (traduzioni + parole libere + dialetto), proposta di recupero all'avvio,
 // avviso alla chiusura. L'audio non entra (troppo grande per localStorage):
 // resta solo il segno "c'era una pronuncia", da registrare di nuovo.
-const SK_BOZZA_CONTRIBUTI = 'dialetti_bozza_contributi_v1';
+// Una bozza PER SCHEDA (review 2026-12-17): una seconda scheda aperta non deve
+// cancellare né proporre il lavoro ancora vivo della prima. Ogni scheda ha un
+// id (sessionStorage: resta col ricaricamento) e segnala di essere viva ogni
+// 10 s; all'apertura si propongono solo la propria bozza o quelle di schede
+// ferme da più di 30 s (chiuse o andate in crash).
+const SK_BOZZA_CONTRIBUTI = 'dialetti_bozze_contributi_v2';
+const BOZZA_VIVA_MS = 30000;
+const ID_SCHEDA = (() => {
+  try {
+    let id = sessionStorage.getItem('dialetti_id_scheda');
+    if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); sessionStorage.setItem('dialetti_id_scheda', id); }
+    return id;
+  } catch (e) { return 'scheda'; }
+})();
+let ripristinoBozzaInCorso = false; // durante il recupero non si tocca la bozza salvata
+
+function leggiTutteLeBozze() {
+  try { const t = JSON.parse(localStorage.getItem(SK_BOZZA_CONTRIBUTI) || '{}'); return t && typeof t === 'object' ? t : {}; }
+  catch (e) { return {}; }
+}
+function scriviTutteLeBozze(tutte) {
+  if (Object.keys(tutte).length) localStorage.setItem(SK_BOZZA_CONTRIBUTI, JSON.stringify(tutte));
+  else localStorage.removeItem(SK_BOZZA_CONTRIBUTI);
+}
+
+// Quale bozza proporre all'apertura (pura): la propria (ricaricamento) o la
+// più recente di una scheda non più viva. null se nessuna.
+function sceltaBozzaDaRecuperare(tutte, mioId, ora) {
+  let scelta = null;
+  for (const [id, b] of Object.entries(tutte || {})) {
+    if (!b || b.v !== 1 || !b.dialetto || !(Object.keys(b.contributi || {}).length || (b.extra || []).length)) continue;
+    if (id !== mioId && ora - (b.vivaAt || b.savedAt || 0) < BOZZA_VIVA_MS) continue; // scheda ancora aperta
+    if (!scelta || (b.savedAt || 0) > (scelta.b.savedAt || 0)) scelta = { id, b };
+  }
+  return scelta;
+}
 
 function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
   if (!Object.keys(contributi).length && !extra.length) return null;
@@ -5326,20 +5362,25 @@ function bozzaDaStato(dialetto, nome, contributi, extra, ora) {
 }
 
 function salvaBozzaContributi() {
-  if (ADMIN) return;
+  if (ADMIN || ripristinoBozzaInCorso) return;
   try {
-    const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, Date.now());
-    if (b) localStorage.setItem(SK_BOZZA_CONTRIBUTI, JSON.stringify(b));
-    else localStorage.removeItem(SK_BOZZA_CONTRIBUTI);
+    const ora = Date.now();
+    const b = bozzaDaStato(currentDialect, customDialectName, contributions, extraWords, ora);
+    const tutte = leggiTutteLeBozze();
+    if (b) { b.vivaAt = ora; tutte[ID_SCHEDA] = b; } else delete tutte[ID_SCHEDA]; // solo la propria
+    scriviTutteLeBozze(tutte);
   } catch (e) {} // localStorage pieno/non disponibile: resta l'avviso alla chiusura
 }
 
-function leggiBozzaContributi() {
+// "Sono ancora aperta": tiene la propria bozza fuori dalle proposte delle altre schede.
+function segnalaSchedaViva() {
+  if (ADMIN) return;
   try {
-    const b = JSON.parse(localStorage.getItem(SK_BOZZA_CONTRIBUTI) || 'null');
-    return b && b.v === 1 && b.dialetto && (Object.keys(b.contributi || {}).length || (b.extra || []).length) ? b : null;
-  } catch (e) { return null; }
+    const tutte = leggiTutteLeBozze();
+    if (tutte[ID_SCHEDA]) { tutte[ID_SCHEDA].vivaAt = Date.now(); scriviTutteLeBozze(tutte); }
+  } catch (e) {}
 }
+if (!ADMIN) setInterval(segnalaSchedaViva, 10000);
 
 function testoRipristinoBozza(b) {
   const n = Object.keys(b.contributi || {}).length + (b.extra || []).length;
@@ -5351,30 +5392,40 @@ function testoRipristinoBozza(b) {
     '\n\n(Annulla = la bozza viene cancellata)';
 }
 
+// Durante il recupero la bozza salvata resta intatta (ripristinoBozzaInCorso):
+// se qualcosa fallisce a metà, non è andata persa. Solo a recupero riuscito
+// diventa la bozza di questa scheda.
 function ripristinaBozza(b) {
   const chip = document.querySelector(`#dialect-chips .chip[data-dialect="${b.dialetto}"]`);
   if (!chip) return false;
-  setDialect(b.dialetto, chip); // a pagina appena aperta non c'è nulla da perdere
-  if (b.dialetto === 'new') {
-    customDialectName = b.nome || '';
-    const inp = document.getElementById('custom-dialect-name');
-    if (inp) inp.value = customDialectName;
+  ripristinoBozzaInCorso = true;
+  try {
+    setDialect(b.dialetto, chip); // a pagina appena aperta non c'è nulla da perdere
+    if (b.dialetto === 'new') {
+      customDialectName = b.nome || '';
+      const inp = document.getElementById('custom-dialect-name');
+      if (inp) inp.value = customDialectName;
+    }
+    contributions = Object.assign({}, b.contributi || {});
+    extraWords = (b.extra || []).map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: null }));
+    renderExtraWords(false);
+    if (guidedMode) renderGuided(); else renderTable();
+    updateProgress();
+    updateStats();
+  } finally {
+    ripristinoBozzaInCorso = false;
   }
-  contributions = Object.assign({}, b.contributi || {});
-  extraWords = (b.extra || []).map(e => ({ it: e.it, en: e.en || '', tr: e.tr, tipo: e.tipo, audio: null }));
-  renderExtraWords(false);
-  if (guidedMode) renderGuided(); else renderTable();
-  updateProgress();
-  updateStats();
-  updateSubmit();
+  updateSubmit(); // ora la bozza è di questa scheda
   return true;
 }
 
 function proponiRecuperoBozza() {
-  const b = leggiBozzaContributi();
-  if (!b) return;
-  if (confirm(testoRipristinoBozza(b))) ripristinaBozza(b);
-  else { try { localStorage.removeItem(SK_BOZZA_CONTRIBUTI); } catch (e) {} }
+  const scelta = sceltaBozzaDaRecuperare(leggiTutteLeBozze(), ID_SCHEDA, Date.now());
+  if (!scelta) return;
+  const togli = () => { try { const t = leggiTutteLeBozze(); delete t[scelta.id]; scriviTutteLeBozze(t); } catch (e) {} };
+  if (confirm(testoRipristinoBozza(scelta.b))) {
+    if (ripristinaBozza(scelta.b) && scelta.id !== ID_SCHEDA) togli(); // adottata da questa scheda
+  } else togli();
 }
 
 function contributiNonInviati() {
