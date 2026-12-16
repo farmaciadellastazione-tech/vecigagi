@@ -238,6 +238,9 @@
         <option>A1</option><option>A2</option><option>B1</option><option>B2</option>
       </select>
     </label>
+    <label id="fonte-wrap" style="display:none" title="Da dove viene il candidato (campo fonte, es. NVdB = Nuovo vocabolario di base, De Mauro 2016)">Fonte
+      <select id="fonte-select"><option value="">tutte</option></select>
+    </label>
     <label>Cerca
       <input type="text" id="search" placeholder="cerca italiano o lingua...">
     </label>
@@ -583,6 +586,7 @@ let originalVocabJs = null;
 let currentLangs = ['mn'];   // array ordinato di codici lingua visibili in tabella
 let currentTema = '';
 let currentLivello = '';
+let currentFonte = ''; // '' = tutte, '__senza__' = senza campo fonte, altrimenti il valore di fonte
 const SENZA = '__senza__'; // sentinella per "voci senza tema/livello" nei due filtri qui sopra
 let currentSearch = '';
 let onlyEmpty = false;
@@ -904,6 +908,7 @@ function mostraColonneDialetto(code) {
 function attaccaListener() {
   document.getElementById('tema-select').addEventListener('change', e => { currentTema = e.target.value; currentPage = 1; render(); });
   document.getElementById('livello-select').addEventListener('change', e => { currentLivello = e.target.value; currentPage = 1; render(); });
+  document.getElementById('fonte-select').addEventListener('change', e => { currentFonte = e.target.value; currentPage = 1; render(); });
   document.getElementById('search').addEventListener('input', e => { currentSearch = e.target.value.toLowerCase().trim(); currentPage = 1; render(); });
   document.getElementById('only-empty').addEventListener('change', e => { onlyEmpty = e.target.checked; currentPage = 1; render(); });
   document.getElementById('only-suspect').addEventListener('change', e => {
@@ -1011,7 +1016,15 @@ function statoVsIndex(v) {
   }
   if (conflitti) return { kind: 'conflitto', badge: '⚠️', label: `CONFLITTO: ${conflitti} campo/i diversi da index (alla promozione vince il candidato)` };
   if (arricchisce) return { kind: 'arricchisce', badge: '➕', label: `ARRICCHISCE: porta ${arricchisce} campo/i che in index mancano` };
+  // Dialetti ancora da tradurre nel quiz (né tradotti né non traducibili):
+  // finché ce ne sono il candidato serve a proporli (regola di Dino 2026-12-16).
+  const mancano = ['sp', 'mn', 'cr', 'ge'].filter(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)));
+  // "non traducibile" portato dal candidato su un dialetto che il quiz non copre: è un contributo
+  const ntNuovi = (Array.isArray(v.nt) ? v.nt : []).filter(c => mancano.includes(c));
+  if (ntNuovi.length) return { kind: 'arricchisce', badge: '➕', label: `ARRICCHISCE: segna non traducibile ${ntNuovi.join(', ')}, che nel quiz manca` };
+  if (uguali && mancano.length) return { kind: 'duplicato', badge: '=', label: `DUPLICATO nei valori (svuotabili), ma nel quiz mancano ancora: ${mancano.join(', ')} — NON scartare la voce` };
   if (uguali) return { kind: 'duplicato', badge: '=', label: 'DUPLICATO: identica a index — promuoverla non cambia nulla, si può scartare' };
+  if (mancano.length) return { kind: 'attesa', badge: '⏳', label: `NEL QUIZ, mancano ancora: ${mancano.join(', ')} — il candidato resta per farli tradurre` };
   return { kind: 'gia-in-index', badge: '✓', label: 'Già in index: il candidato non porta traduzioni nuove' };
 }
 
@@ -1148,6 +1161,36 @@ function popolaTemiSelect() {
   temiEsistenti().forEach(t => {
     const o = document.createElement('option'); o.value = t; o.textContent = t; sel.appendChild(o);
   });
+  popolaFontiSelect(); // stessi momenti: caricamento, cambio sorgente, modifiche
+}
+
+// Campo `fonte` dei candidati (es. "NVdB"): filtro per fonte.
+// filtro '' = tutte, '__senza__' = solo voci senza fonte, altrimenti la fonte esatta.
+function fontePassa(v, filtro) {
+  if (!filtro) return true;
+  const f = (v && typeof v.fonte === 'string') ? v.fonte.trim() : '';
+  return filtro === SENZA ? !f : f === filtro;
+}
+
+function fontiEsistenti() {
+  return [...new Set(vocabolario.map(v => (typeof v.fonte === 'string' ? v.fonte.trim() : '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'it'));
+}
+
+// Il menu Fonte si vede solo se le voci caricate hanno una fonte (oggi solo
+// i candidati di dialetti.html); una fonte sparita azzera il filtro.
+function popolaFontiSelect() {
+  const sel = document.getElementById('fonte-select');
+  const wrap = document.getElementById('fonte-wrap');
+  if (!sel || !wrap) return;
+  const fonti = fontiEsistenti();
+  if (currentFonte && currentFonte !== SENZA && !fonti.includes(currentFonte)) currentFonte = '';
+  if (!fonti.length) currentFonte = '';
+  sel.innerHTML = '<option value="">tutte</option><option value="__senza__">❓ senza fonte</option>';
+  fonti.forEach(f => {
+    const o = document.createElement('option'); o.value = f; o.textContent = f === 'NVdB' ? '📗 NVdB (De Mauro)' : f; sel.appendChild(o);
+  });
+  sel.value = currentFonte;
+  wrap.style.display = fonti.length ? '' : 'none';
 }
 
 // ==========================================================================
@@ -1407,6 +1450,7 @@ function filtroVoci() {
   return vocabolario.filter(v => {
     if (currentTema && (currentTema === SENZA ? !!v.tema : v.tema !== currentTema)) return false;
     if (currentLivello && (currentLivello === SENZA ? !!v.livello : v.livello !== currentLivello)) return false;
+    if (!fontePassa(v, currentFonte)) return false;
     if (onlyEmpty && ((v[lang0] || '').trim() !== '' || dialNT(v, lang0))) return false;
     if (onlySuspect) {
       if (suspectLang) { if (statoCella(v, suspectLang) !== 'r') return false; }
@@ -1828,6 +1872,7 @@ function exportExcel() {
   const parti = [];
   if (currentTema) parti.push(currentTema === SENZA ? 'senza-tema' : currentTema);
   if (currentLivello) parti.push(currentLivello === SENZA ? 'senza-livello' : currentLivello);
+  if (currentFonte) parti.push(currentFonte === SENZA ? 'senza-fonte' : 'fonte-' + currentFonte);
   if (onlyEmpty) parti.push('da-tradurre');
   if (onlySuspect) parti.push(suspectLang ? 'sospette-' + suspectLang : 'sospette');
   if (onlyVerified) parti.push('verificate');

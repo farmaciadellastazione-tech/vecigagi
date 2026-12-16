@@ -220,7 +220,8 @@ test('statoVsIndex: classifica nuova / arricchisce / conflitto / duplicato / gi�
   assert.equal(stato({ it: 'mare', ge: 'mâ' }).kind, 'arricchisce', 'campo ge vuoto in index → arricchisce');
   assert.equal(stato({ it: 'casa', ge: 'DIVERSO' }).kind, 'conflitto', 'valore diverso da index → conflitto');
   assert.equal(stato({ it: 'casa', ge: 'câ' }).kind, 'duplicato', 'tutti i campi identici a index → lavoro inutile');
-  assert.equal(stato({ it: 'casa' }).kind, 'gia-in-index', 'solo IT, nessuna traduzione da portare');
+  // 2026-12-16 (Dino): solo IT, ma nel quiz "casa" manca ancora mn/cr → il candidato serve
+  assert.equal(stato({ it: 'casa' }).kind, 'attesa', 'solo IT, nel quiz mancano dialetti: resta per farli tradurre');
   // conflitto vince su arricchisce se coesistono
   assert.equal(stato({ it: 'casa', ge: 'DIVERSO', mn: 'nuovo-campo' }).kind, 'conflitto');
 });

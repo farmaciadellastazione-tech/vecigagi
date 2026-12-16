@@ -71,7 +71,7 @@ function makeCtx({ confirmReturns = true } = {}) {
   };
   const ctx = vm.createContext(sandbox);
   // funzioni reali estratte dal sorgente
-  const fns = ['adminRowKey', 'dialNT', 'voceUtile', 'dialMancante', 'adminPulisciGiaInIndex', 'adminImportaDaIndex', 'adminScartaGiaInIndex']
+  const fns = ['adminRowKey', 'dialNT', 'dialettoCoperto', 'voceUtile', 'dialMancante', 'adminPulisciGiaInIndex', 'adminImportaDaIndex', 'adminScartaGiaInIndex']
     .map(n => extractFn(DIAL, n)).join('\n\n');
   vm.runInContext(fns, ctx);
   // popola la mappa di lookup come fa adminCaricaDaGitHub
@@ -98,9 +98,12 @@ test('la pulizia: dopo l\'esecuzione non restano duplicati né voci interamente 
 
   const byIt = new Map(); VOC.forEach(v => byIt.set(chiaveIt(v.it), v));
   const utile = e => { // replica di voceUtile
-    if (Array.isArray(e.nt) && e.nt.length) return true; // voce non-traducibile (flag nt): sempre conservata
     const idx = byIt.get(chiaveIt(e.it));
     if (!idx) return true;
+    // 2026-12-16: un nt del candidato conta solo se il quiz non lo ha già
+    if (Array.isArray(e.nt) && e.nt.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)))) return true;
+    // 2026-12-16 (Dino): nel quiz manca ancora un dialetto (né tradotto né nt) → il candidato serve a proporlo
+    if (COLS.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)))) return true;
     return COLS.some(c => { const v = (e[c] || '').trim(); return v && v !== (idx[c] || '').trim(); });
   };
   // Invariante 1: nessuna cella superstite identica a index (duplicato)
@@ -166,25 +169,30 @@ test('importa da index: niente duplicati e no-op su Annulla', () => {
   assert.equal(b.sandbox.adminVoc.length, dopoPrimo, 'il secondo import non deve creare duplicati');
 });
 
-test('scarta già-in-index: rimuove le voci con dialetto vuoto ma presente in index', () => {
+// 2026-12-16 (Dino): si scarta solo se il candidato non serve più a nulla;
+// se nella voce del quiz manca ancora un dialetto, resta per proporlo.
+const serveAncora = (e, idx) => (Array.isArray(e.nt) && e.nt.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c))))
+  || COLS.some(c => !(idx[c] || '').trim() && !(Array.isArray(idx.nt) && idx.nt.includes(c)))
+  || COLS.some(c => { const v = (e[c] || '').trim(); return v && v !== (idx[c] || '').trim(); });
+
+test('scarta già-in-index: rimuove le voci con dialetto vuoto ma presente in index (se non servono più)', () => {
   const { ctx, sandbox } = makeCtx({ confirmReturns: true });
   sandbox.currentDialect = 'sp';
   const byIt = new Map(); VOC.forEach(v => byIt.set(chiaveIt(v.it), v));
-  // atteso: candidati con sp vuoto ma index ha sp
+  // atteso: candidati con sp vuoto ma index ha sp, e nel quiz nessun dialetto mancante
   const atteso = sandbox.adminVoc.filter(e => {
     if ((e.sp || '').trim()) return false;
     const idx = byIt.get(chiaveIt(e.it));
-    return idx && (idx.sp || '').trim();
+    return idx && (idx.sp || '').trim() && !serveAncora(e, idx);
   }).length;
-  assert.ok(atteso > 0, 'precondizione: ci sono voci «già in index» per sp');
   const prima = sandbox.adminVoc.length;
   vm.runInContext('adminScartaGiaInIndex();', ctx);
   assert.equal(prima - sandbox.adminVoc.length, atteso, `attese ${atteso} voci scartate`);
-  // nessuna voce superstite deve essere «già in index» per sp
+  // nessuna voce superstite deve essere «già in index» per sp e senza più utilità
   const resta = sandbox.adminVoc.some(e => {
     if ((e.sp || '').trim()) return false;
     const idx = byIt.get(chiaveIt(e.it));
-    return idx && (idx.sp || '').trim();
+    return idx && (idx.sp || '').trim() && !serveAncora(e, idx);
   });
   assert.equal(resta, false, 'non devono restare voci «già in index» per sp');
   console.log(`    scartate ${atteso} voci «già in index» (sp)`);

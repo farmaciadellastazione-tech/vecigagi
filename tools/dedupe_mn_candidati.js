@@ -9,6 +9,8 @@
 //        valore, una voce di index con lo stesso lemma ha GIÀ lo stesso valore.
 //   Se aggiunge o cambia anche un solo dialetto (arricchimento/conflitto) → si tiene.
 //   Voci con flag `nt` (non-traducibile) → si tengono sempre.
+//   Se nella voce di index manca ancora un dialetto → si tiene: il candidato
+//   serve a proporlo da tradurre (es. resto di una promozione parziale, 2026-12-16).
 //
 // Normalizzazione lemma: lowercase, trim, via il punto finale, primo lemma prima
 // della virgola, spazi compattati. Le alternative index con `|` sono espanse.
@@ -73,6 +75,9 @@ for (const c of candVoc) {
   if (Array.isArray(c.nt) && c.nt.length) { keep.push(c); continue; }
   const matches = indexByLemma.get(normIt(c.it)) || [];
   if (!matches.length) { keep.push(c); continue; }
+  // nel quiz manca ancora un dialetto (in nessuna voce combaciante) → serve ancora
+  // (coperto = tradotto o segnato non traducibile, nt, nella voce di index)
+  if (DIAL_COLS.some(col => !matches.some(m => norm(m[col]) || (Array.isArray(m.nt) && m.nt.includes(col))))) { keep.push(c); continue; }
   // Per ogni dialetto valorizzato nel candidato, qualche voce index combaciante
   // deve avere LO STESSO valore. Se ne aggiunge/cambia uno → utile, si tiene.
   let offreQualcosa = false;
