@@ -4058,7 +4058,14 @@ async function adminConRetryAI(fn, onAttesa) {
     try { return await fn(); }
     catch(e) {
       if (/json_validate_failed|non in JSON/.test(e.message) && nJson < 2) { nJson++; continue; }
-      if (e && e.timeout && nTimeout < 1) { nTimeout++; continue; } // provider fermo: un nuovo tentativo
+      if (e && e.timeout) {
+        // provider fermo: un nuovo tentativo, avvisato a schermo; se si ripete
+        // l'errore è marcato providerFermo (la promozione smette di chiamarlo)
+        if (nTimeout >= 1) { e.providerFermo = true; throw e; }
+        nTimeout++;
+        if (onAttesa) onAttesa(60, 1, 'timeout');
+        continue;
+      }
       if (!/HTTP 429/.test(e.message)) throw e;
       const att = adminSecondiAttesaAI(e.message);
       const sec = att ? att.sec : 10;
@@ -4071,7 +4078,7 @@ async function adminConRetryAI(fn, onAttesa) {
       if (n429 >= 3) throw e;
       const tentativo = n429++;
       const ms = Math.min(Math.ceil(sec * 1000) + 500, 90000);
-      if (onAttesa) onAttesa(Math.round(ms / 1000), tentativo + 1);
+      if (onAttesa) onAttesa(Math.round(ms / 1000), tentativo + 1, '429');
       await new Promise(r => setTimeout(r, ms));
     }
   }
@@ -4311,7 +4318,7 @@ async function adminPromuovi() {
   try {
     // 0. (opzionale) AI fill in batch su tutte le voci OK
     let aiStats = null;
-    let aiLimiteGiornaliero = false; // raggiunto nel riempimento: la verifica non riprova
+    let aiLimiteGiornaliero = false; // limite giornaliero o provider fermo nel riempimento: la verifica non riprova
     if (adminAIFillIsOn()) {
       const daRiempire = ok.filter(v => AI_FILL_LANGS.some(c => !v[c]));
       if (daRiempire.length) {
@@ -4326,14 +4333,17 @@ async function adminPromuovi() {
           if (i) await adminPausaTraGruppiAI();
           try {
             const res = await adminConRetryAI(() => adminAIFillBatch(chunk),
-              (sec, n) => { adminLog(`⏳ AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`; });
+              (sec, n, motivo) => {
+                if (motivo === 'timeout') { adminLog('⏳ AI: nessuna risposta dal provider in 60 s, riprovo (1/1)…'); btn.textContent = '⏳ Riprovo…'; return; }
+                adminLog(`⏳ AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`;
+              });
             aiStats.filled += res.filled;
             aiStats.errors += res.errors;
             aiStats.batches++;
           } catch (err) {
             console.error('AI batch fallito:', err);
             aiStats.errors += chunk.length;
-            if (err.limiteGiornaliero) {
+            if (err.limiteGiornaliero || err.providerFermo) {
               adminLog(`⛔ AI: ${err.message}`, 'error');
               if (!confirm(`⛔ ${err.message}\n\nContinuare la promozione senza le traduzioni mancanti?`)) {
                 btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
@@ -4354,7 +4364,7 @@ async function adminPromuovi() {
     // en/fr/es/de/pt rispetto all'italiano e segnala gli errori palesi prima
     // di promuovere. Non blocca: l'admin decide se procedere o correggere.
     if (adminAIVerifyIsOn() && aiLimiteGiornaliero) {
-      adminLog('🔍 Verifica AI saltata: limite giornaliero del provider già raggiunto.', 'error');
+      adminLog('🔍 Verifica AI saltata: provider non disponibile (limite giornaliero o nessuna risposta).', 'error');
     } else if (adminAIVerifyIsOn()) {
       adminLog('🔍 Verifica AI traduzioni…');
       btn.textContent = '🔍 Verifica…';
@@ -4366,7 +4376,10 @@ async function adminPromuovi() {
         btn.textContent = `🔍 Verifica ${Math.min(i + chunk.length, ok.length)}/${ok.length}…`;
         try {
           const errs = await adminConRetryAI(() => adminAIVerifyBatch(chunk),
-            (sec, n) => { adminLog(`⏳ Verifica AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`; });
+            (sec, n, motivo) => {
+              if (motivo === 'timeout') { adminLog('⏳ Verifica AI: nessuna risposta dal provider in 60 s, riprovo (1/1)…'); btn.textContent = '⏳ Riprovo…'; return; }
+              adminLog(`⏳ Verifica AI: limite al minuto del provider, attendo ${sec} s e riprovo (${n}/3)…`); btn.textContent = `⏳ Attendo ${sec} s…`;
+            });
           problemi.push(...errs);
         } catch (err) {
           console.error('Verifica AI fallita:', err);

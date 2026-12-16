@@ -173,3 +173,15 @@ test('review: tempo scaduto → un nuovo tentativo prima di arrendersi', async (
   assert.strictEqual(n2, 2, 'un solo nuovo tentativo');
   assert.match(estraiFunzione('adminAICall'), /\.timeout = true/);
 });
+
+test('review: tempo scaduto avvisato a schermo; se si ripete il provider è "fermo" e la promozione smette di chiamarlo', async () => {
+  const { ctx } = ambienteRetry();
+  const avvisi = [];
+  ctx.onAttesa = (sec, n, motivo) => avvisi.push(motivo);
+  ctx.fn = async () => { const e = new Error('non ha risposto entro 60 s'); e.timeout = true; throw e; };
+  await assert.rejects(vm.runInContext('adminConRetryAI(fn, onAttesa)', ctx), e => e.providerFermo === true);
+  assert.deepStrictEqual(avvisi, ['timeout']);
+  const src = estraiFunzione('adminPromuovi');
+  assert.match(src, /err\.limiteGiornaliero \|\| err\.providerFermo/);
+  assert.match(src, /motivo === 'timeout'/);
+});
