@@ -12,8 +12,9 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
 const HTML = fs.readFileSync(ROOT + '/index.html', 'utf8');
 const tra = (a, b) => { const i = HTML.indexOf(a); if (i < 0) throw new Error(a); return HTML.slice(i, HTML.indexOf(b, i)); };
+let memoria = {};
 const ctx = vm.createContext({
-  localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  localStorage: { getItem: k => (k in memoria ? memoria[k] : null), setItem: (k, v) => { memoria[k] = String(v); }, removeItem: k => { delete memoria[k]; } },
   DIALETTI_TTS_ITA: ['mn', 'sp', 'ge', 'cr'],
   SK_CONVERSAZIONI: 'qml_v1_conversazioni',
 });
@@ -22,7 +23,7 @@ vm.runInContext(fs.readFileSync(ROOT + '/vocab.js', 'utf8'), ctx);
 vm.runInContext(tra('const NUMERI_PAROLE = {', '\nfunction convertiNumeri(') + '\n' + tra('function convertiNumeri(', '\n}') + '\n}\nglobalThis.convertiNumeri = convertiNumeri;', ctx);
 vm.runInContext([
   tra('// ── Archivio frasi da ripassare', '\n// ── Aiuto Frase libera'),
-  'Object.assign(globalThis, { confrontaRipasso, paroleSparseRipasso, fraseConBuchiRipasso, passiAiutinoRipasso });',
+  'Object.assign(globalThis, { confrontaRipasso, paroleSparseRipasso, fraseConBuchiRipasso, passiAiutinoRipasso, caricaStatsRipasso, registraEsitoRipasso, codaDopoEsitoRipasso, correggiEsitoRipasso, togliRipetizioneRipasso, eraGiustaRipassoDisponibile, promptEraGiustaRipasso, estraiGiudizioRipasso });',
 ].join('\n'), ctx);
 
 test('contrazioni inglesi: valgono come la forma intera, in tutte e due le direzioni', () => {
@@ -128,10 +129,76 @@ test('schermata: Spiega/Chiedi dopo ogni risposta, con "configura IA" del ripass
   const S = tra('function SchermataRipassoFrasi(', '\n// ── Aiuto Frase libera');
   assert.match(S, /const cartaSpiega = useMemo\(\(\) => cartaSpiegaRipasso\(item, i\), \[item, i\]\);/);
   // nessuna condizione sull'esito: compare sempre
-  assert.match(S, /"Non sono riuscito a controllare: questa frase non conta\."\)\), \/\*#__PURE__\*\/React\.createElement\(ContestoConfiguraIA\.Provider, \{\s*value: onConfiguraIA/);
+  assert.match(S, /"🤖 Era giusta\?"\)\)\), \/\*#__PURE__\*\/React\.createElement\(ContestoConfiguraIA\.Provider, \{\s*value: onConfiguraIA/);
   assert.match(S, /React\.createElement\(SpiegaAI, \{\s*carta: cartaSpiega,/);
   const A = tra('function SpiegaAI(', '\n// Scelta multipla, progressione');
   assert.match(A, /const frase = carta\.tipo === "frase";/);
   assert.match(A, /if \(frase\) \{\s*const p = promptSpiegaFrase\(/);
   assert.match(A, /frase \? contestoFraseIA\(/);
+});
+
+// "Era giusta?" (Dino 2026-12-17): traduzione e dettato, non nel dettato dialettale.
+test('era giusta: solo su una frase sbagliata, non nel dettato o a voce dei dialetti', () => {
+  const no = { giusta: false };
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'traduzione', cod: 'it', a: 'ro' }, no), true);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'traduzione', cod: 'sp', a: 'it' }, no), true);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'dettato', cod: 'en' }, no), true);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'voce', cod: 'en' }, no), true);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'dettato', cod: 'sp' }, no), false);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'voce', cod: 'mn' }, no), false);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'dettato', cod: 'en' }, { giusta: true }), false);
+  assert.equal(ctx.eraGiustaRipassoDisponibile({ modo: 'dettato', cod: 'en' }, { giusta: null }), false);
+  assert.equal(ctx.eraGiustaRipassoDisponibile(undefined, no), false);
+});
+
+test('era giusta: accettata, l\'errore registrato diventa una risposta giusta', () => {
+  memoria = {};
+  ctx.registraEsitoRipasso('en|x', true);
+  ctx.registraEsitoRipasso('en|x', false);
+  ctx.correggiEsitoRipasso('en|x');
+  const st = j(ctx.caricaStatsRipasso())['en|x'];
+  assert.equal(st.g, 2);
+  assert.equal(st.s, 0);
+  // mai sotto zero
+  memoria = {};
+  ctx.correggiEsitoRipasso('en|y');
+  assert.equal(j(ctx.caricaStatsRipasso())['en|y'].s, 0);
+});
+
+test('era giusta: accettata, la ripetizione in coda si toglie (solo quella)', () => {
+  const A = { chiave: 'en|a' }, B = { chiave: 'en|b' };
+  const dopo = ctx.codaDopoEsitoRipasso([A, B], 0, false);
+  assert.equal(dopo.length, 3);
+  assert.deepStrictEqual(j(ctx.togliRipetizioneRipasso(dopo, 0)), [A, B]);
+  // seconda ripetizione: si toglie la terza volta, non le altre
+  const l = [A, B, { ...A, tentativo: 2 }, { ...A, tentativo: 3 }];
+  assert.deepStrictEqual(j(ctx.togliRipetizioneRipasso(l, 2)), [A, B, { ...A, tentativo: 2 }]);
+  // ultimo tentativo: nessuna ripetizione, niente da togliere
+  assert.deepStrictEqual(j(ctx.togliRipetizioneRipasso([{ ...A, tentativo: 3 }], 0)), [{ ...A, tentativo: 3 }]);
+});
+
+test('era giusta: istruzioni all\'IA per traduzione e dettato', () => {
+  const t = ctx.promptEraGiustaRipasso({ modo: 'traduzione', nomeDa: 'Italiano', nomeA: 'Rumeno', testo: 'È solo un pivello' }, 'E doar un începător', 'Ești doar un începător');
+  assert.match(t.system, /da Italiano a Rumeno/);
+  assert.match(t.system, /sinonimi/);
+  assert.match(t.system, /"correct": boolean/);
+  assert.match(t.user, /È solo un pivello/);
+  assert.match(t.user, /Ești doar un începător/);
+  assert.match(t.user, /E doar un începător/);
+  const d = ctx.promptEraGiustaRipasso({ modo: 'dettato', nomeDa: 'Inglese', testo: 'I am 3' }, 'I am three', 'I am 3');
+  assert.match(d.system, /Dettato in Inglese/);
+  assert.match(d.system, /stessa frase scritta in un altro modo/);
+  assert.match(d.user, /Frase letta: "I am 3"/);
+  assert.match(d.user, /Scritta dallo studente: "I am three"/);
+  assert.deepStrictEqual(j(ctx.estraiGiudizioRipasso('{"correct": true, "note": "va bene"}')), { correct: true, correction: '', note: 'va bene' });
+});
+
+test('schermata: "Era giusta?" corregge esito, punteggio e coda; Avanti ignora una risposta in ritardo', () => {
+  const S = tra('function SchermataRipassoFrasi(', '\n// ── Aiuto Frase libera');
+  assert.match(S, /eraGiustaRipassoDisponibile\(item, esito\) && /);
+  assert.match(S, /if \(n !== richiesta\.current\) return;\s*if \(g\.correct !== true\)/);
+  assert.match(S, /if \(!esito\.aiutata\) \{\s*if \(primoTentativoRipasso\(item\)\) \{\s*correggiEsitoRipasso\(item\.chiave\);\s*setPunti\(p => p \+ 1\);\s*\} else setRifatte\(r => r \+ 1\);\s*\}/);
+  assert.match(S, /setItems\(l => togliRipetizioneRipasso\(l, i\)\);/);
+  assert.match(S, /setAppello\(\{ stato: "idle", nota: "" \}\);\s*\/\/ Un "Era giusta\?" ancora in attesa non vale per la frase dopo\s*richiesta\.current\+\+;/);
+  assert.match(S, /🤖 Era giusta\? \(configura IA\)/);
 });

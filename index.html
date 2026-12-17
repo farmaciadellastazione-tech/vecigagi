@@ -12198,6 +12198,46 @@ function estraiGiudizioRipasso(raw) {
     };
   }
 }
+// ── "Era giusta?" nel ripasso (Dino, 2026-12-17) ────────────────────────
+// Su una frase sbagliata, in traduzione e dettato: l'IA ricontrolla. Non nel
+// dettato (o a voce) dei dialetti: l'IA li conosce male, vale il confronto per
+// suono. Niente sinonimi salvati né foglio Contributi: cambia solo l'esito.
+function eraGiustaRipassoDisponibile(item, esito) {
+  if (!item || esito?.giusta !== false) return false;
+  return item.modo === "traduzione" || !DIALETTI_TTS_ITA.includes(item.cod);
+}
+function promptEraGiustaRipasso(item, risposta, atteso) {
+  const trad = item.modo === "traduzione";
+  const regole = trad ? `Sei un insegnante di lingue. Lo studente ha tradotto una frase da ${item.nomeDa} a ${item.nomeA}: è stata giudicata sbagliata, ma secondo lui è giusta. Ricontrolla con attenzione: è giusta se è una traduzione corretta con lo stesso significato, anche con altre parole, sinonimi o un ordine diverso. Contano solo errori veri di grammatica, ortografia o significato.` : `Sei un insegnante di lingue. Dettato in ${item.nomeDa}: lo studente doveva scrivere la frase letta; è stata giudicata diversa, ma secondo lui è giusta. È giusta solo se è la stessa frase scritta in un altro modo corretto (contrazioni, cifre al posto delle parole, grafie alternative ammesse, maiuscole, punteggiatura). È sbagliata se ha parole diverse, in più o in meno, o errori di ortografia.`;
+  return {
+    system: `${regole} In "note" una spiegazione brevissima in italiano.
+Rispondi con UN oggetto JSON, senza markdown: {"correct": boolean, "note": string}`,
+    user: trad ? `Frase originale (${item.nomeDa}): "${item.testo}"
+Traduzione di riferimento (${item.nomeA}): "${atteso}"
+Traduzione dello studente: "${risposta}"
+
+Rispondi con il JSON.` : `Frase letta: "${atteso}"
+Scritta dallo studente: "${risposta}"
+
+Rispondi con il JSON.`
+  };
+}
+// Accettata: l'errore registrato diventa una risposta giusta
+function correggiEsitoRipasso(chiave) {
+  aggiornaStatsRipasso(chiave, st => ({
+    ...st,
+    g: st.g + 1,
+    s: Math.max(0, st.s - 1)
+  }));
+}
+// ...e la ripetizione messa in coda per quell'errore si toglie
+function togliRipetizioneRipasso(items, i) {
+  const it = items[i];
+  if (!it) return items;
+  const dopo = (it.tentativo || 1) + 1;
+  const k = items.findIndex((x, j) => j > i && x.chiave === it.chiave && (x.tentativo || 1) === dopo);
+  return k < 0 ? items : items.filter((x, j) => j !== k);
+}
 // ── Aiutino del ripasso (Dino, 2026-12-17) ──────────────────────────────
 // Per le lingue che non si conoscono (rumeno, catalano...): traduzione, 1° passo
 // le parole del riferimento in ordine sparso, 2° la frase con i buchi; dettato e
@@ -12246,6 +12286,8 @@ function SchermataRipassoFrasi({
   // aiutate = frasi al primo tentativo fatte con l'aiutino (non contano)
   const [aiuto, setAiuto] = useState(null);
   const [aiutate, setAiutate] = useState(0);
+  // "Era giusta?" sulla frase in corso: idle | loading | no | incerto
+  const [appello, setAppello] = useState({ stato: "idle", nota: "" });
   // Uscendo o ricominciando, una risposta dell'IA in ritardo va ignorata
   const richiesta = useRef(0);
   const rispostaRef = useRef(null);
@@ -12264,6 +12306,7 @@ function SchermataRipassoFrasi({
     setRifatte(0);
     setAiutate(0);
     setAiuto(null);
+    setAppello({ stato: "idle", nota: "" });
     setRisposta("");
     setEsito(null);
     const attive = lingue.filter(l => l.attiva).map(l => l.codice);
@@ -12387,7 +12430,45 @@ function SchermataRipassoFrasi({
     setRisposta("");
     setEsito(null);
     setAiuto(null);
+    setAppello({ stato: "idle", nota: "" });
+    // Un "Era giusta?" ancora in attesa non vale per la frase dopo
+    richiesta.current++;
     setFase("domanda");
+  }
+  // "Era giusta?": se l'IA la accetta, la frase diventa giusta (punteggio,
+  // statistiche, niente ripetizione); con l'aiutino continua a non contare
+  async function eraGiusta() {
+    if (fase !== "esito" || !eraGiustaRipassoDisponibile(item, esito) || appello.stato === "loading") return;
+    const n = ++richiesta.current;
+    setAppello({ stato: "loading", nota: "" });
+    let g = {
+      correct: null,
+      note: ""
+    };
+    try {
+      const p = promptEraGiustaRipasso(item, risposta.trim(), esito.giustaTesto);
+      g = estraiGiudizioRipasso(await callAI(p.system, p.user, aiSettings));
+    } catch (e) {}
+    if (n !== richiesta.current) return;
+    if (g.correct !== true) {
+      setAppello({ stato: g.correct === false ? "no" : "incerto", nota: g.note });
+      return;
+    }
+    if (!esito.aiutata) {
+      if (primoTentativoRipasso(item)) {
+        correggiEsitoRipasso(item.chiave);
+        setPunti(p => p + 1);
+      } else setRifatte(r => r + 1);
+    }
+    setItems(l => togliRipetizioneRipasso(l, i));
+    setEsito(e => ({
+      ...e,
+      giusta: true,
+      correction: "",
+      note: g.note,
+      accettata: true
+    }));
+    setAppello({ stato: "idle", nota: "" });
   }
   // Aiutino: un passo in più a ogni tocco (vedi passiAiutinoRipasso)
   function chiediAiuto() {
@@ -12586,9 +12667,25 @@ function SchermataRipassoFrasi({
     className: "text-xs text-zinc-500 mt-3"
   }, "🤖 Traduzione non disponibile: l'IA non l'ha fornita."), esito.aiutata && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mt-2"
-  }, "💡 Con l'aiutino: questa frase non conta."), esito.giusta === null && /*#__PURE__*/React.createElement("p", {
+  }, "💡 Con l'aiutino: questa frase non conta."), esito.accettata && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-green-400 mt-2"
+  }, "🤖 Era giusta: l'IA l'ha accettata."), esito.giusta === null && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mt-2"
-  }, "Non sono riuscito a controllare: questa frase non conta.")), /*#__PURE__*/React.createElement(ContestoConfiguraIA.Provider, {
+  }, "Non sono riuscito a controllare: questa frase non conta.")), eraGiustaRipassoDisponibile(item, esito) && /*#__PURE__*/React.createElement("div", {
+    className: "mb-2 text-center"
+  }, !conIA ? /*#__PURE__*/React.createElement("button", {
+    onClick: onConfiguraIA,
+    className: "text-xs text-zinc-600"
+  }, "🤖 Era giusta? (configura IA)") : appello.stato === "loading" ? /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 animate-pulse"
+  }, "🤖 Un momento...") : appello.stato === "no" ? /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-400"
+  }, "🤖 No", appello.nota ? ": " + appello.nota : ".") : /*#__PURE__*/React.createElement(React.Fragment, null, appello.stato === "incerto" && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-amber-500 mb-1"
+  }, "⚠️ Non sono riuscito a controllare."), /*#__PURE__*/React.createElement("button", {
+    onClick: eraGiusta,
+    className: "text-xs text-sky-400 hover:text-sky-300 transition"
+  }, "🤖 Era giusta?"))), /*#__PURE__*/React.createElement(ContestoConfiguraIA.Provider, {
     value: onConfiguraIA
   }, /*#__PURE__*/React.createElement("div", {
     className: "mb-3"
