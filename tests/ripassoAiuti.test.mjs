@@ -74,7 +74,7 @@ test('aiutino: frase con i buchi, resta la prima lettera di ogni parola', () => 
 });
 
 test('aiutino: due passi nella traduzione, uno solo nel dettato e a voce', () => {
-  assert.equal(ctx.passiAiutinoRipasso({ modo: 'traduzione' }), 2);
+  assert.equal(ctx.passiAiutinoRipasso({ modo: 'traduzione', rif: 'Ești doar un începător' }), 2);
   assert.equal(ctx.passiAiutinoRipasso({ modo: 'dettato' }), 1);
   assert.equal(ctx.passiAiutinoRipasso({ modo: 'voce' }), 1);
 });
@@ -95,8 +95,8 @@ vm.runInContext(tra('// ── Spiega e Chiedi sulle frasi del ripasso', '\nfunc
 test('spiega frase: contesto con la frase e, nella traduzione, il riferimento', () => {
   assert.equal(ctx.contestoFraseIA({ frase: 'Ești doar un începător', nomeDa: 'Rumeno' }), 'Sentence (Rumeno): "Ești doar un începător"');
   const c = ctx.contestoFraseIA({ frase: 'È solo un pivello', nomeDa: 'Italiano', rif: 'Ești doar un începător', nomeA: 'Rumeno' });
-  assert.match(c, /Sentence \(Italiano\): "È solo un pivello"/);
-  assert.match(c, /Reference translation \(Rumeno\): "Ești doar un începător"/);
+  assert.match(c, /Sentence to translate \(Italiano\): "È solo un pivello"/);
+  assert.match(c, /Correct translation \(Rumeno\): "Ești doar un începător"/);
 });
 
 test('spiega frase: spiega la frase intera, e l\'errore solo se sbagliata', () => {
@@ -127,7 +127,7 @@ test('spiega frase: la "carta" del ripasso (traduzione e dettato)', () => {
 
 test('schermata: Spiega/Chiedi dopo ogni risposta, con "configura IA" del ripasso', () => {
   const S = tra('function SchermataRipassoFrasi(', '\n// ── Aiuto Frase libera');
-  assert.match(S, /const cartaSpiega = useMemo\(\(\) => cartaSpiegaRipasso\(item, i\), \[item, i\]\);/);
+  assert.match(S, /const cartaSpiega = useMemo\(\(\) => cartaSpiegaRipasso\(item, i, !!esito\?\.accettata\)/);
   // nessuna condizione sull'esito: compare sempre
   assert.match(S, /"🤖 Era giusta\?"\)\)\), \/\*#__PURE__\*\/React\.createElement\(ContestoConfiguraIA\.Provider, \{\s*value: onConfiguraIA/);
   assert.match(S, /React\.createElement\(SpiegaAI, \{\s*carta: cartaSpiega,/);
@@ -201,4 +201,34 @@ test('schermata: "Era giusta?" corregge esito, punteggio e coda; Avanti ignora u
   assert.match(S, /setItems\(l => togliRipetizioneRipasso\(l, i\)\);/);
   assert.match(S, /setAppello\(\{ stato: "idle", nota: "" \}\);\s*\/\/ Un "Era giusta\?" ancora in attesa non vale per la frase dopo\s*richiesta\.current\+\+;/);
   assert.match(S, /🤖 Era giusta\? \(configura IA\)/);
+});
+
+// Code review 2026-12-17
+test('review: aiutino senza spazi (cinese, giapponese) e con una parola sola', () => {
+  assert.deepStrictEqual(ordinate(ctx.paroleSparseRipasso('我爱你。', Math.random)), ordinate(['我', '爱', '你']));
+  assert.notDeepStrictEqual([...ctx.paroleSparseRipasso('我爱你。', () => 0.999999)], ['我', '爱', '你']);
+  assert.deepStrictEqual(ordinate(ctx.paroleSparseRipasso('私は猫が好き', Math.random)).length, 6);
+  // una parola sola: il disordine sarebbe la soluzione, si va ai buchi
+  assert.equal(ctx.passiAiutinoRipasso({ modo: 'traduzione', rif: 'Salut!' }), 1);
+  assert.equal(ctx.passiAiutinoRipasso({ modo: 'traduzione', rif: '' }), 1);
+  assert.equal(ctx.passiAiutinoRipasso({ modo: 'traduzione', rif: '我爱你' }), 2);
+});
+
+test('review: Spiega nella traduzione spiega la traduzione, non la frase di partenza', () => {
+  const p = ctx.promptSpiegaFrase({ frase: 'È solo un pivello', nomeDa: 'Italiano', rif: 'Ești doar un începător', nomeA: 'Rumeno', nomeRisposta: 'Rumeno', regolaDialetto: '', dialetto: false, sbagliata: false });
+  assert.match(p.user, /Explain the Rumeno translation/);
+  const d = ctx.promptSpiegaFrase({ frase: 'He is just a greenhorn', nomeDa: 'Inglese', nomeRisposta: 'Inglese', regolaDialetto: '', dialetto: false, sbagliata: false });
+  assert.doesNotMatch(d.user, /translation/);
+});
+
+test('review: dopo "Era giusta?" accettata Spiega riparte (carta nuova)', () => {
+  const it = { chiave: 'en|y', cod: 'en', testo: 'x', modo: 'dettato' };
+  assert.notEqual(ctx.cartaSpiegaRipasso(it, 1, true).key, ctx.cartaSpiegaRipasso(it, 1, false).key);
+});
+
+test('review: schermata, aiutino a voce senza tastiera; 🤔 non passa per giusta a Spiega', () => {
+  const S = tra('function SchermataRipassoFrasi(', '\n// ── Aiuto Frase libera');
+  assert.match(S, /if \(item\.modo !== "voce"\) rispostaRef\.current\?\.focus\(\);/);
+  assert.match(S, /esito: esito\.giusta === true \? "giusta" : "sbagliata",/);
+  assert.match(S, /cartaSpiegaRipasso\(item, i, !!esito\?\.accettata\), \[item, i, esito\?\.accettata\]/);
 });
