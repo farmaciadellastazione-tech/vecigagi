@@ -11886,8 +11886,14 @@ function confrontaRipasso(atteso, dato, soloSuono = false, bcp47 = "") {
     const s = normalizza(bcp47 ? convertiNumeri(String(x || ""), bcp47) : String(x || ""));
     return soloSuono ? s.replace(/\s/g, "") : s;
   };
-  // Trattino come spazio (normalizza) o come niente, da tutte e due le parti
-  const forme = x => [n(x), n(String(x || "").replace(/-/g, ""))];
+  // Trattino come spazio (normalizza) o come niente, da tutte e due le parti.
+  // Inglese: contrazioni e forma intera valgono uguale, con tutte le letture
+  // ('s = is/has, 'd = would/had), come nel quiz (Dino 2026-12-17: "He's").
+  const isEn = /^en/i.test(bcp47);
+  const forme = x => {
+    const s = String(x || "");
+    return (isEn ? [s, ...variantiContrazioni(s)] : [s]).flatMap(v => [n(v), n(v.replace(/-/g, ""))]);
+  };
   const d = forme(dato);
   return !!d[0] && forme(atteso).some(a => d.includes(a));
 }
