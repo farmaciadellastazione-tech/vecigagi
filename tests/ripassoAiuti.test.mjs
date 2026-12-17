@@ -44,6 +44,7 @@ test('contrazioni inglesi: il soggetto conta, e solo in inglese', () => {
 });
 
 // Aiutino (scelta di Dino 2026-12-17): la frase aiutata non conta.
+const j = x => JSON.parse(JSON.stringify(x));
 const rndDa = seq => { let i = 0; return () => seq[i++ % seq.length]; };
 const ordinate = a => [...a].sort();
 
@@ -85,4 +86,52 @@ test('schermata: con l\'aiutino niente statistiche, punteggio né "rifatte"; rie
   assert.match(S, /setAiutate\(0\);/);
   assert.match(S, /aiutate > 0 && /);
   assert.match(S, /esito\.aiutata && /);
+});
+
+// Spiega / Chiedi sulle frasi (Dino 2026-12-17): sempre, giusta o sbagliata.
+vm.runInContext(tra('// ── Spiega e Chiedi sulle frasi del ripasso', '\nfunction SpiegaAI(') + '\nObject.assign(globalThis, { contestoFraseIA, promptSpiegaFrase, cartaSpiegaRipasso });', ctx);
+
+test('spiega frase: contesto con la frase e, nella traduzione, il riferimento', () => {
+  assert.equal(ctx.contestoFraseIA({ frase: 'Ești doar un începător', nomeDa: 'Rumeno' }), 'Sentence (Rumeno): "Ești doar un începător"');
+  const c = ctx.contestoFraseIA({ frase: 'È solo un pivello', nomeDa: 'Italiano', rif: 'Ești doar un începător', nomeA: 'Rumeno' });
+  assert.match(c, /Sentence \(Italiano\): "È solo un pivello"/);
+  assert.match(c, /Reference translation \(Rumeno\): "Ești doar un începător"/);
+});
+
+test('spiega frase: spiega la frase intera, e l\'errore solo se sbagliata', () => {
+  const base = { frase: 'He is just a greenhorn', nomeDa: 'Inglese', nomeRisposta: 'Inglese', regolaDialetto: '', dialetto: false };
+  const g = ctx.promptSpiegaFrase({ ...base, risposta: 'He is just a greenhorn', sbagliata: false });
+  assert.match(g.system, /Respond ONLY in Inglese/);
+  assert.match(g.user, /He is just a greenhorn/);
+  assert.doesNotMatch(g.user, /Student's answer/);
+  const s = ctx.promptSpiegaFrase({ ...base, risposta: 'He is just a grenhorn', sbagliata: true });
+  assert.match(s.user, /Student's answer: "He is just a grenhorn"/);
+  assert.match(s.user, /what is wrong/);
+});
+
+test('spiega frase: nei dialetti niente frasi inventate, si spiega in italiano', () => {
+  const p = ctx.promptSpiegaFrase({ frase: 'a lè bèla', nomeDa: 'Spezzino', nomeRisposta: 'Italiano', regolaDialetto: ' NEVER write sentences in Spezzino.', dialetto: true, sbagliata: false });
+  assert.match(p.system, /Respond ONLY in Italiano/);
+  assert.match(p.system, /NEVER write sentences in Spezzino/);
+  assert.match(p.user, /without example sentences in the dialect/);
+});
+
+test('spiega frase: la "carta" del ripasso (traduzione e dettato)', () => {
+  const tr = j(ctx.cartaSpiegaRipasso({ chiave: 'it|x', cod: 'it', testo: 'È solo un pivello', modo: 'traduzione', a: 'ro', rif: 'Ești doar un începător' }, 4));
+  assert.deepStrictEqual(tr, { tipo: 'frase', key: 'it|x#4', da: 'it', a: 'ro', entry: { it: 'È solo un pivello', ro: 'Ești doar un începător' } });
+  const de = j(ctx.cartaSpiegaRipasso({ chiave: 'en|y', cod: 'en', testo: 'He is just a greenhorn', modo: 'dettato', a: null }, 1));
+  assert.deepStrictEqual(de, { tipo: 'frase', key: 'en|y#1', da: 'en', a: 'en', entry: { en: 'He is just a greenhorn' } });
+  assert.equal(ctx.cartaSpiegaRipasso(undefined, 0), null);
+});
+
+test('schermata: Spiega/Chiedi dopo ogni risposta, con "configura IA" del ripasso', () => {
+  const S = tra('function SchermataRipassoFrasi(', '\n// ── Aiuto Frase libera');
+  assert.match(S, /const cartaSpiega = useMemo\(\(\) => cartaSpiegaRipasso\(item, i\), \[item, i\]\);/);
+  // nessuna condizione sull'esito: compare sempre
+  assert.match(S, /"Non sono riuscito a controllare: questa frase non conta\."\)\), \/\*#__PURE__\*\/React\.createElement\(ContestoConfiguraIA\.Provider, \{\s*value: onConfiguraIA/);
+  assert.match(S, /React\.createElement\(SpiegaAI, \{\s*carta: cartaSpiega,/);
+  const A = tra('function SpiegaAI(', '\n// Scelta multipla, progressione');
+  assert.match(A, /const frase = carta\.tipo === "frase";/);
+  assert.match(A, /if \(frase\) \{\s*const p = promptSpiegaFrase\(/);
+  assert.match(A, /frase \? contestoFraseIA\(/);
 });

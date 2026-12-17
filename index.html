@@ -10627,6 +10627,31 @@ function linguaTraduzioneIA(opzioni, scelta, ui) {
   for (const c of [scelta, ui, "it"]) if (c && opzioni.some(l => l.codice === c)) return c;
   return opzioni[0]?.codice || "";
 }
+// ── Spiega e Chiedi sulle frasi del ripasso (Dino, 2026-12-17) ──────────
+// SpiegaAI con una "carta" di tipo "frase": la frase (lingua da) e, nella
+// traduzione, il riferimento (lingua a); nel dettato da e a coincidono.
+// key: frase + posizione nella sessione, così una ripetizione riparte da capo.
+function cartaSpiegaRipasso(item, i) {
+  if (!item) return null;
+  const trad = item.modo === "traduzione" && !!item.a;
+  return {
+    tipo: "frase",
+    key: `${item.chiave}#${i}`,
+    da: item.cod,
+    a: trad ? item.a : item.cod,
+    entry: trad ? { [item.cod]: item.testo, [item.a]: item.rif || "" } : { [item.cod]: item.testo }
+  };
+}
+function contestoFraseIA({ frase, nomeDa, rif, nomeA }) {
+  return `Sentence (${nomeDa}): "${frase}"` + (rif ? `\nReference translation (${nomeA}): "${rif}"` : "");
+}
+function promptSpiegaFrase({ frase, nomeDa, rif, nomeA, nomeRisposta, risposta, sbagliata, regolaDialetto, dialetto }) {
+  const system = `You are a concise language teacher. Respond ONLY in ${nomeRisposta}. Max 5 short sentences. Plain text, no Markdown.${regolaDialetto || ""}`;
+  const errore = sbagliata && String(risposta || "").trim() ? `\nStudent's answer: "${String(risposta).trim()}".` : "";
+  const cosa = dialetto ? "Give: 1) what the sentence means and how it is built 2) the words that are hard for a learner, without example sentences in the dialect" : "Give: 1) what the sentence means and how it is built (word order, verb forms) 2) the words or expressions that are hard for a learner";
+  const user = `${contestoFraseIA({ frase, nomeDa, rif, nomeA })}${errore}\n${cosa}${errore ? " 3) what is wrong in the student's answer" : ""}.`;
+  return { system, user };
+}
 function SpiegaAI({
   carta,
   aiSettings,
@@ -10697,7 +10722,7 @@ function SpiegaAI({
     const system = `You are a concise, friendly language teacher helping a student who ${esito === "giusta" ? "answered a quiz question correctly" : "just got a quiz question wrong"}. Answer ONLY in ${lingua.nome}, whatever language the question is written in. Max 5 short sentences. Plain text, no Markdown.${codDialetto ? regolaDialetto : ""}${lingua.dialetto ? ` The student is learning ${nomeDialetto}: explain in ${lingua.nome}.` : ""}
 Answer exactly what the student asks: it may be about meaning, usage, grammar rules, synonyms or etymology. Do not correct spelling or capitalization of the student's question: it is typed quickly, it is not an exercise.
 Be accurate: Never invent words, meanings or rules. If you are not sure, say so. When you state a grammar rule, also mention its main exception (e.g. a preposition that takes two cases). For etymology give only well-established origins; if the origin is uncertain or unknown, say so plainly.`;
-    const user = `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
+    const user = `${frase ? contestoFraseIA({ frase: daParola, nomeDa: lDA?.nome, rif: carta.a !== carta.da ? parola : "", nomeA: lA?.nome }) : `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).`}${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
     setDomanda("");
     setDomande(ds => [...ds, { d: q, r: null }]);
     const r = await callAI(system, user, aiSettings);
@@ -10715,9 +10740,19 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     traduzioneN.current++;
   }
   const dialetto = !!codDialetto;
+  // Frase del ripasso (cartaSpiegaRipasso): istruzioni per la frase intera
+  const frase = carta.tipo === "frase";
   async function spiega() {
     setStato("loading");
     const { lA, lDA, parola, daParola } = parole();
+    if (frase) {
+      const p = promptSpiegaFrase({ frase: daParola, nomeDa: lDA?.nome, rif: carta.a !== carta.da ? parola : "", nomeA: lA?.nome, nomeRisposta: lingua.nome, risposta, sbagliata: esito === "sbagliata", regolaDialetto: codDialetto ? regolaDialetto : "", dialetto: lingua.dialetto });
+      const r = await callAI(p.system, p.user, aiSettings);
+      setTesto(r);
+      setTradSpiega({});
+      setStato("risposta");
+      return;
+    }
     const system = `You are a concise language teacher. Respond ONLY in ${lingua.nome}. Max 3 sentences. Plain text, no Markdown.${codDialetto ? regolaDialetto : ""}${lingua.dialetto ? "" : ` The example sentence MUST contain the exact word "${parola}" being taught, not a related word.`}`;
     const nota = lingua.dialetto ? "Give: 1) grammar note 2) when it is used, without example sentences in the dialect." : null;
     const user = carta.tipo === "coniugazione" ? `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Persona: ${carta.persona}. ${nota || "Give: 1) grammar note 2) usage example."}` : `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). ${nota || `Give: 1) grammar note 2) usage example in ${lA?.nome}.`}`;
@@ -12287,6 +12322,8 @@ function SchermataRipassoFrasi({
     };
   }, []);
   const item = items[i];
+  // Spiega/Chiedi: una "carta" per frase, stabile finché la frase è la stessa
+  const cartaSpiega = useMemo(() => cartaSpiegaRipasso(item, i), [item, i]);
   // Dettato e voce: la frase si sente da sola a ogni frase nuova
   useEffect(() => {
     if (fase === "domanda" && item?.modo !== "traduzione") parla(item.testo, lingua(item.cod).bcp47);
@@ -12551,7 +12588,17 @@ function SchermataRipassoFrasi({
     className: "text-xs text-zinc-500 mt-2"
   }, "💡 Con l'aiutino: questa frase non conta."), esito.giusta === null && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mt-2"
-  }, "Non sono riuscito a controllare: questa frase non conta.")), /*#__PURE__*/React.createElement("button", {
+  }, "Non sono riuscito a controllare: questa frase non conta.")), /*#__PURE__*/React.createElement(ContestoConfiguraIA.Provider, {
+    value: onConfiguraIA
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mb-3"
+  }, /*#__PURE__*/React.createElement(SpiegaAI, {
+    carta: cartaSpiega,
+    aiSettings: aiSettings,
+    lingue: lingue,
+    esito: esito.giusta === false ? "sbagliata" : "giusta",
+    risposta: risposta.trim()
+  }))), /*#__PURE__*/React.createElement("button", {
     onClick: avanti,
     className: "w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 rounded-xl text-base transition btn-shadow"
   }, i + 1 >= items.length ? "Risultato →" : "Avanti →")));
