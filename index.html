@@ -10627,6 +10627,33 @@ function linguaTraduzioneIA(opzioni, scelta, ui) {
   for (const c of [scelta, ui, "it"]) if (c && opzioni.some(l => l.codice === c)) return c;
   return opzioni[0]?.codice || "";
 }
+// ── Spiega e Chiedi sulle frasi del ripasso (Dino, 2026-12-17) ──────────
+// SpiegaAI con una "carta" di tipo "frase": la frase (lingua da) e, nella
+// traduzione, il riferimento (lingua a); nel dettato da e a coincidono.
+// key: frase + posizione nella sessione, così una ripetizione riparte da capo.
+function cartaSpiegaRipasso(item, i, accettata = false) {
+  if (!item) return null;
+  const trad = item.modo === "traduzione" && !!item.a;
+  return {
+    tipo: "frase",
+    key: `${item.chiave}#${i}${accettata ? "+ok" : ""}`,
+    da: item.cod,
+    a: trad ? item.a : item.cod,
+    entry: trad ? { [item.cod]: item.testo, [item.a]: item.rif || "" } : { [item.cod]: item.testo }
+  };
+}
+function contestoFraseIA({ frase, nomeDa, rif, nomeA }) {
+  return rif ? `Sentence to translate (${nomeDa}): "${frase}"\nCorrect translation (${nomeA}): "${rif}"` : `Sentence (${nomeDa}): "${frase}"`;
+}
+function promptSpiegaFrase({ frase, nomeDa, rif, nomeA, nomeRisposta, risposta, sbagliata, regolaDialetto, dialetto }) {
+  const system = `You are a concise language teacher. Respond ONLY in ${nomeRisposta}. Max 5 short sentences. Plain text, no Markdown.${regolaDialetto || ""}`;
+  const errore = sbagliata && String(risposta || "").trim() ? `\nStudent's answer: "${String(risposta).trim()}".` : "";
+  // Nella traduzione si spiega la traduzione, cioè la frase da scrivere (code review)
+  const oggetto = rif ? `Explain the ${nomeA} translation. Give: 1) how it is built (word order, verb forms) 2) the words or expressions that are hard for a learner` : "Give: 1) what the sentence means and how it is built (word order, verb forms) 2) the words or expressions that are hard for a learner";
+  const cosa = dialetto ? "Give: 1) what the sentence means and how it is built 2) the words that are hard for a learner, without example sentences in the dialect" : oggetto;
+  const user = `${contestoFraseIA({ frase, nomeDa, rif, nomeA })}${errore}\n${cosa}${errore ? " 3) what is wrong in the student's answer" : ""}.`;
+  return { system, user };
+}
 function SpiegaAI({
   carta,
   aiSettings,
@@ -10697,7 +10724,7 @@ function SpiegaAI({
     const system = `You are a concise, friendly language teacher helping a student who ${esito === "giusta" ? "answered a quiz question correctly" : "just got a quiz question wrong"}. Answer ONLY in ${lingua.nome}, whatever language the question is written in. Max 5 short sentences. Plain text, no Markdown.${codDialetto ? regolaDialetto : ""}${lingua.dialetto ? ` The student is learning ${nomeDialetto}: explain in ${lingua.nome}.` : ""}
 Answer exactly what the student asks: it may be about meaning, usage, grammar rules, synonyms or etymology. Do not correct spelling or capitalization of the student's question: it is typed quickly, it is not an exercise.
 Be accurate: Never invent words, meanings or rules. If you are not sure, say so. When you state a grammar rule, also mention its main exception (e.g. a preposition that takes two cases). For etymology give only well-established origins; if the origin is uncertain or unknown, say so plainly.`;
-    const user = `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
+    const user = `${frase ? contestoFraseIA({ frase: daParola, nomeDa: lDA?.nome, rif: carta.a !== carta.da ? parola : "", nomeA: lA?.nome }) : `Quiz: "${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}).`}${carta.tipo === "coniugazione" ? ` Persona: ${carta.persona}.` : ""}${esito === "sbagliata" && risposta?.trim() ? `\nRisposta dello studente: "${risposta.trim()}".` : ""}${conSpiegazione ? `\n\nSpiegazione già data:\n${testo}` : ""}${storico ? `\n\n${storico}` : ""}\n\nNuova domanda dello studente: ${q}`;
     setDomanda("");
     setDomande(ds => [...ds, { d: q, r: null }]);
     const r = await callAI(system, user, aiSettings);
@@ -10715,9 +10742,19 @@ Be accurate: Never invent words, meanings or rules. If you are not sure, say so.
     traduzioneN.current++;
   }
   const dialetto = !!codDialetto;
+  // Frase del ripasso (cartaSpiegaRipasso): istruzioni per la frase intera
+  const frase = carta.tipo === "frase";
   async function spiega() {
     setStato("loading");
     const { lA, lDA, parola, daParola } = parole();
+    if (frase) {
+      const p = promptSpiegaFrase({ frase: daParola, nomeDa: lDA?.nome, rif: carta.a !== carta.da ? parola : "", nomeA: lA?.nome, nomeRisposta: lingua.nome, risposta, sbagliata: esito === "sbagliata", regolaDialetto: codDialetto ? regolaDialetto : "", dialetto: lingua.dialetto });
+      const r = await callAI(p.system, p.user, aiSettings);
+      setTesto(r);
+      setTradSpiega({});
+      setStato("risposta");
+      return;
+    }
     const system = `You are a concise language teacher. Respond ONLY in ${lingua.nome}. Max 3 sentences. Plain text, no Markdown.${codDialetto ? regolaDialetto : ""}${lingua.dialetto ? "" : ` The example sentence MUST contain the exact word "${parola}" being taught, not a related word.`}`;
     const nota = lingua.dialetto ? "Give: 1) grammar note 2) when it is used, without example sentences in the dialect." : null;
     const user = carta.tipo === "coniugazione" ? `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). Persona: ${carta.persona}. ${nota || "Give: 1) grammar note 2) usage example."}` : `"${daParola}" (${lDA?.nome}) = "${parola}" (${lA?.nome}). ${nota || `Give: 1) grammar note 2) usage example in ${lA?.nome}.`}`;
@@ -11886,8 +11923,14 @@ function confrontaRipasso(atteso, dato, soloSuono = false, bcp47 = "") {
     const s = normalizza(bcp47 ? convertiNumeri(String(x || ""), bcp47) : String(x || ""));
     return soloSuono ? s.replace(/\s/g, "") : s;
   };
-  // Trattino come spazio (normalizza) o come niente, da tutte e due le parti
-  const forme = x => [n(x), n(String(x || "").replace(/-/g, ""))];
+  // Trattino come spazio (normalizza) o come niente, da tutte e due le parti.
+  // Inglese: contrazioni e forma intera valgono uguale, con tutte le letture
+  // ('s = is/has, 'd = would/had), come nel quiz (Dino 2026-12-17: "He's").
+  const isEn = /^en/i.test(bcp47);
+  const forme = x => {
+    const s = String(x || "");
+    return (isEn ? [s, ...variantiContrazioni(s)] : [s]).flatMap(v => [n(v), n(v.replace(/-/g, ""))]);
+  };
   const d = forme(dato);
   return !!d[0] && forme(atteso).some(a => d.includes(a));
 }
@@ -12157,6 +12200,76 @@ function estraiGiudizioRipasso(raw) {
     };
   }
 }
+// ── "Era giusta?" nel ripasso (Dino, 2026-12-17) ────────────────────────
+// Su una frase sbagliata, in traduzione e dettato: l'IA ricontrolla. Non nel
+// dettato (o a voce) dei dialetti: l'IA li conosce male, vale il confronto per
+// suono. Niente sinonimi salvati né foglio Contributi: cambia solo l'esito.
+function eraGiustaRipassoDisponibile(item, esito) {
+  if (!item || esito?.giusta !== false) return false;
+  return item.modo === "traduzione" || !DIALETTI_TTS_ITA.includes(item.cod);
+}
+function promptEraGiustaRipasso(item, risposta, atteso) {
+  const trad = item.modo === "traduzione";
+  const regole = trad ? `Sei un insegnante di lingue. Lo studente ha tradotto una frase da ${item.nomeDa} a ${item.nomeA}: è stata giudicata sbagliata, ma secondo lui è giusta. Ricontrolla con attenzione: è giusta se è una traduzione corretta con lo stesso significato, anche con altre parole, sinonimi o un ordine diverso. Contano solo errori veri di grammatica, ortografia o significato.` : `Sei un insegnante di lingue. Dettato in ${item.nomeDa}: lo studente doveva scrivere la frase letta; è stata giudicata diversa, ma secondo lui è giusta. È giusta solo se è la stessa frase scritta in un altro modo corretto (contrazioni, cifre al posto delle parole, grafie alternative ammesse, maiuscole, punteggiatura). È sbagliata se ha parole diverse, in più o in meno, o errori di ortografia.`;
+  return {
+    system: `${regole} In "note" una spiegazione brevissima in italiano.
+Rispondi con UN oggetto JSON, senza markdown: {"correct": boolean, "note": string}`,
+    user: trad ? `Frase originale (${item.nomeDa}): "${item.testo}"
+Traduzione di riferimento (${item.nomeA}): "${atteso}"
+Traduzione dello studente: "${risposta}"
+
+Rispondi con il JSON.` : `Frase letta: "${atteso}"
+Scritta dallo studente: "${risposta}"
+
+Rispondi con il JSON.`
+  };
+}
+// Accettata: l'errore registrato diventa una risposta giusta
+function correggiEsitoRipasso(chiave) {
+  aggiornaStatsRipasso(chiave, st => ({
+    ...st,
+    g: st.g + 1,
+    s: Math.max(0, st.s - 1)
+  }));
+}
+// ...e la ripetizione messa in coda per quell'errore si toglie
+function togliRipetizioneRipasso(items, i) {
+  const it = items[i];
+  if (!it) return items;
+  const dopo = (it.tentativo || 1) + 1;
+  const k = items.findIndex((x, j) => j > i && x.chiave === it.chiave && (x.tentativo || 1) === dopo);
+  return k < 0 ? items : items.filter((x, j) => j !== k);
+}
+// ── Aiutino del ripasso (Dino, 2026-12-17) ──────────────────────────────
+// Per le lingue che non si conoscono (rumeno, catalano...): traduzione, 1° passo
+// le parole del riferimento in ordine sparso, 2° la frase con i buchi; dettato e
+// voce solo la frase con i buchi. La frase aiutata non conta (scelta di Dino).
+// Con un pezzo solo il disordine sarebbe la soluzione: si va ai buchi (code review)
+const passiAiutinoRipasso = item => item?.modo === "traduzione" && paroleRipasso(item.rif).length > 1 ? 2 : 1;
+// Parole senza la punteggiatura attorno; apostrofi e trattini dentro restano.
+// Cinese, giapponese, thai non hanno spazi: lì i pezzi sono i caratteri.
+const SENZA_SPAZI = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u;
+function paroleRipasso(frase) {
+  return String(frase || "").split(/\s+/).map(p => p.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "")).filter(Boolean).flatMap(p => SENZA_SPAZI.test(p) ? [...p].filter(c => /[\p{L}\p{N}]/u.test(c)) : [p]);
+}
+function paroleSparseRipasso(frase, rnd = Math.random) {
+  const giuste = paroleRipasso(frase);
+  const s = [...giuste];
+  for (let k = s.length - 1; k > 0; k--) {
+    const j = Math.floor(rnd() * (k + 1));
+    [s[k], s[j]] = [s[j], s[k]];
+  }
+  // Nell'ordine giusto sarebbero la soluzione: si spostano di uno
+  if (s.length > 1 && s.every((w, k) => w === giuste[k])) s.push(s.shift());
+  return s;
+}
+// Di ogni parola resta la prima lettera; punteggiatura e cifre restano
+function fraseConBuchiRipasso(frase) {
+  return String(frase || "").replace(/\p{L}[\p{L}\p{M}]*/gu, w => {
+    const c = [...w];
+    return c[0] + "_".repeat(c.length - 1);
+  });
+}
 function SchermataRipassoFrasi({
   lingue,
   aiSettings,
@@ -12174,6 +12287,12 @@ function SchermataRipassoFrasi({
   const [controllate, setControllate] = useState(0);
   // Allenamento: frasi sbagliate poi fatte giuste ripetendole
   const [rifatte, setRifatte] = useState(0);
+  // Aiutino della frase in corso: { passo, sparse, buchi } (null = non usato);
+  // aiutate = frasi al primo tentativo fatte con l'aiutino (non contano)
+  const [aiuto, setAiuto] = useState(null);
+  const [aiutate, setAiutate] = useState(0);
+  // "Era giusta?" sulla frase in corso: idle | loading | no | incerto
+  const [appello, setAppello] = useState({ stato: "idle", nota: "" });
   // Uscendo o ricominciando, una risposta dell'IA in ritardo va ignorata
   const richiesta = useRef(0);
   const rispostaRef = useRef(null);
@@ -12190,6 +12309,9 @@ function SchermataRipassoFrasi({
     setPunti(0);
     setControllate(0);
     setRifatte(0);
+    setAiutate(0);
+    setAiuto(null);
+    setAppello({ stato: "idle", nota: "" });
     setRisposta("");
     setEsito(null);
     const attive = lingue.filter(l => l.attiva).map(l => l.codice);
@@ -12248,6 +12370,9 @@ function SchermataRipassoFrasi({
     };
   }, []);
   const item = items[i];
+  // Spiega/Chiedi: una "carta" per frase, stabile finché la frase è la stessa
+  // (e nuova dopo "Era giusta?" accettata: una spiegazione degli errori non vale più)
+  const cartaSpiega = useMemo(() => cartaSpiegaRipasso(item, i, !!esito?.accettata), [item, i, esito?.accettata]);
   // Dettato e voce: la frase si sente da sola a ogni frase nuova
   useEffect(() => {
     if (fase === "domanda" && item?.modo !== "traduzione") parla(item.testo, lingua(item.cod).bcp47);
@@ -12256,8 +12381,11 @@ function SchermataRipassoFrasi({
   }, [fase, i]);
   function chiudi(giusta, giustaTesto, correction, note) {
     // Allenamento: punteggio e statistiche solo al primo tentativo; una
-    // ripetizione giusta conta tra le "rifatte"
-    if (!primoTentativoRipasso(item)) {
+    // ripetizione giusta conta tra le "rifatte". Con l'aiutino non conta.
+    const aiutata = !!aiuto;
+    if (aiutata) {
+      if (primoTentativoRipasso(item)) setAiutate(n => n + 1);
+    } else if (!primoTentativoRipasso(item)) {
       if (giusta) setRifatte(n => n + 1);
     } else {
       if (giusta !== null) {
@@ -12272,7 +12400,8 @@ function SchermataRipassoFrasi({
       giusta,
       giustaTesto,
       correction,
-      note
+      note,
+      aiutata
     });
     setFase("esito");
     const testoDaLeggere = item.modo !== "traduzione" ? item.testo : giusta ? risposta.trim() : correction || giustaTesto;
@@ -12306,7 +12435,62 @@ function SchermataRipassoFrasi({
     setI(i + 1);
     setRisposta("");
     setEsito(null);
+    setAiuto(null);
+    setAppello({ stato: "idle", nota: "" });
+    // Un "Era giusta?" ancora in attesa non vale per la frase dopo
+    richiesta.current++;
     setFase("domanda");
+  }
+  // "Era giusta?": se l'IA la accetta, la frase diventa giusta (punteggio,
+  // statistiche, niente ripetizione); con l'aiutino continua a non contare
+  async function eraGiusta() {
+    if (fase !== "esito" || !eraGiustaRipassoDisponibile(item, esito) || appello.stato === "loading") return;
+    const n = ++richiesta.current;
+    setAppello({ stato: "loading", nota: "" });
+    let g = {
+      correct: null,
+      note: ""
+    };
+    try {
+      const p = promptEraGiustaRipasso(item, risposta.trim(), esito.giustaTesto);
+      g = estraiGiudizioRipasso(await callAI(p.system, p.user, aiSettings));
+    } catch (e) {}
+    if (n !== richiesta.current) return;
+    if (g.correct !== true) {
+      setAppello({ stato: g.correct === false ? "no" : "incerto", nota: g.note });
+      return;
+    }
+    if (!esito.aiutata) {
+      if (primoTentativoRipasso(item)) {
+        correggiEsitoRipasso(item.chiave);
+        setPunti(p => p + 1);
+      } else setRifatte(r => r + 1);
+    }
+    setItems(l => togliRipetizioneRipasso(l, i));
+    setEsito(e => ({
+      ...e,
+      giusta: true,
+      correction: "",
+      note: g.note,
+      accettata: true
+    }));
+    setAppello({ stato: "idle", nota: "" });
+  }
+  // Aiutino: un passo in più a ogni tocco (vedi passiAiutinoRipasso)
+  function chiediAiuto() {
+    if (fase !== "domanda" || !item) return;
+    const frase = item.modo === "traduzione" ? item.rif : testoDettatoRipasso(item.testo);
+    const passo = (aiuto?.passo || 0) + 1;
+    if (passo > passiAiutinoRipasso(item)) return;
+    setAiuto({
+      passo,
+      sparse: aiuto?.sparse || paroleSparseRipasso(frase),
+      buchi: fraseConBuchiRipasso(frase),
+      // nel dettato il primo e unico passo è già la frase con i buchi
+      conBuchi: passiAiutinoRipasso(item) === 1 || passo >= 2
+    });
+    // A voce niente focus: la tastiera coprirebbe il microfono
+    if (item.modo !== "voce") rispostaRef.current?.focus();
   }
   // Ripeti a voce: il microfono è InputVocale del quiz, uno per frase (si smonta
   // cambiando frase o rispondendo, e un risultato in ritardo non arriva più).
@@ -12369,9 +12553,11 @@ function SchermataRipassoFrasi({
     className: "text-4xl mb-3"
   }, controllate > 0 && punti === controllate ? "🏆" : "💪"), /*#__PURE__*/React.createElement("p", {
     className: "text-2xl font-extrabold text-white mb-1"
-  }, punti, " / ", controllate), controllate < nBase && /*#__PURE__*/React.createElement("p", {
+  }, punti, " / ", controllate), controllate < nBase && nBase - controllate - aiutate > 0 && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mb-1"
-  }, "🤔 ", nBase - controllate, " non controllate: non contano"), rifatte > 0 && /*#__PURE__*/React.createElement("p", {
+  }, "🤔 ", nBase - controllate - aiutate, " non controllate: non contano"), aiutate > 0 && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 mb-1"
+  }, "💡 ", aiutate, aiutate === 1 ? " con l'aiutino: non conta" : " con l'aiutino: non contano"), rifatte > 0 && /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-cyan-400 mb-1"
   }, "🔁 ", rifatte, rifatte === 1 ? " frase rifatta finché giusta" : " frasi rifatte finché giuste"), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-zinc-500"
@@ -12427,7 +12613,21 @@ function SchermataRipassoFrasi({
     onNonRiconosciuto: t => setRisposta(t)
   })), fase === "domanda" && /*#__PURE__*/React.createElement("div", {
     className: "flex-1"
-  }, /*#__PURE__*/React.createElement("textarea", {
+  }, aiuto && /*#__PURE__*/React.createElement("div", {
+    className: "bg-zinc-900 border border-zinc-700 rounded-xl p-3 mb-3 text-center"
+  }, /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 mb-2"
+  }, "💡 Aiutino: questa frase non conta"), !aiuto.conBuchi && /*#__PURE__*/React.createElement("div", {
+    className: "flex gap-2 flex-wrap justify-center"
+  }, aiuto.sparse.map((w, k) => /*#__PURE__*/React.createElement("span", {
+    key: k,
+    className: "bg-zinc-800 text-slate-200 text-sm px-3 py-1 rounded-lg"
+  }, w))), aiuto.conBuchi && /*#__PURE__*/React.createElement("p", {
+    className: "text-lg text-white tracking-widest"
+  }, aiuto.buchi)), (aiuto?.passo || 0) < passiAiutinoRipasso(item) && /*#__PURE__*/React.createElement("button", {
+    onClick: chiediAiuto,
+    className: "text-xs text-sky-400 hover:text-sky-300 transition mb-2"
+  }, aiuto ? "💡 Altro aiuto: la frase con i buchi" : passiAiutinoRipasso(item) === 2 ? "💡 Aiutino: le parole in disordine" : "💡 Aiutino: la frase con i buchi"), /*#__PURE__*/React.createElement("textarea", {
     ref: rispostaRef,
     value: risposta,
     onChange: e => setRisposta(e.target.value),
@@ -12472,9 +12672,38 @@ function SchermataRipassoFrasi({
     className: "text-slate-400 text-sm italic"
   }, item.ui)), !item.ui && item.tradPersa && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mt-3"
-  }, "🤖 Traduzione non disponibile: l'IA non l'ha fornita."), esito.giusta === null && /*#__PURE__*/React.createElement("p", {
+  }, "🤖 Traduzione non disponibile: l'IA non l'ha fornita."), esito.aiutata && /*#__PURE__*/React.createElement("p", {
     className: "text-xs text-zinc-500 mt-2"
-  }, "Non sono riuscito a controllare: questa frase non conta.")), /*#__PURE__*/React.createElement("button", {
+  }, "💡 Con l'aiutino: questa frase non conta."), esito.accettata && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-green-400 mt-2"
+  }, "🤖 Era giusta: l'IA l'ha accettata."), esito.giusta === null && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 mt-2"
+  }, "Non sono riuscito a controllare: questa frase non conta.")), eraGiustaRipassoDisponibile(item, esito) && /*#__PURE__*/React.createElement("div", {
+    className: "mb-2 text-center"
+  }, !conIA ? /*#__PURE__*/React.createElement("button", {
+    onClick: onConfiguraIA,
+    className: "text-xs text-zinc-600"
+  }, "🤖 Era giusta? (configura IA)") : appello.stato === "loading" ? /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-zinc-500 animate-pulse"
+  }, "🤖 Un momento...") : appello.stato === "no" ? /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-slate-400"
+  }, "🤖 No", appello.nota ? ": " + appello.nota : ".") : /*#__PURE__*/React.createElement(React.Fragment, null, appello.stato === "incerto" && /*#__PURE__*/React.createElement("p", {
+    className: "text-xs text-amber-500 mb-1"
+  }, "⚠️ Non sono riuscito a controllare."), /*#__PURE__*/React.createElement("button", {
+    onClick: eraGiusta,
+    className: "text-xs text-sky-400 hover:text-sky-300 transition"
+  }, "🤖 Era giusta?"))), /*#__PURE__*/React.createElement(ContestoConfiguraIA.Provider, {
+    value: onConfiguraIA
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "mb-3"
+  }, /*#__PURE__*/React.createElement(SpiegaAI, {
+    carta: cartaSpiega,
+    aiSettings: aiSettings,
+    lingue: lingue,
+    // 🤔 (non controllata) non passa per giusta: l'IA vede la risposta
+    esito: esito.giusta === true ? "giusta" : "sbagliata",
+    risposta: risposta.trim()
+  }))), /*#__PURE__*/React.createElement("button", {
     onClick: avanti,
     className: "w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 rounded-xl text-base transition btn-shadow"
   }, i + 1 >= items.length ? "Risultato →" : "Avanti →")));
