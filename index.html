@@ -3046,6 +3046,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"astratti", livello:"B1", it:"economia", en:"economy", fr:"économie", es:"economía", de:"Wirtschaft", pt:"economia", sp:"economia", mn:"ecunumia", cr:"economia", ge:"economia", ko:"경제", ar:"اقتصاد", zh:"经济", ja:"経済", ia:"economia", la:"oeconomia", grc:"οἰκονομία", verif:"mn:g" },
       { tema:"aggettivi", livello:"B1", it:"economico", en:"economical", fr:"économique", es:"económico", de:"preiswert", pt:"econômico", ca:"econòmic", sp:"conomi co/conomico", mn:"ecunòmicu/écunomicu", ge:"economico, a bon patto, a bon prexo", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g,sp:g" },
       { tema:"patologie", livello:"B1", it:"eczema", en:"eczema", fr:"eczéma", es:"eccema", de:"Ekzem", pt:"eczema", cr:"eczema", ko:"습진", ar:"أكزيما", zh:"湿疹", ja:"湿疹", ia:"eczema", nt:["mn"], verif:"cr:g" },
+      { tema:"luoghi", livello:"A2", it:"edicola", en:"newsstand", fr:"bouche", es:"papelería", de:"Zeitungsstand", pt:"papelaria", sp:"casòto", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"educato", en:"polite", fr:"poli", es:"educado", de:"höflich", pt:"educado", ru:"вежливый", ca:"educat", sp:"edücà", mn:"edu kà/edücà", cr:"ducat", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"astratti", livello:"B1", it:"educazione", en:"education", fr:"éducation", es:"educación", de:"Erziehung|Bildung", pt:"educação", sp:"edücassión", mn:"édücasciùn", cr:"ducazion", ge:"educaçion", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"astratti", livello:"B1", it:"effetto", en:"effect", sp:"efèto", mn:"efèttu/éfètu", cr:"efet", ge:"effetto", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
@@ -3105,6 +3106,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"B1", it:"fattibile", en:"feasible", fr:"faisable", es:"factible", de:"machbar", pt:"factível", ca:"factible", nt:["mn"] },
       { tema:"verbi", livello:"A1", it:"fatto", en:"made", sp:"fato", mn:"fatu", cr:"fat", ge:"fæto" },
       { tema:"arte", livello:"A2", it:"favola", en:"fairy story, tale, fable", fr:"fable|conte de fées", es:"fábula|cuento de hadas", de:"Fabel|Märchen", pt:"fábula|conto de fadas", sp:"fòa", mn:"fòa", cr:"fola", ge:"föa", ko:"우화|동화", zh:"寓言|童话", verif:"mn:g", ro:"fabulă|poveste" },
+      { tema:"astratti", livello:"A1", it:"favore", en:"favour | favor", fr:"faveur", es:"favor", de:"Gefallen", pt:"favor", sp:"favóe", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"vestiti", livello:"A2", it:"fazzoletto", en:"handkerchief", es:"pañuelo", ru:"платок", sp:"mandilo", mn:"mandilu", cr:"faz'olet", ge:"mandillo", verif:"mn:g" },
       { tema:"mesi", livello:"A1", it:"febbraio", en:"February", fr:"février", es:"febrero", de:"Februar", pt:"fevereiro", ru:"февраль", ca:"febrer", sp:"frevào", mn:"frévaa", cr:"fbrar", ge:"frevaa/freva", ko:"2월", ar:"فبراير", zh:"二月", ja:"2月", ia:"februario", la:"Februarius", grc:"Φεβρουάριος", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"salute", livello:"A1", it:"febbre", en:"fever", fr:"fièvre", es:"fiebre", de:"Fieber", pt:"febre", ru:"лихорадка|температура", ca:"febre", sp:"fréve, frévia", mn:"friéva", cr:"fèbra", ge:"freve", ko:"열", ar:"حمى", zh:"发烧", ja:"熱", ia:"febre", src:{"mn":"🤖 IA","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
@@ -4328,7 +4330,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 692;
+const VOC_VERSION = 693;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
