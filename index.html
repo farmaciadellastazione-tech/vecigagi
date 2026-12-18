@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO_DEFAULT ──────────────────
+      // ── VOCABOLARIO ──────────────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -2657,7 +2657,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"bussare| picchiare", en:"knock", fr:"frapper", es:"llamar|golpear", de:"klopfen", pt:"bater|tocar", ru:"стучать", ca:"trucar|colpejar", sp:"picaahe/picae", mn:"picaa/picaa", cr:"bus'as. pic'ar", ge:"piccâ", verif:"mn:g" },
       { tema:"oggetti", livello:"A1", it:"busta", en:"envelope", sp:"bùsta, enve lope/busta, envelope", mn:"biusta/büsta", cr:"busta", ge:"anvelop", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"buttare", en:"to throw (away)", fr:"jeter", es:"tirar", de:"werfen", pt:"jogar", sp:"butà eh/bütae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"grammatica", livello:"A1", it:"c'è", de:"es gibt" },
+      { tema:"grammatica", livello:"A1", it:"c'è", en:"there is", de:"es gibt" },
       { tema:"sport", livello:"A2", it:"caccia", en:"hunt", sp:"ca'cia/cacia", mn:"ca'cia/càcia", cr:"cazza/caz'a", ge:"caccia", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g,cr:g,ge:g" },
       { tema:"verbi", livello:"A2", it:"cacciare", en:"hunt", sp:"cacciahe/càciae", mn:"cacciaha/càciaa", cr:"caz'ar", ge:"cacciaha/cacciâ", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"mestieri", livello:"B1", it:"cacciatore", en:"hunter", sp:"caciadoe", mn:"caciaduu", cr:"caz'ator", ge:"cacciou", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g" },
@@ -2672,7 +2672,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"insulti", livello:"B2", it:"cagare", en:"to shit", fr:"chier", es:"cagar", de:"scheißen", pt:"cagar", ru:"срать", ca:"cagar", sp:"cagàaee/cagàe", mn:"cagaa", cr:"cagar", ge:"cagâ", ko:"똥을 싸다", ar:"يتغوط", zh:"拉屎", ja:"うんこする", ia:"cacar", la:"cacare", grc:"χέζειν", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g,sp:g", ro:"a căca" },
       { tema:"animali", livello:"A1", it:"cagnetto", en:"puppy", sp:"cagneto", mn:"càgnetu", cr:"cagnet", ge:"cagnetto", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g" },
       { tema:"verbi", livello:"A2", it:"calare", en:"to lower", sp:"calae", mn:"càlaa", cr:"calar", ge:"asbasciâ, chinâ", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g" },
-      { tema:"sport", livello:"A1", it:"calciatore", de:"Fußballspieler" },
+      { tema:"sport", livello:"A1", it:"calciatore", en:"soccer player", de:"Fußballspieler" },
       { tema:"sport", livello:"A1", it:"calcio", en:"football", fr:"football", es:"fútbol", de:"Fußball", pt:"futebol", ru:"футбол", ca:"futbol", sp:"cahosso/caosso", mn:"cahuussu/caussu", cr:"calz'", ge:"cäso", ko:"축구", ar:"كرة القدم", zh:"足球", ja:"サッカー", ia:"football", la:"pila pedalis", grc:"ποδόσφαιρο", verif:"mn:g,sp:g" },
       { tema:"cibo", livello:"A2", it:"caldarroste", en:"roasted chestnuts", sp:"rostìe/rostie", mn:"mundine,  rustiide/mundine,  rustìde", cr:" mundline", ge:"rostie", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"aggettivi", livello:"A2", it:"caldo", en:"hot|warm", fr:"chaud", es:"caliente", de:"heiß", pt:"quente", ru:"горячий|тёплый", ca:"calent", sp:"caödo/caödo", mn:"cauhdu/caüdu", cr:"cald", ge:"cado", ko:"뜨거운", ar:"حار", zh:"热", ja:"熱い", ia:"calide", la:"calidus", grc:"θερμός", verif:"mn:g,sp:g,cr:g", ro:"cald" },
@@ -2769,7 +2769,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"A2", it:"certo", en:"certain", fr:"certain", es:"cierto", de:"sicher", pt:"certo", sp:"sèrto, seguo", mn:"sèrtu", cr:"cert", ge:"seguo, ciæo, çerto", ko:"확실한", ar:"مؤكد", zh:"确定", ja:"確かな", ia:"certe", la:"certus", grc:"βέβαιος", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,cr:g" },
       { tema:"corpo", livello:"A2", it:"cervello", en:"brain", fr:"cerveau", es:"cerebro", de:"Gehirn", pt:"cérebro", ca:"cervell", sp:"servelo", mn:"servèlu", cr:"z'rved", ge:"çervello", ia:"cerebro", la:"cerebrum", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g", ro:"creier" },
       { tema:"animali", livello:"A2", it:"cervo volante", en:"stag beetle", sp:"tanagiòn/tanagion", mn:"tanagiùn", cr:"stroz'aplin", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"natura", livello:"B1", it:"cespo", sp:"cósto", mn:"cùstu", cr:"c'op", ge:"costo", verif:"mn:g" },
+      { tema:"natura", livello:"B1", it:"cespo", en:"clump", sp:"cósto", mn:"cùstu", cr:"c'op", ge:"costo", verif:"mn:g" },
       { tema:"casa", livello:"A2", it:"cesso", en:"toilet", fr:"toilettes", es:"retrete", de:"Toilette", pt:"banheiro", sp:"lego", mn:"legu", cr:"ces'", ge:"leugo, cagadô", verif:"mn:g" },
       { tema:"oggetti", livello:"A1", it:"cesto", en:"basket", fr:"panier", es:"cesta", de:"Korb", pt:"cesto", sp:"cavagno", mn:"curbìn", cr:"capagn, cavagnata", ge:"cavagno", verif:"sp:g" },
       { tema:"cibo", livello:"A1", it:"cetriolo", en:"cucumber", sp:"sitriè", mn:"kugèmeeu/cùghèméu", cr:"z'itriol", ge:"chighêumao", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,cr:g" },
@@ -3538,7 +3538,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"vestiti", livello:"A2", it:"occhiali", en:"glasses", fr:"lunettes", es:"gafas", de:"Brille", pt:"óculos|oculos", ru:"очки", ca:"ulleres", sp:"specéti, barìcole", mn:"specéti, uciali, ", cr:"oc'ali, spceti", ge:"speggietti/speggetti", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"corpo", livello:"A1", it:"occhio", en:"eye", fr:"œil", es:"ojo", de:"Auge", pt:"olho", ru:"глаз", ca:"ull", sp:"òcio", mn:"òciu", cr:"otch/oc'", ge:"êggiuuu/êuggio", ko:"눈", ar:"عين", zh:"眼睛", ja:"目", ia:"oculo", la:"oculus", grc:"ὀφθαλμός", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
       { tema:"aggettivi", livello:"A2", it:"occupato", en:"busy", fr:"occupé", es:"ocupado", de:"beschäftigt", pt:"ocupado", ru:"занятой", ca:"ocupat", sp:"okiupà/ocüpà", mn:"ucupà", cr:"ocupat", ge:"occupou", verif:"sp:g" },
-      { tema:"natura", livello:"A2", it:"oceano", de:"Ozean" },
+      { tema:"natura", livello:"A2", it:"oceano", en:"ocean", de:"Ozean" },
       { tema:"verbi", livello:"A2", it:"odorare|odore", en:"smell", fr:"sentir|odeur", es:"oler|olor", de:"riechen|Geruch", pt:"cheirar|cheiro", ru:"нюхать|запах", ca:"olorar|olor", sp:"odoàae/odoae", mn:"uduàa/ùduaa", cr:"odorar", verif:"mn:g" },
       { tema:"tempo", livello:"A1", it:"oggi", en:"today", sp:"anchè", mn:"anchè", cr:"ozi", ge:"ancheu", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g,cr:g", ro:"azi" },
       { tema:"cibo", livello:"A1", it:"olio", en:"oil", sp:"eio/èio", mn:"eyou/èiu", cr:"oli", ge:"eyou/euio", verif:"mn:g" },
@@ -3580,9 +3580,9 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"casa", livello:"A1", it:"panchina", en:"bench", es:"banco", sp:"banchina", mn:"banchina|bànchiea", cr:"banchina", ge:"banchiña", verif:"mn:g" },
       { tema:"corpo", livello:"A1", it:"pancia", en:"belly", sp:"pansa", mn:"pansa, büza", cr:"buz", ge:"pansa", verif:"sp:g" },
       { tema:"cibo", livello:"A1", it:"pane", en:"bread", sp:"pan", mn:"pan", cr:"pan", ge:"pan", src:{"mn":"🤖 IA"}, verif:"mn:g", ro:"pâine" },
-      { tema:"luoghi", livello:"A1", it:"panetteria", de:"Bäckerei" },
+      { tema:"luoghi", livello:"A1", it:"panetteria", en:"bakery", de:"Bäckerei" },
       { tema:"mestieri", livello:"A2", it:"panettiere", en:"baker", fr:"boulanger", es:"panadero", de:"Bäcker", pt:"padeiro", sp:"panetéo, panadéo, paneréo, panatéo", mn:"panatee", cr:"panatier", ge:"panatee/panatê", ko:"제빵사", ar:"خباز", zh:"面包师", ja:"パン屋", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
-      { tema:"cibo", livello:"A1", it:"panna", de:"Sahne" },
+      { tema:"cibo", livello:"A1", it:"panna", en:"cream", de:"Sahne" },
       { tema:"vestiti", livello:"A1", it:"pantaloni", en:"trousers", fr:"pantalon", es:"pantalones", de:"Hose", pt:"calças|calcas", ru:"брюки", ca:"pantalons", sp:"braghe", mn:"causùn", cr:"calz'on, braga", ge:"braghe", ko:"바지", ar:"بنطلون", zh:"裤子", ja:"ズボン", ia:"pantalones", verif:"sp:g" },
       { tema:"vestiti", livello:"A2", it:"pantofola|ciabatta", en:"slipper", fr:"pantoufle", es:"zapatilla", de:"Pantoffel", pt:"chinelo", ca:"pantufa", sp:"savata", mn:"savàta", cr:"pantofla, z'avata", ge:"savatta", ia:"pantuflo", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g", ro:"papuc" },
       { tema:"verbi", livello:"A2", it:"pare|sembra", en:"seems", fr:"il semble", es:"parece", de:"scheint", pt:"parece", ca:"sembla", sp:"a paaa/a paa", mn:"a pàa", ge:"pâ", verif:"mn:g" },
@@ -3644,7 +3644,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"corpo", livello:"A1", it:"petto", en:"chest", fr:"poitrine", es:"pecho", de:"Brust", pt:"peito", ru:"грудь", ca:"pit", sp:"pèto", mn:"pèttu", cr:"pet", ge:"peto", verif:"mn:g" },
       { tema:"oggetti", livello:"A2", it:"pezza", en:"patch", sp:"pèssa", mn:"pessa/péssa", cr:"pez'a", ge:"pessa", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"insulti", livello:"B1", it:"pezzente", en:"beggar", sp:"strasson", mn:"pessenté", cr:"pez'ente, acaton, straz'on", ge:"strasson, rebello, çinson", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
-      { tema:"oggetti", livello:"A1", it:"pezzo", de:"Stück" },
+      { tema:"oggetti", livello:"A1", it:"pezzo", en:"piece", de:"Stück" },
       { tema:"emotivi", livello:"A1", it:"piacere", en:"to like", sp:"piase", mn:"piazëë", cr:"piaz'er", ge:"piaxei ", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"natura", livello:"A2", it:"pianeta", en:"planet", fr:"planète", es:"planeta", de:"Planet", pt:"planeta", ru:"планета", ca:"planeta", sp:"pianeta", cr:"pianeta", ge:"pianeta" },
       { tema:"verbi", livello:"A1", it:"piangere", en:"cry", sp:"cian'se/cianze", mn:"cian ze/cianze", cr:"pianz'r", ge:"cianze", verif:"mn:g,sp:g" },
@@ -3711,7 +3711,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A1", it:"prendere", en:"take", fr:"prendre", es:"tomar", de:"nehmen", pt:"pegar", ru:"брать", ca:"agafar|prendre", sp:" piae, ciapàe", mn:"pigiaa| ciapaa", cr:"piar", ge:"piggià/piggiâ| acciappâ", ko:"잡다", ar:"يأخذ", zh:"拿", ja:"取る", ia:"prender", la:"capere", grc:"λαμβάνειν", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g", ro:"a lua" },
       { tema:"verbi", livello:"B1", it:"prendere in prestito", en:"borrow", fr:"emprunter", es:"pedir prestado", de:"ausleihen", pt:"pedir emprestado", ru:"брать взаймы", ca:"manllevar" },
       { tema:"verbi", livello:"B1", it:"preoccuparsi", en:"worry", fr:"s'inquiéter", es:"preocuparse", de:"sich sorgen", pt:"preocupar-se", ru:"беспокоиться", ca:"preocupar-se", sp:"preocüpasse", cr:"preocupars", ge:"preoccupâse" },
-      { tema:"salute", livello:"B1", it:"pressione", de:"Druck" },
+      { tema:"salute", livello:"B1", it:"pressione", en:"blood pressure", de:"Druck" },
       { tema:"salute", livello:"B2", it:"pressione arteriosa", en:"blood pressure|pressure", fr:"tension", es:"presión", de:"Blutdruck", pt:"pressão|pressao", ca:"pressió arterial", sp:"pressyon/pressión", mn:"presiùn", ge:"prescion", ko:"혈압", ar:"ضغط الدم", zh:"血压", ja:"血圧", ia:"pression", verif:"mn:g" },
       { tema:"luoghi", livello:"A2", it:"presso", en:"near|at|by", fr:"près de|chez|à", es:"cerca de|en|junto a", de:"in der Nähe von|bei|an", pt:"perto de|em|junto a", ca:"prop de|a", cr:"arent, vz'in, grenz, acant", ge:"vexin" },
       { tema:"verbi", livello:"B1", it:"prestare", en:"lend", fr:"prêter", es:"prestar", de:"leihen", pt:"emprestar", ru:"одалживать", ca:"prestar", sp:"enprestae, anprestae, areméte", mn:"prestaa, amprestaa", cr:"'nprstar", ge:"prestaa/presta", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
@@ -3851,7 +3851,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"astratti", livello:"A2", it:"sbaglio", en:"mistake", fr:"erreur", es:"error", de:"Fehler", pt:"erro", ca:"error", sp:"sbagio", mn:"sbagiu/zbagiu", cr:"sbai", ge:"sbalio", verif:"mn:g" },
       { tema:"persone", livello:"B1", it:"sbarbatello", en:"greenhorn", fr:"blanc-bec", es:"imberbe, novato", de:"Grünschnabel", pt:"novato", ca:"imberbe, novell", sp:"sbarbateo", mn:"sbarbatèlu/zbàrbatèlu", cr:"moclon, baldas'on, fantot", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"oggetti", livello:"B1", it:"sbarramento", en:"barrier", fr:"barrière", es:"barrera", de:"Barriere, Absperrung", pt:"barreira", ca:"barrera", sp:"sbaro", mn:"sbaramentu/zbàramentu", cr:"sbarament", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
-      { tema:"verbi", livello:"A2", it:"sbattere|urtare", sp:"sbate", mn:"sbàte/zbàté/sbàté", cr:"sbatr, urtar|batr", ge:"sbatte", verif:"mn:g" },
+      { tema:"verbi", livello:"A2", it:"sbattere|urtare", en:"to beat", sp:"sbate", mn:"sbàte/zbàté/sbàté", cr:"sbatr, urtar|batr", ge:"sbatte", verif:"mn:g" },
       { tema:"verbi", livello:"B1", it:"sbattersene", en:"to not give a damn", fr:"s'en foutre", es:"pasar de todo", de:"sich einen Dreck scheren", pt:"não estar nem aí", ca:"passar de tot", sp:"enbàtese", mn:"sbaaàtense/zbàténsé", ge:"battisene", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"aggettivi", livello:"A2", it:"sbattuto", en:"tired", fr:"épuisé", es:"agotado", de:"erschöpft", pt:"esgotado", ca:"esgotat", sp:"sbatü", mn:"s'batù/zbàtü", ge:"sbatuo", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"aggettivi", livello:"B1", it:"sbieco", en:"slanting", mn:"sbiecu/zbiécu", cr:"sbiec", ge:"sbiascio", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
@@ -4027,8 +4027,8 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"corpo", livello:"A2", it:"strattone", en:"yank", fr:"secousse", es:"tirón", de:"Ruck", pt:"puxão", ca:"estiró", sp:"tio, strepon", mn:"s'cian cùn/sciancùn", cr:"straton", ge:"streppon", verif:"mn:g" },
       { tema:"animali", livello:"B1", it:"struzzo", en:"ostrich", fr:"autruche", es:"avestruz", de:"Strauß", pt:"avestruz", ca:"estruç", mn:"strüssu", ge:"strusso", nt:["sp"] },
       { tema:"citazioni", livello:"B1", it:"stucco e pittura fan bella figura", en:"plaster and painting look good", fr:"le plâtre et la peinture font bonne figure", es:"el yeso y la pintura tienen buena presencia", de:"Stuck und Malerei machen eine gute Figur", pt:"o gesso e a pintura têm boa aparência", ca:"l'estuc i la pintura fan bona figura", sp:"Stuco e pitùa fan bela fegùa", mn:"stucu e pétüa fan bela figüa", ge:"stucco e pittüa fan bèlla figüa", la:"gypsum et pictura habent bonam speciem", src:{"mn":"🤖 IA"}, verif:"mn:g", ro:"tencuiala și pictura arată bine" },
-      { tema:"scuola", livello:"A1", it:"studente", de:"Schüler" },
-      { tema:"scuola", livello:"A1", it:"studiare", de:"lernen" },
+      { tema:"scuola", livello:"A1", it:"studente", en:"student", de:"Schüler" },
+      { tema:"scuola", livello:"A1", it:"studiare", en:"to study", de:"lernen" },
       { tema:"lavoro", livello:"A2", it:"studio", en:"office|studio", fr:"bureau|cabinet", es:"despacho|estudio", de:"Büro|Praxis", pt:"escritório|estúdio", ca:"despatx|estudi", sp:"scàgno", mn:"stüdio", cr:"studi", ge:"scàgno", verif:"sp:g" },
       { tema:"luoghi", livello:"A1", it:"su", en:"on", sp:"sü", mn:"sü", cr:"su", ge:"in sce, sciù", ro:"pe" },
       { tema:"tempo", livello:"A2", it:"subito", en:"immediately", sp:"sübito", mn:"sübitu", cr:"subt /sub't", ge:"subito", src:{"mn":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,ge:g" },
@@ -4340,7 +4340,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 694;
+const VOC_VERSION = 695;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
