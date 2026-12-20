@@ -836,6 +836,14 @@
   body.admin .submit-area {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   }
+  /* Barra admin compatta: lo stato prende la prima riga intera (prima, stretto
+     tra 13 pulsanti, andava a capo a ogni parola e la barra occupava mezzo schermo) */
+  .submit-area.admin-only { padding: 8px 16px; gap: 8px; }
+  .submit-area.admin-only .submit-count { flex: 1 1 100%; line-height: 1.4; }
+  .submit-area.admin-only .btn-gh-reset { padding: 6px 12px; }
+  .submit-area.admin-only .btn-gh-save,
+  .submit-area.admin-only .btn-gh-promote { padding: 7px 16px; }
+  .submit-area.admin-only .ai-toggle { padding: 4px 10px; }
   .btn-gh-save {
     background: #24292f;
     color: white;
