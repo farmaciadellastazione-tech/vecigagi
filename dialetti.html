@@ -5526,8 +5526,14 @@ function contributiNonInviati() {
   return !ADMIN && (Object.keys(contributions).length > 0 || extraWords.length > 0);
 }
 
+// Admin: correzioni e OK restano solo in memoria fino a "Salva su dialetti"
+// (o Promuovi): un tasto sbagliato (F5, Ctrl+R, Alt+←, Ctrl+W) li perdeva.
+function modificheAdminNonSalvate() {
+  return ADMIN && adminModifiedKeys.size > 0;
+}
+
 window.addEventListener('beforeunload', e => {
-  if (!contributiNonInviati()) return;
+  if (!contributiNonInviati() && !modificheAdminNonSalvate()) return;
   e.preventDefault();
   e.returnValue = ''; // il browser mostra il suo avviso "lasciare la pagina?"
 });
