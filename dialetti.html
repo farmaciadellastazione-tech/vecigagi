@@ -2921,6 +2921,7 @@ async function adminGhFetchFile(path) {
 
 async function adminCaricaDaGitHub() {
   adminLog('⏳ Carico dialetti.html + index.html…');
+  adminBozzaAttiva = false; // finché non si è deciso sul recupero, la bozza salvata non si tocca
   try {
     // In parallelo: candidati (editabili) + index (read-only)
     const [dial, idx] = await Promise.all([
@@ -2935,6 +2936,7 @@ async function adminCaricaDaGitHub() {
     adminOriginalKeys.clear();
     adminVoc.forEach(v => adminOriginalKeys.set(adminRowKey(v), new Set(Object.keys(v))));
     adminVoc.sort((a, b) => (a.it || '').localeCompare(b.it || '', 'it'));
+    adminFotografia = fotografaVoci(adminVoc);
 
     // — Index VOCABOLARIO_DEFAULT (lookup)
     adminIndexFile = idx.text;
@@ -2945,6 +2947,7 @@ async function adminCaricaDaGitHub() {
 
     adminLog(`✅ ${adminVoc.length} candidati · ${adminIndexVoc.length} voci in index`, 'success');
     adminModifiedKeys.clear();
+    proponiRecuperoBozzaAdmin();
     adminUpdateBadges();
     renderTable();
     updateStats();
@@ -3367,11 +3370,144 @@ function adminUpdateBadges() {
   if (btn) btn.disabled = (n === 0);
   const btnPromo = document.getElementById('btn-gh-promote');
   if (btnPromo) btnPromo.disabled = (ok === 0);
+  programmaBozzaAdmin(); // passa di qui dopo ogni modifica admin
+}
+
+// ─── BOZZA ADMIN (crash, PC riavviato, scheda scartata dal browser) ─────
+// Le modifiche admin vivono in memoria fino a "Salva su dialetti": l'avviso
+// all'uscita copre i tasti sbagliati, questa bozza il resto. Tiene SOLO le
+// voci toccate, ciascuna com'era al caricamento (prima) e com'è ora (dopo).
+// Al recupero si applica sopra i candidati appena scaricati, ma solo dove la
+// voce su GitHub è ancora com'era: se è cambiata nel frattempo (promozione,
+// altra scheda) si salta e si segnala, per non sovrascrivere lavoro più nuovo.
+// Una bozza per branch; una sola sessione admin per browser (vale l'ultima).
+const SK_BOZZA_ADMIN = 'dialetti_bozza_admin_v1:';
+let adminFotografia = new Map();  // chiave voce → forma normalizzata al caricamento
+let adminBozzaAttiva = false;     // false durante il caricamento e se l'admin tiene una bozza vecchia
+let timerBozzaAdmin = null;
+
+// Chiave per voce: `it`, con un contatore per gli omografi (stesso `it` più volte).
+function chiaviVoci(voc) {
+  const visti = new Map();
+  return voc.map(v => {
+    const it = String(v.it || '');
+    const n = visti.get(it) || 0;
+    visti.set(it, n + 1);
+    return n ? it + '\u0001' + n : it;
+  });
+}
+
+// Forma normalizzata (stringa) di una voce, come sopravvive a un salvataggio:
+// senza campi vuoti/false/interni (_…) e con le chiavi in ordine.
+function fotografaVoci(voc) {
+  const canonica = v => {
+    const o = {};
+    Object.keys(v).sort().forEach(k => {
+      const val = v[k];
+      if (k.startsWith('_') || val === undefined || val === null || val === '' || val === false) return;
+      o[k] = val;
+    });
+    return JSON.stringify(o);
+  };
+  const k = chiaviVoci(voc), foto = new Map();
+  voc.forEach((v, i) => foto.set(k[i], canonica(v)));
+  return foto;
+}
+
+// Le voci toccate rispetto alla fotografia: { k, prima, dopo } (null = assente).
+function bozzaAdminDaStato(foto, voc) {
+  const ora = fotografaVoci(voc), mod = [];
+  ora.forEach((dopo, k) => {
+    const prima = foto.get(k);
+    if (dopo !== prima) mod.push({ k, prima: prima === undefined ? null : JSON.parse(prima), dopo: JSON.parse(dopo) });
+  });
+  foto.forEach((prima, k) => { if (!ora.has(k)) mod.push({ k, prima: JSON.parse(prima), dopo: null }); });
+  return mod;
+}
+
+// Applica la bozza ai candidati freschi. Una voce si tocca solo se è ancora
+// com'era quando la bozza è cominciata; se è già come nella bozza, conta come fatta.
+function applicaBozzaAdmin(voc, modifiche) {
+  const out = voc.slice();
+  const k = chiaviVoci(out);
+  const foto = fotografaVoci(out);
+  const pos = new Map(k.map((key, i) => [key, i]));
+  const forma = o => o ? fotografaVoci([o]).get(String(o.it || '')) : undefined;
+  const applicate = [], saltate = [];
+  for (const m of modifiche) {
+    const nome = (m.dopo || m.prima || {}).it || m.k;
+    const attuale = foto.get(m.k);
+    if (attuale === forma(m.dopo)) { applicate.push(nome); continue; }
+    if (attuale !== forma(m.prima)) { saltate.push(nome); continue; }
+    const nuova = m.dopo ? JSON.parse(JSON.stringify(m.dopo)) : null;
+    if (pos.has(m.k)) out[pos.get(m.k)] = nuova;
+    else out.push(nuova);
+    applicate.push(nome);
+  }
+  return { voc: out.filter(v => v), applicate, saltate };
+}
+
+function salvaBozzaAdmin() {
+  clearTimeout(timerBozzaAdmin); timerBozzaAdmin = null;
+  if (!ADMIN || !adminBozzaAttiva) return;
+  try {
+    const modifiche = bozzaAdminDaStato(adminFotografia, adminVoc);
+    if (modifiche.length) localStorage.setItem(SK_BOZZA_ADMIN + GH_BRANCH, JSON.stringify({ savedAt: Date.now(), modifiche }));
+    else localStorage.removeItem(SK_BOZZA_ADMIN + GH_BRANCH);
+  } catch (e) { console.warn('Bozza admin non salvata:', e); }
+}
+
+function programmaBozzaAdmin() {
+  if (!ADMIN || !adminBozzaAttiva) return;
+  clearTimeout(timerBozzaAdmin);
+  timerBozzaAdmin = setTimeout(salvaBozzaAdmin, 300);
+}
+
+function togliBozzaAdmin() {
+  clearTimeout(timerBozzaAdmin); timerBozzaAdmin = null;
+  try { localStorage.removeItem(SK_BOZZA_ADMIN + GH_BRANCH); } catch (e) {}
+}
+
+// Dopo Salva/Promuovi: GitHub ora coincide con `fotoDopo`; la bozza tiene solo
+// ciò che è stato modificato DURANTE il salvataggio (di solito niente → si toglie).
+function azzeraBozzaAdmin(fotoDopo) {
+  adminFotografia = fotoDopo;
+  salvaBozzaAdmin();
+}
+
+// Dopo il caricamento da GitHub: c'è una bozza? Proporre il recupero.
+function proponiRecuperoBozzaAdmin() {
+  let b = null;
+  try { b = JSON.parse(localStorage.getItem(SK_BOZZA_ADMIN + GH_BRANCH) || 'null'); } catch (e) {}
+  if (!b || !Array.isArray(b.modifiche) || !b.modifiche.length) { adminBozzaAttiva = true; return; }
+  const n = b.modifiche.length;
+  const quando = b.savedAt ? new Date(b.savedAt).toLocaleString('it-IT') : '?';
+  if (confirm(`📝 C'è una bozza di ${n} ${n === 1 ? 'voce modificata' : 'voci modificate'} e non salvata (${quando}).\n\nRecuperarla?\n\nOK = recupera (le voci cambiate su GitHub nel frattempo NON vengono toccate: te le elenco)\nAnnulla = non ora`)) {
+    const r = applicaBozzaAdmin(adminVoc, b.modifiche);
+    adminVoc = r.voc;
+    adminVoc.sort((a, b2) => (a.it || '').localeCompare(b2.it || '', 'it'));
+    r.applicate.forEach(it => adminModifiedKeys.add(it));
+    adminBozzaAttiva = true;
+    salvaBozzaAdmin();
+    adminLog(`📝 Bozza recuperata: ${r.applicate.length} voci. Ricorda ☁️ Salva su dialetti.`, 'success');
+    if (r.saltate.length) {
+      const elenco = r.saltate.join(', ');
+      adminLog(`⚠️ Non recuperate (cambiate su GitHub nel frattempo): ${elenco}`, 'error');
+      alert(`⚠️ ${r.saltate.length} ${r.saltate.length === 1 ? 'voce non recuperata' : 'voci non recuperate'}, perché su GitHub sono cambiate dopo l'inizio del lavoro:\n\n${elenco}\n\nControllale e, se serve, rifai a mano la modifica.`);
+    }
+  } else if (confirm('🗑️ Cancellare per sempre la bozza?\n\nOK = cancella\nAnnulla = tienila: te la riproporrò alla prossima apertura (intanto, in questa pagina, il salvataggio automatico resta spento)')) {
+    togliBozzaAdmin();
+    adminBozzaAttiva = true;
+  } else {
+    adminBozzaAttiva = false;
+    adminLog('⚠️ Bozza tenuta per la prossima apertura: in questa pagina il salvataggio automatico della bozza è spento.', 'error');
+  }
 }
 
 function adminReset() {
   if (!adminModifiedKeys.size) { alert('Nessuna modifica da annullare.'); return; }
   if (!confirm('Annullare tutte le modifiche e ricaricare da GitHub?')) return;
+  togliBozzaAdmin();
   adminModifiedKeys.clear();
   adminCaricaDaGitHub();
   adminUpdateBadges();
@@ -3923,10 +4059,12 @@ async function adminSalvaSuGitHub() {
   btn.disabled = true; btn.textContent = '⏳ Salvataggio…';
   try {
     const nuovoSrc = adminRicostruisciDialetti(adminVoc);
+    const fotoSalvata = fotografaVoci(adminVoc); // ciò che finisce su GitHub
     const newSha = await adminGhPutFile(GH_PATH_DIALETTI, nuovoSrc, `Vaglio dialetti: ${n} voci aggiornate`);
     adminDialFile = nuovoSrc;
     adminDialSha = newSha;
     adminModifiedKeys.clear();
+    azzeraBozzaAdmin(fotoSalvata);
     adminLog(`✅ Salvato! ${n} voci aggiornate in dialetti.html`, 'success');
     btn.textContent = '✅ Salvato!';
     setTimeout(() => { btn.textContent = '☁️ Salva su dialetti'; adminUpdateBadges(); }, 2500);
@@ -4543,6 +4681,7 @@ async function adminPromuovi() {
     adminDialFile = nuoviDialettiSrc;
     adminVoc = nuoviCandidati;
     adminModifiedKeys.clear();
+    azzeraBozzaAdmin(fotografaVoci(nuoviCandidati)); // GitHub ora coincide con i candidati promossi
     const okMsg = `✅ Promosse ${ok.length} voci (${aggiunte} nuove, ${aggiornate} aggiornate).${aiSuffix} Index bumpato. Candidati: ${uscite} tolti, ${rimaste} restano per i dialetti mancanti.`;
     adminLog(okMsg, 'success');
     btn.textContent = '✅ Promosse!';
@@ -5531,6 +5670,11 @@ function contributiNonInviati() {
 function modificheAdminNonSalvate() {
   return ADMIN && adminModifiedKeys.size > 0;
 }
+
+// Bozza admin: si scrive subito (senza attendere il ritardo) quando la scheda
+// va in secondo piano o si chiude: dopo il browser potrebbe scartarla.
+window.addEventListener('pagehide', () => { if (ADMIN) salvaBozzaAdmin(); });
+document.addEventListener('visibilitychange', () => { if (ADMIN && document.visibilityState === 'hidden') salvaBozzaAdmin(); });
 
 window.addEventListener('beforeunload', e => {
   if (!contributiNonInviati() && !modificheAdminNonSalvate()) return;
