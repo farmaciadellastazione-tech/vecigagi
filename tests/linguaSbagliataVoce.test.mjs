@@ -27,9 +27,12 @@ test('mostrato nelle risposte scritte e in Risposta vocale', () => {
   assert.match(voce, /\briquadroLinguaSbagliata\b/);
 });
 
-test('in Risposta vocale il riquadro prende il posto di "Ho capito"', () => {
-  const voce = tra('stato === "domanda" && modalitaEffettiva === "voce"', 'React.createElement("input"', HTML.indexOf('function SchermataQuiz('));
-  const i = voce.indexOf('riquadroLinguaSbagliata');
-  assert.ok(i < voce.indexOf('Ho capito'), 'prima del messaggio del microfono');
-  assert.match(voce, /linguaSbagliata \? riquadroLinguaSbagliata : percepito !== null \?/);
+// Dalla code-review: riprovando col microfono dopo il riquadro, "🎤 Ho capito"
+// deve tornare a vedersi. Confermare dalla casella azzera "Ho capito" (così
+// compare il riquadro); un nuovo risultato del microfono ha la precedenza.
+test('in Risposta vocale: "Ho capito" del nuovo tentativo prima del riquadro vecchio', () => {
+  const voce = tra('stato === "domanda" && modalitaEffettiva === "voce"', '\\u23ED Salta', HTML.indexOf('function SchermataQuiz('));
+  assert.match(voce, /percepito !== null \? [\s\S]*: linguaSbagliata \? riquadroLinguaSbagliata : /);
+  // Invio e Conferma della casella azzerano "Ho capito" prima di verificare
+  assert.strictEqual((voce.match(/setPercepito\(null\);\s*onVerifica\(input\)/g) || []).length, 2);
 });

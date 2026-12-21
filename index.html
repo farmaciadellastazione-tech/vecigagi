@@ -15825,14 +15825,16 @@ function SchermataQuiz({
     // (richiesta di Dino). Stessa verifica della voce; niente autofocus, così
     // sul telefono la tastiera non copre il microfono.
     className: "pt-2"
-  }, linguaSbagliata ? riquadroLinguaSbagliata : percepito !== null ? /*#__PURE__*/React.createElement("div", {
+  // "Ho capito" (nuovo tentativo col microfono) prima del riquadro della lingua
+  // sbagliata; confermando dalla casella "Ho capito" si azzera e il riquadro compare
+  }, percepito !== null ? /*#__PURE__*/React.createElement("div", {
     className: "p-4 bg-amber-950 border-2 border-amber-700 rounded-2xl text-center mb-4",
     role: "status"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-amber-300 font-bold mb-1"
   }, percepito.trim() ? `🎤 Ho capito: «${percepito}»` : "🎤 Non ho capito"), /*#__PURE__*/React.createElement("p", {
     className: "text-sm text-slate-400"
-  }, percepito.trim() ? "Se non è quello che volevi dire, correggilo qui sotto e conferma (o riprova col microfono)." : "Riprova col microfono o scrivi la risposta qui sotto.")) : /*#__PURE__*/React.createElement("p", {
+  }, percepito.trim() ? "Se non è quello che volevi dire, correggilo qui sotto e conferma (o riprova col microfono)." : "Riprova col microfono o scrivi la risposta qui sotto.")) : linguaSbagliata ? riquadroLinguaSbagliata : /*#__PURE__*/React.createElement("p", {
     className: "text-center text-sm text-slate-500 mb-2"
   }, "✍️ oppure scrivi la risposta"), /*#__PURE__*/React.createElement("input", {
     type: "text",
@@ -15844,6 +15846,7 @@ function SchermataQuiz({
           e.preventDefault();
           return;
         }
+        setPercepito(null);
         onVerifica(input);
       }
     },
@@ -15852,6 +15855,7 @@ function SchermataQuiz({
   }), /*#__PURE__*/React.createElement("button", {
     onClick: () => {
       if (!input.trim()) return;
+      setPercepito(null);
       onVerifica(input);
     },
     className: `w-full font-extrabold py-3 rounded-2xl transition text-lg mb-1 ${input.trim() ? "bg-sky-500 hover:bg-sky-600 text-white btn-shadow" : "bg-zinc-800 text-zinc-600 cursor-not-allowed"}`
