@@ -31,7 +31,7 @@ test('il riquadro della lingua sbagliata monta EraGiusta con quella risposta', (
   assert.match(riquadro, /createElement\(EraGiusta, \{[^}]*risposta: rispostaAltraLingua/);
   assert.match(riquadro, /createElement\(EraGiusta, \{[^}]*modalita: modalita/);
   // accettata: si riverifica la stessa risposta (ora è un sinonimo salvato)
-  assert.match(riquadro, /onAccettata: g => onVerifica\(g\.risposta\)/);
+  assert.match(riquadro, /onAccettata: g => onVerifica\(g\.risposta[,)]/);
   // i pulsanti "(configura IA)" funzionano anche qui
   assert.match(riquadro, /ContestoConfiguraIA\.Provider/);
 });
@@ -40,4 +40,24 @@ test('App passa la risposta a SchermataQuiz', () => {
   assert.match(HTML, /const \[rispostaAltraLingua, setRispostaAltraLingua\] = useState\(""\)/);
   assert.match(HTML, /rispostaAltraLingua: rispostaAltraLingua,/);
   assert.match(tra('function SchermataQuiz(', ') {'), /\brispostaAltraLingua,/);
+});
+
+// Dalla code-review: se il sinonimo non si salva (localStorage pieno o
+// navigazione privata) la riverifica non deve fallire e lasciare il
+// riquadro fermo su "Un momento...": l'accettazione dell'IA vale comunque.
+test('accettata dall\'IA: la riverifica la conta giusta anche se non salvata', () => {
+  assert.match(HTML, /onAccettata: g => onVerifica\(g\.risposta, true\)/);
+  const v = tra('  function verificaRisposta(', '  function nonLoSo()');
+  assert.match(v, /^  function verificaRisposta\(risposta, accettataIA = false\)/);
+  const i = v.indexOf('if (accettataIA');
+  assert.ok(i > 0 && i < v.indexOf('let ok = isCorretta('), 'tra le previste prima del giudizio');
+  assert.match(v.slice(i, v.indexOf('\n', i)), /sinonimoSalvabile\(risposta\)/);
+});
+
+// Dalla code-review: dopo "No" (o "Inviato") si riprova: il cursore torna nella casella
+test('dopo il verdetto il cursore torna nella casella', () => {
+  const EG = tra('function EraGiusta(', '\n// Lingua in cui l\'IA spiega');
+  assert.match(EG, /^function EraGiusta\(\{[^}]*onFine\b/);
+  assert.match(EG, /stato === "no" \|\| stato === "inviato"\) onFine\?\.\(\)/);
+  assert.match(HTML, /onFine: \(\) => inputRef\.current\?\.focus\(\)/);
 });
