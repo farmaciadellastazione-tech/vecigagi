@@ -15248,6 +15248,7 @@ function SchermataQuiz({
   aiSettings,
   aiutino,
   linguaSbagliata,
+  rispostaAltraLingua,
   onVerifica,
   onAvanti,
   onSalta,
@@ -15742,7 +15743,22 @@ function SchermataQuiz({
     role: "status"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-amber-300 font-bold"
-  }, t.linguasbagliata, " ", linguaSbagliata.bandiera, " ", linguaSbagliata.nome, ". ", t.riprovain, " ", lA?.bandiera, " ", lA?.nome, ":")), /*#__PURE__*/React.createElement("input", {
+  }, t.linguasbagliata, " ", linguaSbagliata.bandiera, " ", linguaSbagliata.nome, ". ", t.riprovain, " ", lA?.bandiera, " ", lA?.nome, ":"),
+  // La parola può valere anche nella lingua richiesta (Dino, 2026-12-21):
+  // se l'IA la accetta diventa sinonimo e la si riverifica (conta giusta);
+  // se no si riprova come prima, senza penalità. Dialetti: "Segnala sinonimo".
+  /*#__PURE__*/React.createElement(ContestoConfiguraIA.Provider, {
+    value: onConfiguraIA
+  },/*#__PURE__*/React.createElement("div", {
+    className: "flex justify-center"
+  }, /*#__PURE__*/React.createElement(EraGiusta, {
+    carta: carta,
+    risposta: rispostaAltraLingua,
+    modalita: modalita,
+    lingue: lingue,
+    aiSettings: aiSettings,
+    onAccettata: g => onVerifica(g.risposta)
+  })))), /*#__PURE__*/React.createElement("input", {
     ref: inputRef,
     type: "text",
     value: input,
@@ -16303,6 +16319,7 @@ function App() {
   const [cardErrori, setCardErrori] = useState({}); // n. errori per chiave carta
   const [aiutino, setAiutino] = useState(null); // { maschera } dopo una risposta "quasi giusta" (vedi verificaRisposta)
   const [linguaSbagliata, setLinguaSbagliata] = useState(null); // lingua di una risposta giusta ma in un'altra lingua (vedi verificaRisposta)
+  const [rispostaAltraLingua, setRispostaAltraLingua] = useState(""); // ...e la risposta stessa, per "Era giusta?" nel riquadro
   const [segnalando, setSegnalando] = useState(false);
   const [pronunciaAperta, setPronunciaAperta] = useState(null); // codice lingua dialettale, o null
   const [configurando, setConfigurando] = useState(false);
@@ -16692,6 +16709,8 @@ function App() {
       const altra = linguaDellaRisposta(carta.tipo === "coniugazione" ? carta.forme || carta.entry : carta.entry, risposta, carta.tipo === "coniugazione" ? lingue.filter(l => l.attiva) : lingue, lA?.codice, carta.da || carta.lDA?.codice, carta.tipo === "coniugazione");
       if (altra) {
         setLinguaSbagliata(altra);
+        // Per "🤖 Era giusta?" nel riquadro: la casella si svuota, la risposta no
+        setRispostaAltraLingua(risposta);
         setInput("");
         return;
       }
@@ -17219,6 +17238,7 @@ function App() {
     aiSettings: aiSettings,
     aiutino: aiutino,
     linguaSbagliata: linguaSbagliata,
+    rispostaAltraLingua: rispostaAltraLingua,
     onVerifica: verificaRisposta,
     onAvanti: avanti,
     onSalta: salta,
