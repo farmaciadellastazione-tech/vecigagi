@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO_DEFAULT ──────────────────
+      // ── VOCABOLARIO ──────────────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -3550,7 +3550,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"A2", it:"noioso", en:"boring, dull", fr:"ennuyeux", es:"aburrido", de:"langweilig", pt:"chato, entediante", ca:"avorrit", sp:"setegoso", cr:"noios", ge:"angoscioso" },
       { tema:"dialogo", livello:"A1", it:"nome", en:"name", fr:"nom", es:"nombre", de:"Name", pt:"nome", ca:"nom", sp:"nome", mn:"nume", cr:"lom, nom", ge:"nomme " },
       { tema:"dialogo", livello:"A1", it:"non capisco", en:"I don't understand", fr:"Je ne comprends pas", es:"No entiendo", de:"ich verstehe nicht", pt:"Não entendo", ca:"No entenc", sp:"a ne capisso", mn:"a nu capissu", ge:"nucapisciu/no accapiscio| no capiscio", verif:"mn:g", ro:"nu înțeleg" },
-      { tema:"dialogo", livello:"A1", it:"non mi piace", en:"I don't like it", fr:"Je n'aime pas ça", es:"No me gusta", de:"Es gefällt mir nicht", pt:"Não gosto", ca:"No m'agrada", sp:"a neme chasa/a ne me ciasa", mn:"a nu me ciasa", ge:"no me piaxe", verif:"mn:g", ro:"nu-mi place" },
+      { tema:"dialogo", livello:"A1", it:"non mi piace", en:"I don't like it", fr:"Je n'aime pas ça", es:"No me gusta", de:"Es gefällt mir nicht", pt:"Não gosto", ca:"No m'agrada", sp:"a neme chasa/a ne me ciasa", mn:"a nu me ciaza", ge:"no me piaxe", verif:"mn:g", ro:"nu-mi place" },
       { tema:"famiglia", livello:"A1", it:"nonna", en:"grandmother|grandma|granny", fr:"grand-mère", es:"abuela", de:"Oma|Großmutter", pt:"avó|avo", ru:"бабушка", ca:"àvia", sp:"nona", mn:"nona", cr:"nona", ge:"nona, madunaha /nònna, madonnâ", ko:"할머니", ar:"جدة", zh:"奶奶", ia:"avia", la:"avia", grc:"τήθη", verif:"mn:g,sp:g,ge:g", ro:"bunică" },
       { tema:"famiglia", livello:"A1", it:"nonno", en:"grandfather|grandad|grandpa", fr:"grand-père", es:"abuelo", de:"Großvater|Opa", pt:"avô|avo", ca:"avi", sp:"nono", mn:"nònu", cr:"nono", ge:"nonnu, messiaavu, puegrande/nònno, messiavo, poæ grande", ko:"할아버지", ar:"جد", zh:"祖父|爷爷", ja:"祖父", ia:"avo", la:"avus", grc:"πάππος", verif:"mn:g,sp:g,ge:g", ro:"bunic" },
       { tema:"luoghi", livello:"A2", it:"nord", en:"north", fr:"nord", es:"norte", de:"Nord", pt:"norte", ru:"север", ca:"nord", sp:"nòrde", mn:"tramuntana", cr:"nòrd ", ge:"nòrd ", verif:"cr:g" },
@@ -4445,7 +4445,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 709;
+const VOC_VERSION = 710;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
