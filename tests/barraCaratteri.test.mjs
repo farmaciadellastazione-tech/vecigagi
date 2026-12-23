@@ -12,12 +12,20 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
 const DIAL = fs.readFileSync(ROOT + '/dialetti.html', 'utf8').replace(/\r\n/g, '\n');
 
-function caratteri() {
-  const i = DIAL.indexOf('const CARATTERI_SPECIALI = [');
+const EDIT = fs.readFileSync(ROOT + '/edit.html', 'utf8').replace(/\r\n/g, '\n');
+
+function caratteri(src = DIAL) {
+  const i = src.indexOf('const CARATTERI_SPECIALI = [');
   assert.ok(i >= 0, 'CARATTERI_SPECIALI non trovato');
-  const blocco = DIAL.slice(i + 'const CARATTERI_SPECIALI = '.length, DIAL.indexOf('];', i) + 1);
+  const blocco = src.slice(i + 'const CARATTERI_SPECIALI = '.length, src.indexOf('];', i) + 1);
   return new Function('return ' + blocco)().flat();
 }
+
+test('edit.html: la barra caratteri ha anche æ ç n̈ ñ ż (minuscole e maiuscole), senza doppioni', () => {
+  const c = caratteri(EDIT);
+  for (const ch of ['æ', 'ç', 'n\u0308', 'ñ', 'ż', 'Æ', 'Ç', 'Ñ', 'Ż']) assert.ok(c.includes(ch), `edit.html: manca ${ch}`);
+  assert.strictEqual(new Set(c).size, c.length, 'edit.html: caratteri doppi nella barra');
+});
 
 test('barra caratteri: ci sono æ ç ñ ż (minuscole e maiuscole)', () => {
   const c = caratteri();
