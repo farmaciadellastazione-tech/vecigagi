@@ -836,10 +836,27 @@
   body.admin .submit-area {
     background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
   }
-  /* Barra admin compatta: lo stato prende la prima riga intera (prima, stretto
-     tra 13 pulsanti, andava a capo a ogni parola e la barra occupava mezzo schermo) */
-  .submit-area.admin-only { padding: 8px 16px; gap: 8px; }
-  .submit-area.admin-only .submit-count { flex: 1 1 100%; line-height: 1.4; }
+  /* Barra admin compatta, su una riga: stato + Annulla, ⋯ Altro, Salva, +AI,
+     Verifica, Promuovi (prima andava su 2-3 righe e Promuovi finiva fuori schermo) */
+  .submit-area.admin-only { padding: 6px 16px; gap: 8px; }
+  /* Stato su UNA riga, troncato con "…" (il testo intero è nel title, vedi adminLog):
+     cede spazio ai pulsanti, così Promuovi resta sempre a schermo */
+  .submit-area.admin-only .submit-count { flex: 1 1 180px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.4; }
+  .submit-area.admin-only > button,
+  .submit-area.admin-only > label,
+  .submit-area.admin-only > details { flex-shrink: 0; }
+  /* Menu "⋯ Altro": si apre verso l'alto, sopra la barra */
+  .admin-altro { position: relative; }
+  .admin-altro > summary { list-style: none; user-select: none; }
+  .admin-altro > summary::-webkit-details-marker { display: none; }
+  .admin-altro[open] > summary { background: rgba(255,255,255,0.15); }
+  .admin-altro-menu {
+    position: absolute; bottom: calc(100% + 8px); left: 0; z-index: 60;
+    display: flex; flex-direction: column; gap: 4px; min-width: 240px; padding: 6px;
+    background: #1e293b; border: 1px solid rgba(255,255,255,0.2); border-radius: 10px;
+    box-shadow: 0 -6px 20px rgba(0,0,0,0.35);
+  }
+  .admin-altro-menu .btn-gh-reset { text-align: left; white-space: nowrap; }
   .submit-area.admin-only .btn-gh-reset { padding: 6px 12px; }
   .submit-area.admin-only .btn-gh-save,
   .submit-area.admin-only .btn-gh-promote { padding: 7px 16px; }
@@ -1304,14 +1321,20 @@
     <span id="admin-branch-badge" style="display:none; font-size:12px; font-weight:700; margin-left:8px; padding:2px 8px; border-radius:6px"></span>
   </div>
   <button class="btn-gh-reset" onclick="adminReset()">Annulla</button>
-  <button class="btn-gh-reset" onclick="adminMostraToken()" title="Mostra/copia il PAT GitHub salvato in questo browser">👁️</button>
-  <button class="btn-gh-reset" onclick="adminResetToken()" title="Cancella il PAT GitHub salvato">🔑</button>
-  <button class="btn-gh-reset" onclick="adminImportApri()" title="Importa traduzioni da un file (HTML/JS/JSON) e proponi modifiche">📤 Importa</button>
-  <button class="btn-gh-reset" onclick="adminImportDaLG()" title="Importa i candidati raccolti in Lettura guidata in QUESTO browser (parole toccate nelle storie, salvate nel localStorage)">📖 Importa da Lettura guidata</button>
-  <button class="btn-gh-reset" onclick="apriExportModal()" title="Esporta i candidati (filtrati o tutti) in CSV o JSON">📥 Esporta</button>
-  <button class="btn-gh-reset" onclick="adminImportaDaIndex()" title="Aggiunge ai candidati le voci di index che mancano del dialetto selezionato (da compilare)">⬇️ Importa da index</button>
-  <button class="btn-gh-reset" onclick="adminPulisciGiaInIndex()" title="Svuota i valori dialetto identici a index e rimuove le voci interamente coperte da index">🧹 Pulisci già-in-index</button>
-  <button class="btn-gh-reset" onclick="adminScartaGiaInIndex()" title="Scarta TUTTE le voci «già in index» per il dialetto selezionato (anche se hanno un valore in un altro dialetto, che verrà perso)">🗑️ Scarta già-in-index</button>
+  <!-- Comandi rari in un menu che si apre verso l'alto: la barra resta su una riga -->
+  <details class="admin-altro">
+    <summary class="btn-gh-reset" title="Importa, esporta, pulizie, token">⋯ Altro</summary>
+    <div class="admin-altro-menu" onclick="if (event.target.closest('button')) this.parentElement.open = false">
+      <button class="btn-gh-reset" onclick="adminImportApri()" title="Importa traduzioni da un file (HTML/JS/JSON) e proponi modifiche">📤 Importa</button>
+      <button class="btn-gh-reset" onclick="adminImportDaLG()" title="Importa i candidati raccolti in Lettura guidata in QUESTO browser (parole toccate nelle storie, salvate nel localStorage)">📖 Importa da Lettura guidata</button>
+      <button class="btn-gh-reset" onclick="adminImportaDaIndex()" title="Aggiunge ai candidati le voci di index che mancano del dialetto selezionato (da compilare)">⬇️ Importa da index</button>
+      <button class="btn-gh-reset" onclick="apriExportModal()" title="Esporta i candidati (filtrati o tutti) in CSV o JSON">📥 Esporta</button>
+      <button class="btn-gh-reset" onclick="adminPulisciGiaInIndex()" title="Svuota i valori dialetto identici a index e rimuove le voci interamente coperte da index">🧹 Pulisci già-in-index</button>
+      <button class="btn-gh-reset" onclick="adminScartaGiaInIndex()" title="Scarta TUTTE le voci «già in index» per il dialetto selezionato (anche se hanno un valore in un altro dialetto, che verrà perso)">🗑️ Scarta già-in-index</button>
+      <button class="btn-gh-reset" onclick="adminMostraToken()" title="Mostra/copia il PAT GitHub salvato in questo browser">👁️ Mostra token</button>
+      <button class="btn-gh-reset" onclick="adminResetToken()" title="Cancella il PAT GitHub salvato">🔑 Cancella token</button>
+    </div>
+  </details>
   <button class="btn-gh-save" id="btn-gh-save" onclick="adminSalvaSuGitHub()" disabled>
     ☁️ Salva su dialetti
   </button>
@@ -2824,6 +2847,7 @@ function adminLog(msg, kind) {
   const el = document.getElementById('admin-gh-status');
   if (!el) return;
   el.textContent = msg;
+  el.title = msg; // nella barra il messaggio è troncato con "…": intero al passaggio del mouse
   el.style.color = kind === 'error' ? '#fca5a5' : kind === 'success' ? '#86efac' : 'rgba(255,255,255,0.7)';
 }
 
@@ -5592,6 +5616,11 @@ function modificheAdminNonSalvate() {
 // Bozza admin: si scrive subito (senza attendere il ritardo) quando la scheda
 // va in secondo piano o si chiude: dopo il browser potrebbe scartarla.
 window.addEventListener('pagehide', () => { if (ADMIN) salvaBozzaAdmin(); });
+
+// Menu "⋯ Altro" della barra admin: si chiude con un clic fuori
+document.addEventListener('click', e => {
+  document.querySelectorAll('details.admin-altro[open]').forEach(d => { if (!d.contains(e.target)) d.open = false; });
+});
 document.addEventListener('visibilitychange', () => { if (ADMIN && document.visibilityState === 'hidden') salvaBozzaAdmin(); });
 
 window.addEventListener('beforeunload', e => {
