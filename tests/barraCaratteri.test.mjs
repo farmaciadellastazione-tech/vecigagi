@@ -21,6 +21,12 @@ function caratteri(src = DIAL) {
   return new Function('return ' + blocco)().flat();
 }
 
+test('edit.html: lettere di tedesco (ß), francese (œ), portoghese (ã õ) e rumeno (ă ș ț, con la virgola sotto)', () => {
+  const c = caratteri(EDIT);
+  for (const ch of ['ß', 'œ', 'Œ', 'ã', 'õ', 'Ã', 'Õ', 'ă', 'Ă', '\u0219', '\u021B', '\u0218', '\u021A']) assert.ok(c.includes(ch), `edit.html: manca ${ch}`);
+  assert.ok(!c.includes('\u015F') && !c.includes('\u0163'), 'il rumeno usa ș ț con la virgola, non ş ţ con la cediglia');
+});
+
 test('edit.html: la barra caratteri ha anche æ ç n̈ ñ ż (minuscole e maiuscole), senza doppioni', () => {
   const c = caratteri(EDIT);
   for (const ch of ['æ', 'ç', 'n\u0308', 'ñ', 'ż', 'Æ', 'Ç', 'Ñ', 'Ż']) assert.ok(c.includes(ch), `edit.html: manca ${ch}`);
