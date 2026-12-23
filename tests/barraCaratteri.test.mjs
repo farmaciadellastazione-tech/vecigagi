@@ -1,0 +1,31 @@
+// dialetti.html, barra CARATTERI: deve avere le lettere che le voci dialettali
+// usano davvero e che la tastiera italiana non ha (segnalazione di Dino
+// 2026-12-23: "mancano alcuni simboli tipo ae ç"). Conteggio nelle voci
+// sp/mn/ge/cr quel giorno: ç 108, æ 82, ñ 31, ż 20 — nessuna era sulla barra.
+//   eseguire con:  node --test
+import { test } from 'node:test';
+import assert from 'node:assert';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url)) + '/..';
+const DIAL = fs.readFileSync(ROOT + '/dialetti.html', 'utf8').replace(/\r\n/g, '\n');
+
+function caratteri() {
+  const i = DIAL.indexOf('const CARATTERI_SPECIALI = [');
+  assert.ok(i >= 0, 'CARATTERI_SPECIALI non trovato');
+  const blocco = DIAL.slice(i + 'const CARATTERI_SPECIALI = '.length, DIAL.indexOf('];', i) + 1);
+  return new Function('return ' + blocco)().flat();
+}
+
+test('barra caratteri: ci sono æ ç ñ ż (minuscole e maiuscole)', () => {
+  const c = caratteri();
+  for (const ch of ['æ', 'ç', 'ñ', 'ż', 'Æ', 'Ç', 'Ñ', 'Ż']) assert.ok(c.includes(ch), `manca ${ch}`);
+});
+
+test('barra caratteri: restano dieresi, acuti e circonflessi, senza doppioni', () => {
+  const c = caratteri();
+  for (const ch of ['ä', 'ö', 'ü', 'é', 'ó', 'â', 'ê', 'ô']) assert.ok(c.includes(ch), `manca ${ch}`);
+  assert.strictEqual(new Set(c).size, c.length, 'caratteri doppi nella barra');
+});
