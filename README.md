@@ -35,10 +35,10 @@ The base language is Italian. Coverage in the table below indicates how many of 
 |----------|--------:|---------:|
 | 🇮🇹 Italian | <!--conta:it-->2,048<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
 | 🇬🇧 English | <!--conta:en-->2,048<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
-| 🇪🇸 Spanish | <!--conta:es-->1,475<!--/conta--> | <!--perc:es-->72%<!--/perc--> |
-| 🇫🇷 French | <!--conta:fr-->1,456<!--/conta--> | <!--perc:fr-->71%<!--/perc--> |
-| 🇩🇪 German | <!--conta:de-->1,495<!--/conta--> | <!--perc:de-->73%<!--/perc--> |
-| 🇵🇹 Portuguese | <!--conta:pt-->1,450<!--/conta--> | <!--perc:pt-->71%<!--/perc--> |
+| 🇪🇸 Spanish | <!--conta:es-->1,488<!--/conta--> | <!--perc:es-->73%<!--/perc--> |
+| 🇫🇷 French | <!--conta:fr-->1,469<!--/conta--> | <!--perc:fr-->72%<!--/perc--> |
+| 🇩🇪 German | <!--conta:de-->1,508<!--/conta--> | <!--perc:de-->74%<!--/perc--> |
+| 🇵🇹 Portuguese | <!--conta:pt-->1,463<!--/conta--> | <!--perc:pt-->71%<!--/perc--> |
 | 🇷🇺 Russian | <!--conta:ru-->647<!--/conta--> | <!--perc:ru-->32%<!--/perc--> |
 | 🇨🇳 Chinese | <!--conta:zh-->535<!--/conta--> | <!--perc:zh-->26%<!--/perc--> |
 | 🇰🇷 Korean | <!--conta:ko-->533<!--/conta--> | <!--perc:ko-->26%<!--/perc--> |
@@ -65,7 +65,7 @@ The base language is Italian. Coverage in the table below indicates how many of 
 
 | Dialect | Entries | Notes |
 |---------|--------:|-------|
-| 🏛️ Genoese | <!--conta:ge-->1,649<!--/conta--> | Genoa, Liguria |
+| 🏛️ Genoese | <!--conta:ge-->1,662<!--/conta--> | Genoa, Liguria |
 | ⚓ Spezzino | <!--conta:sp-->1,803<!--/conta--> | La Spezia, Liguria |
 | 🏖️ Manarolese | <!--conta:mn-->1,507<!--/conta--> | Manarola (Cinque Terre) — grown from community-lent printed sources |
 | 🪨 Carrarino | <!--conta:cr-->1,484<!--/conta--> | Carrara, Tuscany |
