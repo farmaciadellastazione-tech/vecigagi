@@ -2333,12 +2333,12 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO ──────────────────────────
+      // ── VOCABOLARIO_DEFAULT ──────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"animali", livello:"A1", it:"abbaiare", en:"to bark", sp:"bagiae", mn:"bagiàà/bàgiaa", ge:"baiâ" },
-      { tema:"verbi", livello:"B1", it:"abbandonare", en:"to abandon, to leave", sp:"abandonà eh/abandonae", cr:"abandonar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"B1", it:"abbandonare", en:"to abandon", fr:"abandonner", es:"abandonar", de:"verlassen", pt:"abandonar", sp:"abandonà eh/abandonae", cr:"abandonar", ge:"abbandu naa/abbandonâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"A2", it:"abbassare", en:"lower", sp:"sbassae,abassà'e,/sbassae,abassae,", mn:"bassaa,sbassaa/basaa,zbasaa", cr:"abas'ar", ge:"bassâ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"abbassare", en:"to lower", sp:"sbassae, abassà'e/sbassae, abassae", mn:"sbassaa/zbàssaa/sbàssaa", cr:"abas'ar", ge:"asbasciâ ", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"mn:g,sp:g,cr:g", audio:{"cr":"abasar.mp3"} },
       { tema:"aggettivi", livello:"A2", it:"abbassato", en:"lowered", sp:"abassà", mn:"sbass'à/zbassà", cr:"abas'at", ge:"asbasciâ", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
@@ -2346,33 +2346,33 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"luoghi", livello:"B2", it:"abbazia", en:"abbey", fr:"abbaye", es:"abadía", de:"Abtei", pt:"abadia", ca:"abadia", sp:"abadìa/abadìa", mn:"abadìa", cr:"convent", ge:"abàdìa/abbadìa", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g,cr:g", audio:{"cr":"convent.mp3"} },
       { tema:"insulti", livello:"B1", it:"abbelinato|sciocco|stupido", en:"foolish|silly", fr:"idiot|bête", ru:"глупый", sp:"abelinà", mn:"abelinà", cr:"s'malò", ge:"abelinouu/abelinou", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"verbi", livello:"B1", it:"abbellire", en:"beautify", sp:"abelie", mn:"abelì", cr:"ablìr|ablir", ge:"abelì", verif:"sp:g,ge:g,cr:g" },
-      { tema:"verbi", livello:"A2", it:"abbracciare", en:"to hug", sp:"abrassà eh/abrassae", cr:"a brazar/abraz'ar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"A2", it:"abbracciare", en:"to hug", fr:"embrasser", es:"abrazar", de:"umarmen", pt:"abraçar", sp:"abrassà eh/abrassae", cr:"a brazar/abraz'ar", ge:"abbrassàa/abbrassâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"salute", livello:"B1", it:"abbronzatura", en:"suntan", fr:"bronzage", es:"bronceado", de:"Bräune", pt:"bronzeado", ru:"загар", ca:"bronzejat", sp:"abronzatûa", mn:"abrunzatûa", ge:"abronzatûa", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"natura", livello:"A1", it:"abete", en:"fir", sp:"abéto", mn:"abetu/abëtu", cr:"abet", ge:"abetu/abeto", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g,cr:g" },
-      { tema:"verbi", livello:"A1", it:"abitare", en:"to live", sp:"sta eh dékà/stae de ca'", cr:"abitar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
-      { tema:"vestiti", livello:"A2", it:"abito", en:"dress, suit", sp:"vestido", cr:"vstit", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
-      { tema:"verbi", livello:"B1", it:"abituarsi", en:"to get used to", sp:"abetüásse", cr:"abituars, avz'ars", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"A1", it:"abitare", en:"to live", fr:"habiter", es:"habitar, vivir", de:"wohnen", pt:"morar, habitar", sp:"sta eh dékà/stae de ca'", cr:"abitar", ge:"stâ de casa", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"vestiti", livello:"A2", it:"abito", en:"dress, suit", fr:"robe, costume", es:"vestido, traje", de:"Kleid, Anzug", pt:"vestido, fato", sp:"vestido", cr:"vstit", ge:"vestî, röba", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"verbi", livello:"B1", it:"abituarsi", en:"to get used to", fr:"s'habituer", es:"acostumbrarse", de:"sich gewöhnen", pt:"costumar-se", sp:"abetüásse", cr:"abituars, avz'ars", ge:"faalandiu/fâ l'andio", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"aggettivi", livello:"A2", it:"abituato|avvezzo", en:"accustomed", sp:"abetüà", mn:"abituà", cr:"abituat", ge:"abituhouu/abituou", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
-      { tema:"astratti", livello:"A2", it:"abitudine", en:"habit", sp:"abetüdine", cr:"abitudine", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
-      { tema:"verbi", livello:"B1", it:"accadere", en:"to happen", sp:"entra vegnì eh, capità eh, sucede/entravegnie, capitae, sücede", cr:"sucedr", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"astratti", livello:"A2", it:"abitudine", en:"habit", fr:"habitude", es:"costumbre, hábito", de:"Gewohnheit", pt:"hábito, costume", sp:"abetüdine", cr:"abitudine", ge:"andio", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"verbi", livello:"B1", it:"accadere", en:"to happen", fr:"se passer, arriver", es:"suceder, ocurrir", de:"passieren, geschehen", pt:"acontecer, suceder", sp:"entra vegnì eh, capità eh, sucede/entravegnie, capitae, sücede", cr:"sucedr", ge:"intravegnii/intravegnÎ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"luoghi", livello:"A1", it:"accanto", en:"next to", fr:"à côté", es:"al lado", de:"daneben", pt:"ao lado", sp:"a rente, a canto, aaossòco/a rente, a canto, ao sòco", mn:"daarënte", cr:" arent,  acant,  grenz", ge:"vexin à", ia:"apud", verif:"mn:g,sp:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"accarezzare", en:"pet", sp:"caessae", mn:"càéssaa/càésaa", cr:"acarz'ar", ge:"cæzâ", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g,cr:g", audio:{"cr":"acarzar.mp3"} },
       { tema:"verbi", livello:"A2", it:"accecare", en:"to blind", sp:"orbì'e,guersiìé/orbie, guersie", mn:"urbii/ùrbii", cr:"az'car, urbir, sgurz'ir", ge:"inorbî", verif:"mn:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"accendere", en:"to light", sp:"assende", mn:"assende/asende", cr:"az'endr", ge:"assende/açende", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"oggetti", livello:"A2", it:"accetta", en:"hatchet", sp:"picòsso, marassa", mn:"picossu", cr:"s'gura, manara, as'la", ge:"piccosso", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,cr:g" },
-      { tema:"verbi", livello:"A2", it:"accettare", en:"to accept", cr:"acetar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"A2", it:"accettare", en:"to accept", fr:"accepter", es:"aceptar", de:"akzeptieren, annehmen", pt:"aceitar", cr:"acetar", ge:"asettaa/açettâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"oggetti", livello:"B1", it:"acciaio", en:"steel", sp:"assào", mn:"assaa/asaa", cr:"az'ar", ge:"assaa/äsâ", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"cibo", livello:"A2", it:"acciuga", en:"anchovy", sp:"anciùüa/anciüa", mn:"anciùüa/anciüa", cr:"nc'uga, ac'uga", ge:"anciùüa/anciua", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"cibo", livello:"A2", it:"acciughe", en:"anchovies", sp:"anciüe", mn:"anciüe", cr:"nc'ughe, ac'ughe", ge:"anciüe/anciôe", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
-      { tema:"verbi", livello:"B1", it:"accogliere", en:"to welcome", cr:"acoir", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
-      { tema:"verbi", livello:"A2", it:"accompagnare", en:"to accompany", sp:"aconpagnà eh/aconpagnae", cr:"aconpagnar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"B1", it:"accogliere", en:"to welcome", fr:"accueillir", es:"acoger, recibir", de:"empfangen, aufnehmen", pt:"acolher, receber", cr:"acoir", ge:"ackoggee/accheugge", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"verbi", livello:"A2", it:"accompagnare", en:"to accompany", fr:"accompagner", es:"acompañar", de:"begleiten", pt:"acompanhar", sp:"aconpagnà eh/aconpagnae", cr:"aconpagnar", ge:"accumpagnàa/accompagnâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"dialogo", livello:"B1", it:"accordo", en:"agreement", sp:"acòrdio", mn:"àcordiu", cr:"acordi", ge:"akordiu/accordio", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"verbi", livello:"B1", it:"accorgersi|rendersi conto", en:"realise", fr:"se rendre compte", es:"darse cuenta", de:"merken|erkennen", pt:"perceber", ru:"понимать|осознавать", ca:"adonar-se", sp:"ascòrzese", mn:"acóorzése/acorzése", cr:"acorzrs'", ge:"accòrzise", verif:"sp:g,mn:g,cr:g" },
       { tema:"cibo", livello:"A2", it:"aceto", en:"vinegar", fr:"vinaigre", es:"vinagre", de:"Essig", pt:"vinagre", sp:"a se/ asé", mn:"asee/àzëë", cr:"az'et", ge:"axou", ia:"aceto", verif:"mn:g,sp:g,cr:g" },
       { tema:"natura", livello:"A1", it:"acqua", en:"water", fr:"eau|o|au", es:"agua", de:"Wasser", pt:"água|agua", ru:"вода", ca:"aigua", sp:"ahigoa/àigoa", mn:"aigua/aigua", cr:"aqua| acua", ge:"eigua/ægua", ko:"물", ar:"ماء", zh:"水", ja:"水", ia:"aqua", la:"aqua", grc:"ὕδωρ", verif:"mn:g,sp:g,ge:g,cr:g", ro:"apă" },
-      { tema:"verbi", livello:"A2", it:"acquistare", en:"to buy, to purchase", sp:"cata eh/catae", cr:"comprar", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
-      { tema:"lavoro", livello:"A2", it:"acquisto", en:"purchase", sp:"acàto", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"aggettivi", livello:"B1", it:"adatto", en:"suitable", cr:"adat", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"A2", it:"acquistare", en:"to buy", fr:"acheter", es:"comprar", de:"kaufen", pt:"comprar", sp:"cata eh/catae", cr:"comprar", ge:"accattaah/accattâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"lavoro", livello:"A2", it:"acquisto", en:"purchase", fr:"achat", es:"compra", de:"Kauf", pt:"compra", sp:"acàto", ge:"accattu/accatto", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"aggettivi", livello:"B1", it:"adatto", en:"suitable", fr:"adapté", es:"adecuado, apto", de:"geeignet", pt:"adequado, apropriado", cr:"adat", ge:"adattu/adatto", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"aggettivi", livello:"A2", it:"addormentato", en:"asleep", fr:"endormi", es:"dormido", de:"eingeschlafen", pt:"adormecido", ru:"спящий", ca:"adormit", sp:"adormì", mn:"adurmìi/adurmì", cr:"adurmì, adurmentà, adurmentat", ge:"addurmìu/addormîo", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g" },
       { tema:"tempo", livello:"A1", it:"adesso|ora", en:"now", sp:"adèssa, aóa, adèsso", mn:"aua/àua", cr:"mò  ", ge:"oùwa/oua", verif:"mn:g,sp:g,cr:g" },
       { tema:"verbi", livello:"B1", it:"adoperare", en:"to use", fr:"utiliser", es:"usar, emplear", de:"verwenden, benutzen", pt:"usar, empregar", ca:"usar, emprar", sp:"devoaae/devoae", mn:"déveaha/déveaa", ge:"dêuvia", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g" },
@@ -4445,7 +4445,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 711;
+const VOC_VERSION = 712;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
