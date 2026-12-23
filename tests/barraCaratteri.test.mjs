@@ -24,6 +24,10 @@ test('barra caratteri: ci sono æ ç ñ ż (minuscole e maiuscole)', () => {
   for (const ch of ['æ', 'ç', 'ñ', 'ż', 'Æ', 'Ç', 'Ñ', 'Ż']) assert.ok(c.includes(ch), `manca ${ch}`);
 });
 
+test('barra caratteri: c\'è la n velare genovese n̈ (n + dieresi combinante, 14 voci ge)', () => {
+  assert.ok(caratteri().includes('n\u0308'), 'manca n̈');
+});
+
 test('barra caratteri: restano dieresi, acuti e circonflessi, senza doppioni', () => {
   const c = caratteri();
   for (const ch of ['ä', 'ö', 'ü', 'é', 'ó', 'â', 'ê', 'ô']) assert.ok(c.includes(ch), `manca ${ch}`);
