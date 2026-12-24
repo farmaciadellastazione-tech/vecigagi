@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO_DEFAULT ──────────────────
+      // ── VOCABOLARIO ──────────────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -3963,7 +3963,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"B1", it:"scegliere", en:"choose", fr:"choisir", es:"elegir", de:"wählen", pt:"escolher", ru:"выбирать", ca:"escollir|triar", sp:"sèrne", mn:"sèrnee/sèrne", cr:"seir", ge:"çerne", ko:"선택하다", ar:"يختار", zh:"选择", ja:"選ぶ", ia:"eliger", la:"eligere", grc:"αἱρεῖσθαι", verif:"mn:g" },
       { tema:"astratti", livello:"B1", it:"scelta", en:"choice, option", fr:"choix, option", es:"elección, opción", de:"Wahl, Option", pt:"escolha, opção", ca:"elecció", ge:"çernia" },
       { tema:"verbi", livello:"A2", it:"scendere", en:"go down", fr:"descendre", es:"bajar", de:"heruntergehen", pt:"descer", ru:"спускаться", ca:"baixar", sp:"chinae", mn:"chinaa", cr:"sendr", ge:"chinâ", verif:"mn:g,sp:g" },
-      { tema:"dialogo", livello:"A1", it:"scendi qui?", en:"do you get off here?", fr:"tu descends ici?", es:"¿bajas aquí?", de:"steigst du hier aus?", pt:"desces aqui?", ca:"baixes aquí?", sp:"te chini chi?", mn:"a te chini chi?", ge:"ti ti chigni chi?", ia:"descende hic", verif:"mn:g,sp:g", ro:"coborâ aici" },
+      { tema:"dialogo", livello:"A1", it:"scendi qui?", en:"do you get off here?", fr:"tu descends ici?", es:"¿bajas aquí?", de:"steigst du hier aus?", pt:"desces aqui?", ca:"baixes aquí?", sp:"te chini chi?", mn:"te chini chi?", ge:"ti ti chigni chi?", ia:"descende hic", verif:"mn:g,sp:g", ro:"coborâ aici" },
       { tema:"tecnologia", livello:"A2", it:"schermo", en:"screen", fr:"écran", es:"pantalla", de:"Bildschirm", pt:"tela", ru:"экран", ca:"pantalla", ge:"schermo", ko:"화면", ar:"شاشة", zh:"屏幕", ja:"画面", ia:"schermo", la:"velum", grc:"ὀθόνη", nt:["sp"] },
       { tema:"verbi", livello:"A2", it:"scherzare", en:"to joke", sp:"schersà eh, trepa eh, trempeza eh/schersàe, trepae, trempezae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"dialogo", livello:"A2", it:"scherzi", en:"jokes", fr:"blagues", es:"bromas", de:"Witze", pt:"piadas", ca:"bromes", sp:"ati, schersi", mn:"ati, schersi", cr:"scherz", ge:"schersi", verif:"mn:g,sp:g" },
@@ -4453,7 +4453,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 718;
+const VOC_VERSION = 719;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
