@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO ──────────────────────────
+      // ── VOCABOLARIO_DEFAULT ──────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -2879,29 +2879,29 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"comunicare", en:"to communicate", fr:"communiquer", es:"comunicar", de:"kommunizieren", pt:"comunicar", sp:"comunicà eh/comunicae", ge:"cumynikaa/communicâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"grammatica", livello:"A1", it:"con", en:"with", fr:"avec", es:"con", de:"mit", pt:"com", ru:"с", ca:"amb", sp:"con", mn:"kuun/cùn", cr:"con", ge:"kuun/con", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g,ge:g,cr:g" },
       { tema:"istruzioni", livello:"A2", it:"con acqua", en:"with water", fr:"avec de l'eau", es:"con agua", de:"mit Wasser", pt:"com água|com agua", sp:"conàiggo'a/con aigoa", mn:"cunaààiguua/cun àigua", cr:"con aqua", ge:"con ægua", ko:"물과 함께", ar:"مع الماء", zh:"用水服用", ja:"水で", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"verbi", livello:"B1", it:"concentrarsi", en:"to concentrate", cr:"conz'entrars", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"B1", it:"concentrarsi", en:"to concentrate", fr:"se concentrer", es:"concentrarse", de:"sich konzentrieren", pt:"concentrar-se", cr:"conz'entrars", ge:"dâaa mente, consentraâsse/dâ a mente, conçentrâse", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"arte", livello:"A2", it:"concerto", en:"concert", fr:"concert", es:"concierto", de:"Konzert", pt:"concerto", sp:"conserto", mn:"consertu", cr:"concert", ge:"conçerto", ko:"콘서트", ar:"حفلة موسيقية", zh:"音乐会", ja:"コンサート", ia:"concerto", la:"concentus", grc:"συναυλία" },
       { tema:"natura", livello:"B1", it:"conchiglia", en:"shell", fr:"coquillage", es:"concha", de:"Muschel", pt:"concha", ru:"ракушка", ca:"closca|petxina", sp:"conchigia", mn:"cunchigia", cr:"gus', calz'ined", ge:"conchiggia, scheuggioa", verif:"mn:g" },
       { tema:"verbi", livello:"B1", it:"concordare", en:"to agree", fr:"être d'accord", es:"concordar", de:"übereinstimmen", pt:"concordar", ca:"concordar", sp:"esse d'acòrdio", mn:"èsse d'acordio", cr:"concordar", ge:"ëse d'accordio, concordâ" },
-      { tema:"verbi", livello:"B1", it:"condividere", en:"to share", fr:"partager", es:"compartir", de:"teilen", pt:"compartilhar", sp:"condivìde/condivide", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"condividere", en:"to share", fr:"partager", es:"compartir", de:"teilen", pt:"compartilhar", sp:"condivìde/condivide", ge:"scumpartii, cundivìdde/scompartî, condividde", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"astratti", livello:"B1", it:"condizione", en:"condition", sp:"condissión", mn:"cundisciùn", cr:"condiz'ion", ge:"condiçion" },
-      { tema:"verbi", livello:"B1", it:"confermare", en:"to confirm", fr:"confirmer", es:"confirmar", de:"bestätigen", pt:"confirmar", sp:"confermà eh/confermae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"confermare", en:"to confirm", fr:"confirmer", es:"confirmar", de:"bestätigen", pt:"confirmar", sp:"confermà eh/confermae", ge:"cunfermaa/confermâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"luoghi", livello:"A2", it:"confine", en:"border", fr:"frontière", es:"frontera", de:"Grenze", pt:"fronteira", sp:"tèrmo", mn:"tèrmu", cr:"cunfin", ge:"confin, terme", ko:"국경", ar:"حدود", zh:"边界", ja:"国境", ia:"limite", la:"finis", grc:"σύνορα", verif:"sp:g,mn:g" },
-      { tema:"verbi", livello:"B1", it:"confondere", en:"to confuse", fr:"confondre", es:"confundir", de:"verwirren", pt:"confundir", sp:"confonde", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"confondere", en:"to confuse", fr:"confondre", es:"confundir", de:"verwechseln", pt:"confundir", sp:"confonde", ge:"cunfunde, invesgiendaa/confonde, invexendâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"emotivi", livello:"B1", it:"confusione", en:"confusion", fr:"confusion", es:"confusión", de:"Verwirrung", pt:"confusão", sp:"confusiòn/confüsion", mn:"cunfüjiun", cr:"cunfusión ", ge:"cunfüjiun, remesciu/confuxon, remescio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"emotivi", livello:"B1", it:"confuso", en:"confused", de:"verwirrt", sp:"confüso", mn:"cunfüzu", cr:"cunfus", ge:"cunfusu/confuso", verif:"sp:g,mn:g,ge:g" },
       { tema:"animali", livello:"A2", it:"coniglio", en:"rabbit", fr:"lapin", es:"conejo", de:"Kaninchen", pt:"coelho", ru:"кролик", ca:"conill", sp:"conigio", mn:"cunìgiu", cr:"cuniig'/cunig'", ge:"cunìggiu/coniggio", ko:"토끼", ar:"أرنب", zh:"兔子", ja:"ウサギ", src:{"mn":"🤖 nmc"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"astratti", livello:"B1", it:"connessione", en:"connection", fr:"connexion", es:"conexión", de:"Verbindung", pt:"conexão", ca:"connexió", sp:"conessión", mn:"cunesciun", ge:"connescion", ro:"conexiune" },
       { tema:"verbi", livello:"A2", it:"conoscere", en:"to know", sp:"cognosse", mn:"cugnusse", cr:"conos'r", ge:"kuunusce/conosce", ia:"cognoscer", src:{"mn":"🤖 IA"}, verif:"mn:g,ge:g,sp:g" },
-      { tema:"verbi", livello:"A2", it:"consegnare", en:"to deliver, to hand over", fr:"livrer", es:"entregar", de:"liefern", pt:"entregar", sp:"consegnà eh/consegnae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"verbi", livello:"A2", it:"conservare", en:"to keep, to preserve", fr:"conserver", es:"conservar", de:"bewahren", pt:"conservar", sp:"conservà eh/conservae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A2", it:"consegnare", en:"to deliver", fr:"livrer", es:"entregar", de:"abgeben", pt:"entregar", sp:"consegnà eh/consegnae", ge:"cunsegnà a/consegnâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"verbi", livello:"A2", it:"conservare", en:"to keep, to preserve", fr:"conserver", es:"conservar", de:"aufbewahren", pt:"conservar", sp:"conservà eh/conservae", ge:"cunservaa/conservâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"istruzioni", livello:"B1", it:"conservare in frigorifero", en:"keep refrigerated", fr:"conserver au réfrigérateur", es:"conservar en frío", de:"kühl lagern", pt:"conservar na geladeira", ca:"conservar a la nevera", sp:"conservàe nter frigo/conservae ente 'r frigorifero| conservae ente 'r frigo", mn:"cunservaa en frigu   ", ge:"conservâ into frigorifero", ko:"냉장 보관", ar:"يحفظ في الثلاجة", zh:"冷藏保存", ja:"冷蔵保管", ia:"refrigerar" },
-      { tema:"verbi", livello:"B1", it:"considerare", en:"to consider", fr:"considérer", es:"considerar", de:"betrachten", pt:"considerar", sp:"considerà eh/considerae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"considerare", en:"to consider", fr:"considérer", es:"considerar", de:"betrachten", pt:"considerar", sp:"considerà eh/considerae", ge:"coon sci deraa/consciderâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"dialogo", livello:"A2", it:"consiglio", en:"advice", fr:"conseil", es:"consejo", de:"Rat", pt:"conselho", sp:"conségio", mn:"kunsegiu/cùnsëgiu", cr:"cuns'igi", ge:"kunseggiu/conseggio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"aggettivi", livello:"A2", it:"consumato| abraso", en:"worn", sp:"consuma", mn:"smangiàa/zmangià", cr:"cuns'umà", ge:"consummou", verif:"mn:g" },
       { tema:"mestieri", livello:"B1", it:"contabile", en:"accountant", fr:"comptable", es:"contable", de:"Buchhalter", pt:"contador", ru:"бухгалтер", ca:"comptable", sp:"contabile", mn:"cuntabile", ge:"contabile", ko:"회계사", ar:"محاسب", zh:"会计", ja:"会計士", ia:"contabile", verif:"sp:g,ge:g,mn:g" },
       { tema:"mestieri", livello:"A2", it:"contadino", en:"farmer", fr:"fermier", es:"granjero", de:"Bauer", pt:"fazendeiro", sp:"contadìn/contadin", mn:"cuntadìn", cr:"cuntadin, ortolan", ge:"paisan, cuntadin/paisan, contadin", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
-      { tema:"verbi", livello:"A1", it:"contare", en:"to count", fr:"compter", es:"contar", de:"zählen", pt:"contar", sp:"contà eh/contae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A1", it:"contare", en:"to count", fr:"compter", es:"contar", de:"zählen", pt:"contar", sp:"contà eh/contae", ge:"cuntaà/contâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"aggettivi", livello:"A2", it:"contento| lieto", en:"pleased", fr:"content|ravi", es:"contento|satisfecho", de:"erfreut", pt:"contente", ru:"доволен", ca:"content", sp:"contento", mn:"cuntëntu", cr:"content", ge:"contento", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
       { tema:"dialogo", livello:"A2", it:"continua", en:"keep going", fr:"continue", es:"continúa", pt:"continua", sp:"continüa", mn:"continua", cr:"continua", ge:"continua", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"continuare| continua", en:"keep going", fr:"continuer", es:"continuar", de:"fortsetzen", pt:"continuar", sp:"continüae", mn:"cuntinuâ", cr:"cuntinuar", ge:"continuâ", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
@@ -2909,7 +2909,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"lavoro", livello:"A2", it:"contratto", en:"contract", fr:"contrat", es:"contrato", de:"Vertrag", pt:"contrato", sp:"contrato", mn:"cuntratu", cr:"contrat", ge:"contræto", ko:"계약", ar:"عقد", zh:"合同", ja:"契約", ia:"contracto", la:"pactum", grc:"συμβόλαιον", verif:"mn:g" },
       { tema:"farmaci", livello:"B2", it:"controindicazione", en:"contraindication", fr:"contre-indication", es:"contraindicación", de:"Kontraindikation", pt:"contraindicação|contraindicacao", ca:"contraindicació", ko:"금기사항", ar:"موانع الاستخدام", zh:"禁忌症", ja:"禁忌", nt:["mn"] },
       { tema:"verbi", livello:"A2", it:"controllare", en:"check", fr:"vérifier", es:"comprobar", de:"prüfen", pt:"verificar", sp:"controlahe/controlae", mn:"cuntrulaha/cuntrulaa", cr:"controlar", ge:"controlaha/controlâ", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
-      { tema:"verbi", livello:"B1", it:"convincere", en:"to convince", fr:"convaincre", es:"convencer", de:"überzeugen", pt:"convencer", sp:"convinse", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"convincere", en:"to convince", fr:"convaincre", es:"convencer", de:"überzeugen", pt:"convencer", sp:"convinse", ge:"cunvinse/convinse", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"casa", livello:"A2", it:"coperchio", en:"lid", fr:"couvercle", es:"tapa", de:"Deckel", pt:"tampa", sp:"covèrcio, co'ercio/covèrcio, coercio", mn:"kuerchoo/cùèrciu", cr:"coperc'", ge:"covercio", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"casa", livello:"A1", it:"coperta", en:"blanket", fr:"couverture", es:"manta, cobija", de:"Decke", pt:"cobertor", sp:"coerta", mn:"cùèrta", cr:"coltròn", ge:"coverta", src:{"sp":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"sp:g,cr:g" },
       { tema:"verbi", livello:"A2", it:"coprire", en:"to cover", sp:"crovie", mn:"cruii", cr:"cuprir", ge:"crovî", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
@@ -2920,7 +2920,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"A2", it:"cordiale|socievole|amichevole", en:"friendly", fr:"cordial|aimable|sociable", es:"simpático", de:"freundlich", pt:"simpático", ru:"дружелюбный", ca:"amable", sp:"cortese", cr:"afabil, amichevl", ge:"corteise", nt:["mn"] },
       { tema:"arte", livello:"A2", it:"coro", en:"choir", fr:"chœur", es:"coro", de:"Chor", pt:"coro", sp:"còo", mn:"còu", cr:"cor", ge:"cöo", verif:"mn:g" },
       { tema:"corpo", livello:"A2", it:"corpo", en:"body", fr:"corps", es:"cuerpo", de:"Körper", pt:"corpo", ca:"cos", sp:"còrpo", mn:"còrpu", cr:"corp", ge:"corpo", src:{"mn":"📘 Altro dizionario"}, verif:"mn:g,sp:g,ge:g" },
-      { tema:"verbi", livello:"A2", it:"correggere", en:"to correct", cr:"corezr", src:{"cr":"🔗 dialetti.html"}, verif:"cr:g" },
+      { tema:"verbi", livello:"A2", it:"correggere", en:"to correct", fr:"corriger", es:"corregir", de:"korrigieren", pt:"corrigir", cr:"corezr", ge:"kureese/correze", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"B1", it:"correre", en:"run", fr:"courir", es:"correr", de:"laufen", pt:"correr", ru:"бежать", ca:"córrer", sp:"tapelaàhe|corihe| kóre|tachinahe/tapelae| corie| córe|tachinae", mn:"cure", cr:"cor'r", ge:"corri", ko:"달리다", ar:"يجري", zh:"跑", ja:"走る", ia:"currer", la:"currere", grc:"τρέχειν", src:{"mn":"🤖 IA"}, verif:"mn:g" },
       { tema:"sport", livello:"B1", it:"corridore", en:"runner", fr:"coureur", es:"corredor", de:"Läufer", pt:"corredor", ru:"бегун", ca:"corredor", sp:"coridoe", mn:"curiduu", cr:"coridor", ge:"corridô", verif:"mn:g" },
       { tema:"sport", livello:"A1", it:"corsa", en:"running|race", fr:"course", es:"carrera", de:"Laufen", pt:"corrida", ru:"бег", ca:"cursa", sp:"corsa", mn:"cursa", cr:"corsa", ge:"corsa", ko:"달리기", ar:"جري", zh:"跑步", ja:"ランニング", ia:"curso", la:"cursus", grc:"δρόμος", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
@@ -4453,7 +4453,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 719;
+const VOC_VERSION = 720;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
