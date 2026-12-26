@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO_DEFAULT ──────────────────
+      // ── VOCABOLARIO ──────────────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -3911,7 +3911,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"salute", livello:"B1", it:"ricetta", en:"prescription", fr:"ordonnance", es:"receta", de:"Rezept", pt:"receita", ca:"recepta", sp:"ressèta/ressèta", mn:"ressètta/ressèta", ge:"reçetta", ko:"처방전", ar:"وصفة طبية", zh:"处方", ja:"処方箋", ia:"recepta", verif:"mn:g,sp:g" },
       { tema:"cibo", livello:"A2", it:"ricetta", en:"recipe", fr:"recette", es:"receta", de:"Rezept", pt:"receita", ru:"рецепт", ca:"recepta", sp:"ressèta", mn:"ricèta", ge:"reçetta, reçipe", ko:"레시피", ar:"وصفة", zh:"食谱", ja:"レシピ", ia:"recepta", la:"praescriptum", grc:"συνταγή", src:{"sp":"📕 Capellini"}, verif:"sp:g", ro:"rețetă" },
       { tema:"verbi", livello:"A2", it:"ricevere", en:"receive", fr:"recevoir", es:"recibir", de:"erhalten|bekommen", pt:"receber", ru:"получать", ca:"rebre", sp:"resseve", ge:"reçeive" },
-      { tema:"verbi", livello:"A2", it:"ricominciare", en:"to start again, to restart", fr:"recommencer", es:"recomenzar, empezar de nuevo", de:"wiederholen, von vorn beginnen", pt:"recomeçar", sp:"recomensaà eh/recomensae", ge:"recumensaà/recomensâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"verbi", livello:"A2", it:"ricominciare", en:"to start again, to restart", fr:"recommencer", es:"recomenzar, empezar de nuevo", de:"wieder anfangen", pt:"recomeçar", sp:"recomensaà eh/recomensae", ge:"recumensaà/recomensâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"B1", it:"riconoscere", en:"to recognize", fr:"reconnaître", es:"reconocer", de:"erkennen", pt:"reconhecer", sp:"recogniosse/recognosse", ge:"cunusce, recunusce/conosce,  reconosce", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"B1", it:"ricordare", en:"remember", fr:"se souvenir", es:"recordar", de:"erinnern", pt:"lembrar", ru:"помнить", ca:"recordar", sp:"sovegnie, arecordae, recordae", mn:"suvegnii", cr:"arcordar", ge:"sovvegnìsseh/sovvegnise", ko:"기억하다", ar:"يتذكر", zh:"记得", ja:"覚える", ia:"memorar", la:"meminisse", grc:"μνημονεύειν", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
       { tema:"verbi", livello:"A1", it:"ridere| riso", en:"laugh", fr:"rire", es:"reír", de:"lachen", pt:"rir", ru:"смеяться", ca:"riure", sp:"arìde, ride", mn:"ride", cr:"rid'r", ge:"rî", ko:"웃다", ar:"يضحك", zh:"笑", ja:"笑う", ia:"rider", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
@@ -4500,7 +4500,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 735;
+const VOC_VERSION = 736;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
