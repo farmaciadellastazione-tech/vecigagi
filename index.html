@@ -3403,7 +3403,8 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"casa", livello:"A2", it:"lampada", en:"lamp", fr:"lampe", es:"lámpara", de:"Lampe", pt:"lâmpada|lampada", ru:"лампа", ca:"làmpada", sp:"lanpa", mn:"lampa", cr:"lum", ge:"lampa", ko:"램프", ar:"مصباح", zh:"灯", ja:"ランプ", ia:"lampa", la:"lucerna", grc:"λύχνος", verif:"sp:g" },
       { tema:"oggetti", livello:"B1", it:"lana", en:"wool", fr:"laine", es:"lana", de:"Wolle", pt:"lã", ru:"шерсть", ca:"llana", sp:"lana", mn:"lana", cr:"lana", ge:"laña", verif:"sp:g,cr:g" },
       { tema:"aggettivi", livello:"A2", it:"largo", en:"wide, broad", fr:"large", es:"ancho", de:"breit", pt:"largo", sp:"largo", ge:"largu/largo", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
-      { tema:"verbi", livello:"A1", it:"lasciare", en:"to leave, to let", fr:"laisser", es:"dejar", de:"lassen", pt:"deixar", sp:"lassà eh/lassae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A1", it:"lasciare", en:"to leave", fr:"laisser", es:"dejar", de:"lassen", pt:"deixar", sp:"lassà eh/lassae", ge:"lascia a/lasciâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"astratti", livello:"A2", it:"lato", en:"side", fr:"côté", es:"lado", de:"Seite", pt:"lado", ge:"lou", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"cibo", livello:"A1", it:"latte", en:"milk", sp:"láte", mn:"late", cr:"lat", ge:"laete", verif:"mn:g,sp:g,ge:g", ro:"lapte" },
       { tema:"verbi", livello:"A1", it:"lavare", en:"wash", fr:"laver", es:"lavar", de:"waschen", pt:"lavar", ru:"мыть", ca:"rentar", sp:"lavahe/lavae", mn:"lavaa", cr:"lavar", ge:"lavâ ", verif:"sp:g" },
       { tema:"casa", livello:"A2", it:"lavastoviglie", en:"dishwasher", fr:"lave-vaisselle", es:"lavavajillas", de:"Geschirrspüler, Spülmaschine", pt:"máquina de lavar louça", ca:"rentaplats", ge:"lavapiati", ro:"mașină de spălat vase" },
@@ -3416,16 +3417,18 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"animali", livello:"A1", it:"lepre", en:"hare", sp:"lévoa, légoa", mn:"glieua", cr:"lepra", ge:"levre", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"oggetti", livello:"A2", it:"lettera", en:"letter", fr:"lettre", es:"carta", de:"Brief", pt:"carta", sp:"létea", mn:"léteha|lëtéa", cr:"letra", ge:"lettia", verif:"mn:g,ge:g,sp:g", ro:"scrisoare" },
       { tema:"casa", livello:"A1", it:"letto", en:"bed", fr:"lit", es:"cama", de:"Bett", pt:"cama", ru:"кровать", ca:"llit", sp:"lèto", mn:"lètu", cr:"let", ge:"letto", ko:"침대", ar:"سرير", zh:"床", ja:"ベッド", ia:"lecto", la:"lectus", grc:"κλίνη", verif:"sp:g,ge:g" },
-      { tema:"scuola", livello:"A2", it:"lettura", en:"reading", fr:"lecture", es:"lectura", de:"Lesen", pt:"leitura", sp:"letüa", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"scuola", livello:"A2", it:"lettura", en:"reading", fr:"lecture", es:"lectura", de:"Lektüre, Lesen", pt:"leitura", sp:"letüa", ge:"lettyya/lettua", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"luoghi", livello:"A1", it:"lì| là", en:"there", de:"dort", sp:"lì", mn:"lì", cr:"lì", ge:"lì" },
       { tema:"animali", livello:"B1", it:"libellula", en:"dragonfly", fr:"libellule", es:"libélula", de:"Libelle", pt:"libélula|libelula", ca:"libèl·lula", sp:"libèrboa|carcasùco |massaprete| cavaòci", mn:"carcasücu", ge:"massapræve", ia:"libellula", verif:"sp:g" },
-      { tema:"verbi", livello:"B1", it:"liberare", en:"to free, to release", fr:"libérer", es:"liberar", de:"befreien", pt:"liberar", sp:"liberà eh/leberae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"B1", it:"liberare", en:"to free", fr:"libérer", es:"liberar", de:"befreien", pt:"libertar", sp:"liberà eh/leberae", ge:"liberaà/liberâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"aggettivi", livello:"A1", it:"libero", en:"free", fr:"libre", es:"libre", de:"frei", pt:"livre", ru:"свободный", ca:"lliure", sp:"libeo", mn:"lìbehu/libeu", cr:"lib'r", ge:"libero", ko:"자유로운", ar:"حر", zh:"自由", ja:"自由な", ia:"libere", la:"liber", grc:"ἐλεύθερος", verif:"mn:g" },
       { tema:"astratti", livello:"A1", it:"libertà", en:"freedom", fr:"liberté", es:"libertad", de:"Freiheit", pt:"liberdade", ru:"свобода", ca:"llibertat", sp:"libertà", mn:"libertà", cr:"libertà", ge:"libertæ", ko:"자유", ar:"حرية", zh:"自由", ja:"自由", ia:"libertate", la:"libertas", grc:"ἐλευθερία" },
       { tema:"scuola", livello:"A1", it:"libro", en:"book", fr:"livre", es:"libro", de:"Buch", pt:"livro", ru:"книга", ca:"llibre", sp:"libro", mn:"lìbehu/libéu", cr:"libr", ge:"libru/libbro", ko:"책", ar:"كتاب", zh:"书", ja:"本", ia:"libro", la:"liber", grc:"βιβλίον", verif:"mn:g,sp:g,ge:g", ro:"carte" },
       { tema:"cibo", livello:"A1", it:"limone", en:"lemon", fr:"citron", es:"limón", de:"Zitrone", pt:"limão|limao", ru:"лимон", ca:"llimona", sp:"limon", mn:"limùn", cr:"limon, cedr", ge:"limon", ko:"레몬", ar:"ليمون", zh:"柠檬", ja:"レモン", ia:"limon", la:"citrus", grc:"λεμόνι", verif:"mn:g", ro:"lămâie" },
+      { tema:"astratti", livello:"A2", it:"linea", en:"line", fr:"ligne", es:"línea", de:"Linie", pt:"linha", ge:"linia", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"grammatica", livello:"A2", it:"lingua", en:"language", fr:"langue", es:"idioma", de:"Sprache", pt:"língua|lingua", ru:"язык", ca:"llengua", sp:"léngoa", mn:"lëngua", cr:"lengua", ge:"lengua ", ko:"언어", ar:"لغة", zh:"语言", ja:"言語", ia:"lingua", la:"lingua", grc:"γλῶσσα", verif:"mn:g", ro:"limba" },
-      { tema:"verbi", livello:"A2", it:"litigare", en:"to argue, to quarrel", fr:"litiger", es:"pelear", de:"streiten", pt:"brigar", sp:"ratelà eh, letegà eh, questionà eh/ratelae, letegae, questionae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A2", it:"litigare", en:"to argue, to fight", fr:"se disputer", es:"discutir, pelearse", de:"streiten", pt:"discutir, brigar", sp:"ratelà eh, letegà eh, questionà eh/ratelae, letegae, questionae", ge:"rattellàà/rattellâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"astratti", livello:"A2", it:"livello", en:"level", fr:"niveau", es:"nivel", de:"Niveau, Stufe", pt:"nível", ge:"livellu/livello", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"animali", livello:"B1", it:"lucciola", en:"firefly", fr:"luciole", es:"luciérnaga", de:"Glühwürmchen", pt:"vaga-lume", sp:"nìssoa,lùsséga , scorlùssoa/nissoa, lüsséga, scorlüssoa", mn:"scùrlüssua", cr:"luzche", ge:"ciæbella", verif:"sp:g" },
       { tema:"natura", livello:"A1", it:"luce", en:"light", sp:"lüse", mn:"lüse", cr:"luce", ge:"lujxe/luxe", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
       { tema:"animali", livello:"A1", it:"lucertola", en:"lizard", sp:"lessoah/léssoa", mn:"liérzéna", cr:"zorteda", ge:"grigoa", src:{"mn":"🤖 IA"}, verif:"mn:r,sp:g" },
@@ -3446,6 +3449,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"mestieri", livello:"A2", it:"maestro", en:"schoolmaster| master| teacher", fr:"maître", es:"maestro", de:"Lehrer", pt:"professor", sp:"maìstro", mn:"maìstru", cr:"maè, maestr", ge:"meistro ", ko:"선생님", ar:"معلم", zh:"老师", ja:"先生", ia:"maestro", la:"magister", grc:"διδάσκαλος", verif:"mn:g" },
       { tema:"mesi", livello:"A1", it:"maggio", en:"May", fr:"mai", es:"mayo", de:"Mai", pt:"maio", ru:"май", ca:"maig", sp:"mazo", mn:"masu/mazu", cr:"maz", ge:"mazzo", ko:"5월", ar:"مايو", zh:"五月", ja:"5月", ia:"maio", la:"Maius", grc:"Μάϊος", verif:"mn:g" },
       { tema:"cibo", livello:"A2", it:"maggiorana", en:"marjoram", sp:"erba persega, erba persa", mn:"erba perse ga/èrbapèrséga", cr:"maiorana", ge:"persa", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
+      { tema:"aggettivi", livello:"A2", it:"magico", en:"magic, magical", fr:"magique", es:"mágico", de:"magisch", pt:"mágico", ge:"magicu/magico", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"vestiti", livello:"A1", it:"maglia", en:"sweater", sp:"ma già/màgia", mn:"ma già/màgia", cr:"maia", ge:"màggia", src:{"mn":"🤖 IA"}, verif:"mn:g" },
       { tema:"vestiti", livello:"A2", it:"maglione", en:"sweater|jumper", fr:"pull|chandail", es:"jersey|suéter", de:"Pullover", pt:"camisola", ru:"свитер", ca:"jersei", sp:"magion", mn:"magiùn", cr:"maion", ge:"maggia, maggion", ko:"스웨터", ar:"سُترَة", zh:"毛衣", ja:"セーター", verif:"mn:g" },
       { tema:"aggettivi", livello:"A2", it:"magro", en:"lean", sp:"magro", mn:"magru", cr:"magr", ge:"magro", verif:"sp:g" },
@@ -3481,7 +3485,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"oggetti", livello:"B1", it:"maschera", en:"mask", fr:"masque", es:"máscara", de:"Maske", pt:"máscara", ru:"маска", ca:"màscara", sp:"màscoa", mn:"màskea/màschea", cr:"mascra", ge:"mascara, maschera", ar:"قناع", zh:"面具", ja:"仮面", ia:"masca", la:"persona", grc:"πρόσωπον", verif:"mn:g" },
       { tema:"famiglia", livello:"A2", it:"matrimonio", en:"marriage", fr:"mariage", es:"matrimonio", de:"Ehe", pt:"casamento", ca:"matrimoni", sp:"matrimogno", ge:"maiezzo", ro:"căsătorie" },
       { tema:"tempo", livello:"A1", it:"mattina", en:"morning", sp:"matìn", mn:"matìn", cr:"matina", ge:"matiina/matinn-a", src:{"mn":"🤖 IA"}, verif:"mn:g" },
-      { tema:"aggettivi", livello:"A2", it:"matto", en:"crazy", fr:"fou", es:"loco", de:"verrückt", pt:"louco", sp:"mato", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"aggettivi", livello:"A2", it:"matto", en:"crazy, mad", fr:"fou", es:"loco", de:"verrückt", pt:"louco", sp:"mato", ge:"mattu/matto", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"dialogo", livello:"A2", it:"me lo ricorderò", en:"I will remember it", fr:"Je m'en souviendrai", es:"Lo recordaré", de:"ich werde mich erinnern| das merke ich mir", pt:"Vou-me lembrar disso", ca:"Ho recordaré" },
       { tema:"citazioni", livello:"B1", it:"me ne frego", en:"I don't care", fr:"je m'en fiche", es:"me importa un bledo", de:"es ist mir egal", pt:"não me importo", ru:"мне все равно", ca:"no em fa res", sp:"amen bàto'rbe lin/a men bato er belin", mn:"amenbatur belin/a men batu er belin", ge:"amen batu u belin/a men bato o belin", ko:"관심 없다", ar:"لا أهتم", zh:"我不在乎", ja:"気にしない", ia:"me non importa", la:"non curo", grc:"οὐ φροντίζω", verif:"mn:g,sp:g,ge:g", ro:"nu-mi pasă" },
       { tema:"mestieri", livello:"A2", it:"medico", en:"doctor", fr:"médecin", es:"médico", de:"Arzt", pt:"médico|medico", ru:"врач", ca:"metge", sp:"médego, médegòn", mn:"miédegu", cr:"dotòr", ge:"mego", ko:"의사", ar:"طبيب", zh:"医生", ja:"医者", ia:"medico", la:"medicus", grc:"ἰατρός", verif:"mn:g" },
@@ -3492,6 +3496,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"grammatica", livello:"A1", it:"meno", en:"less", fr:"moins", es:"menos", de:"weniger", sp:"meno", mn:"ménu", cr:"men", ge:"ciù pöco , meno", verif:"mn:g,sp:g", ro:"mai puțin" },
       { tema:"luoghi", livello:"B1", it:"mensa", en:"canteen", fr:"cantine", es:"cantina", de:"Kantine", pt:"cantina", ru:"столовая", ca:"cantina", sp:"toa", mn:"refetòiu", cr:"grepia", verif:"sp:g" },
       { tema:"astratti", livello:"A1", it:"mente", en:"mind", sp:"mente| menti", cr:"menta", ge:"mente", verif:"ge:g,sp:g" },
+      { tema:"verbi", livello:"A2", it:"mentire", en:"to lie", fr:"mentir", es:"mentir", de:"lügen", pt:"mentir", ge:"mentii/mentî", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"tempo", livello:"A2", it:"mentre", en:"while", fr:"pendant que|tandis que", es:"mientras", de:"während", pt:"enquanto", ru:"пока", ca:"mentre", sp:" e'n mentre/enmentre", cr:"mentr", ge:"intanto che", verif:"sp:g" },
       { tema:"cibo", livello:"A1", it:"menù", en:"menu", sp:"menù", mn:"menù", cr:"menù", ge:"menù", verif:"mn:g,sp:g,ge:g,cr:g", ro:"meniu" },
       { tema:"aggettivi", livello:"A2", it:"meraviglioso", en:"wonderful", fr:"merveilleux", es:"maravilloso", de:"wunderbar", pt:"maravilhoso", ru:"чудесный", ca:"meravellós", sp:"maavigioso", mn:"méavigiosu", ge:"mäveggioso", verif:"sp:g", nt:["cr"] },
@@ -4471,7 +4476,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 727;
+const VOC_VERSION = 728;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
