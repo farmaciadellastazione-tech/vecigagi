@@ -2333,7 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO ──────────────────────────
+      // ── VOCABOLARIO_DEFAULT ──────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -4007,13 +4007,13 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"corpo", livello:"B1", it:"scapola", en:"shoulder blade", fr:"omoplate", es:"escápula", de:"Schulterblatt", pt:"escápula|escapula", ca:"escàpula", sp:"paéta da schena/paeta da schena", mn:"paéta da schena/paeta da schena", ge:"pæta da spalla, scapola|pæta", ia:"scapula", verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"scaricare", en:"to download", fr:"télécharger", es:"descargar", de:"herunterladen", pt:"baixar, descarregar", sp:"descarga è/descargae", ge:"descarregaa/descarregâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"vestiti", livello:"A1", it:"scarpe", en:"shoes", fr:"chaussures", es:"zapatos", de:"Schuhe", pt:"sapatos", ru:"туфли", ca:"sabates", sp:"scarpe", mn:"scarpe", cr:"scarpe", ge:"scarpe", ko:"신발", ar:"حذاء", zh:"鞋子", ja:"靴", verif:"sp:g,mn:g" },
-      { tema:"oggetti", livello:"A1", it:"scatola", en:"box", sp:"scatoh a/scatoa", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"oggetti", livello:"A1", it:"scatola", en:"box", fr:"boîte", es:"caja", de:"Schachtel, Kiste", pt:"caixa", sp:"scatoh a/scatoa", ge:"scatwa/scatoa", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"B1", it:"scegliere", en:"choose", fr:"choisir", es:"elegir", de:"wählen", pt:"escolher", ru:"выбирать", ca:"escollir|triar", sp:"sèrne", mn:"sèrnee/sèrne", cr:"seir", ge:"çerne", ko:"선택하다", ar:"يختار", zh:"选择", ja:"選ぶ", ia:"eliger", la:"eligere", grc:"αἱρεῖσθαι", verif:"mn:g" },
       { tema:"astratti", livello:"B1", it:"scelta", en:"choice, option", fr:"choix, option", es:"elección, opción", de:"Wahl, Option", pt:"escolha, opção", ca:"elecció", ge:"çernia" },
       { tema:"verbi", livello:"A2", it:"scendere", en:"go down", fr:"descendre", es:"bajar", de:"heruntergehen", pt:"descer", ru:"спускаться", ca:"baixar", sp:"chinae", mn:"chinaa", cr:"sendr", ge:"chinâ", verif:"mn:g,sp:g" },
       { tema:"dialogo", livello:"A1", it:"scendi qui?", en:"do you get off here?", fr:"tu descends ici?", es:"¿bajas aquí?", de:"steigst du hier aus?", pt:"desces aqui?", ca:"baixes aquí?", sp:"te chini chi?", mn:"te chini chi?", ge:"ti ti chigni chi?", ia:"descende hic", verif:"mn:g,sp:g", ro:"coborâ aici" },
       { tema:"tecnologia", livello:"A2", it:"schermo", en:"screen", fr:"écran", es:"pantalla", de:"Bildschirm", pt:"tela", ru:"экран", ca:"pantalla", ge:"schermo", ko:"화면", ar:"شاشة", zh:"屏幕", ja:"画面", ia:"schermo", la:"velum", grc:"ὀθόνη", nt:["sp"] },
-      { tema:"verbi", livello:"A2", it:"scherzare", en:"to joke", sp:"schersà eh, trepa eh, trempeza eh/schersàe, trepae, trempezae", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"verbi", livello:"A2", it:"scherzare", en:"to joke", fr:"plaisanter, blaguer", es:"bromear", de:"scherzen, spaßen", pt:"brincar", sp:"schersà eh, trepa eh, trempeza eh/schersàe, trepae, trempezae", ge:"schersaa/schersâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"dialogo", livello:"A2", it:"scherzi", en:"jokes", fr:"blagues", es:"bromas", de:"Witze", pt:"piadas", ca:"bromes", sp:"ati, schersi", mn:"ati, schersi", cr:"scherz", ge:"schersi", verif:"mn:g,sp:g" },
       { tema:"casa", livello:"B1", it:"schiaccianoci", en:"nutcracker", fr:"casse-noix", es:"cascanueces", de:"Nussknacker", pt:"quebra-nozes", ca:"trencanous", sp:"sacanosi", mn:"sacanuze", cr:"schiz'anoz'a", ge:"sciaccanoxe, sciaccanisseue", verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"schiacciare", en:"to crush", fr:"écraser", es:"aplastar", de:"zerdrücken", pt:"esmagar", ru:"давить", ca:"aixafar", sp:"sacae| schissae", mn:"sacaa", cr:"schiz'ar", ge:"sciaccaa/sciacca", verif:"mn:g" },
@@ -4053,10 +4053,12 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"grammatica", livello:"B1", it:"se", en:"whether", fr:"si", es:"si", de:"ob", pt:"se", ru:"ли", ca:"si", sp:"se", ge:"se", verif:"sp:g" },
       { tema:"casa", livello:"B1", it:"secchio", en:"bucket", fr:"seau", es:"cubo", de:"Eimer", pt:"balde", ru:"ведро", ca:"galleda", sp:"stagnòn| sécia| possadòa", mn:"stagnùn, sécia, bùgéé", cr:"setch/sec", ge:"bollacco, seggia, ruxentâ", verif:"sp:g,mn:g,cr:g" },
       { tema:"natura", livello:"A2", it:"secco", en:"dry", fr:"sec", es:"seco", de:"trocken", pt:"seco", ru:"сухой", ca:"sec", sp:"seco", mn:"secu", cr:"sec", ge:"secco", ko:"건조한", ar:"جاف", zh:"干燥", ja:"乾燥", ia:"sic", la:"siccus", grc:"ξηρός", verif:"sp:g" },
+      { tema:"tempo", livello:"A2", it:"secolo", en:"century", fr:"siècle", es:"siglo", de:"Jahrhundert", pt:"século", ge:"seculu/secolo", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"numeri", livello:"A2", it:"secondo", en:"second", fr:"deuxième", es:"segundo", de:"zweite", pt:"segundo", sp:"segondo", mn:"secundu", cr:"sgond", ge:"segóndo", ko:"두 번째", ar:"الثاني", zh:"第二", ja:"二番目", ia:"secunde", la:"secundus", src:{"mn":"🤖 IA"}, verif:"mn:g", ro:"al doilea" },
       { tema:"verbi", livello:"A1", it:"sedersi", en:"sit down", fr:"s'asseoir", es:"sentarse", de:"sich setzen", pt:"sentar-se", ru:"садиться", ca:"seure|asseure's", sp:"setarse", mn:"setasse/setase", cr:"as'tars", ge:"assettâse", ko:"앉다", ar:"يجلس", zh:"坐下", ja:"座る", ia:"seder se", la:"sedere", grc:"καθίζειν", verif:"mn:g" },
       { tema:"casa", livello:"A1", it:"sedia|seggiola", en:"chair", fr:"chaise", es:"silla", de:"Stuhl", pt:"cadeira", ru:"стул", ca:"cadira", sp:"caréga|scrana", mn:"cariega", cr:"scrana", ge:"carrêga", ko:"의자", ar:"كرسي", zh:"椅子", ja:"椅子", ia:"sedia", la:"cathedra", grc:"καθίσμα", src:{"mn":"🤖dona"}, verif:"mn:g,sp:g,cr:g", ro:"scaun" },
       { tema:"numeri", livello:"A1", it:"sedici", en:"sixteen", fr:"seize", es:"dieciséis", de:"sechzehn", pt:"dezesseis", ru:"шестнадцать", ca:"setze", sp:"sèze", mn:"sese/sëze", ge:"sezze", src:{"mn":"🤖 IA"}, verif:"mn:g" },
+      { tema:"viaggi", livello:"A2", it:"segnale", en:"sign, signal", fr:"signal, panneau", es:"señal", de:"Signal, Zeichen", pt:"sinal", ge:"segna a/segnâ", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"astratti", livello:"A1", it:"segno", en:"sign", fr:"signe", es:"signo", de:"Zeichen", pt:"sinal", ca:"signe", sp:"segno", mn:"segnu", cr:"segn, z'ign", ge:"segno" },
       { tema:"numeri", livello:"A1", it:"sei", en:"six", sp:"sei", mn:"sciéi", cr:"se", ge:"sëi", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g", ro:"șase" },
       { tema:"citazioni", livello:"B1", it:"Sei duro come il marmo di Carrara", en:"you're as hard as marble", fr:"tu es dur comme le marbre", es:"eres duro como el mármol", de:"du bist hart wie Marmor", pt:"você é duro como o mármore", ca:"ets dur com el marbre", sp:"Tei düo come er marmo de caraa", ge:"ti t’ê duo comme o marmao de Carræa", ia:"tu es dure como le marbre", src:{"mn":"🤖 IA"}, verif:"mn:r,sp:g", ro:"ești tare ca marmora" },
@@ -4069,13 +4071,13 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"insulti", livello:"B1", it:"semplicione", en:"simpleton", sp:"luìso", mn:"luizùn", cr:"pilancon", verif:"sp:g" },
       { tema:"grammatica", livello:"A1", it:"sempre", en:"always", fr:"toujours", es:"siempre", de:"immer", pt:"sempre", sp:"senpre", mn:"sempre/sëmpre", cr:"senpr", ge:"sempre", ko:"항상", ar:"دائماً", zh:"总是", ja:"いつも", ia:"semper", la:"semper", grc:"ἀεί", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g,sp:g,cr:g" },
       { tema:"natura", livello:"A2", it:"sentiero", en:"path, trail", fr:"sentier, chemin", es:"sendero, camino", de:"Pfad, Weg", pt:"trilha, caminho", ca:"sender, camí", sp:"stradeo", mn:"viaéé", cr:"s'ntier", ge:"sentê", ro:"potecă, cărare" },
-      { tema:"emotivi", livello:"B1", it:"sentimento", en:"feeling", sp:"sentimento", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"emotivi", livello:"B1", it:"sentimento", en:"feeling", fr:"sentiment", es:"sentimiento", de:"Gefühl", pt:"sentimento", sp:"sentimento", ge:"sentimentu/sentimento", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"A1", it:"sentire", en:"feel|hear", fr:"sentir", es:"sentir", de:"fühlen", pt:"sentir", ru:"чувствовать|слышать", ca:"sentir", sp:"sentì e/sentìe", mn:"sentìi", cr:"s'ntir", ge:"sentî", ko:"느끼다", ar:"يشعر", zh:"感觉", ja:"感じる", ia:"sentir", la:"sentire", grc:"αἰσθάνεσθαι", verif:"mn:g,sp:g", ro:"a simți|a auzi" },
       { tema:"verbi", livello:"A2", it:"sentirsi bene", en:"feel good", fr:"se sentir bien", es:"sentirse bien", de:"sich gut fühlen", pt:"sentir-se bem", ca:"sentir-se bé", sp:"sentisse ben", ge:"sentisse ben", verif:"sp:g" },
       { tema:"grammatica", livello:"A2", it:"senza", en:"without", fr:"sans", es:"sin", de:"ohne", pt:"sem", ru:"без", ca:"sense", sp:"sensa", mn:"sensa", cr:"senz'a", ge:"sensa", verif:"mn:g,sp:g,cr:g" },
       { tema:"tempo", livello:"A1", it:"sera", en:"evening", fr:"soir", es:"tarde", de:"Abend", pt:"noite", ru:"вечер", ca:"vespre|tarda", sp:"séa", mn:"sëa", cr:"sera", ge:"seia/seia", verif:"sp:g,mn:g,cr:g,ge:g", ro:"seară" },
-      { tema:"tempo", livello:"A2", it:"serata", en:"evening", sp:"seàda/seada", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
-      { tema:"aggettivi", livello:"A2", it:"sereno", en:"clear, calm", sp:"se en/seen", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g" },
+      { tema:"tempo", livello:"A2", it:"serata", en:"evening", fr:"soirée", es:"velada, noche", de:"Abend", pt:"noite", sp:"seàda/seada", ge:"seiania/seiaña", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"aggettivi", livello:"A2", it:"sereno", en:"calm, clear", fr:"serein, clair", es:"sereno, despejado", de:"heiter, ruhig", pt:"sereno, calmo", sp:"se en/seen", ge:"sen", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"animali", livello:"A1", it:"serpente| serpe", en:"snake", sp:"bissa", mn:"serpënte", cr:"serp", ge:"serpente", verif:"mn:g" },
       { tema:"numeri", livello:"A1", it:"sessanta|60", en:"sixty", ru:"шестьдесят", sp:"sessanta|60", mn:"sesanta", cr:"sesanta", ge:"sciusciànta", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g" },
       { tema:"numeri", livello:"A1", it:"sessantanove|69", en:"sixty-nine", de:"neunundsechzig", sp:"sessantaneve|69", mn:"sesanta neve/sesantanéve|69", cr:"sesantanovi", ge:"sciuscianteneuve ", verif:"mn:g,sp:g" },
@@ -4093,11 +4095,14 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"cosmetica", livello:"A2", it:"shampoo", en:"shampoo", fr:"shampooing", es:"champú", de:"Shampoo", pt:"shampoo", ca:"xampú", ko:"샴푸", ar:"شامبو", zh:"洗发水", ja:"シャンプー", nt:["sp"] },
       { tema:"saluti", livello:"A1", it:"sì", en:"yes", fr:"oui", es:"sí", de:"ja", pt:"sim", ca:"sí", sp:"si", mn:"si", cr:"si", ge:"scì ", la:"ita", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g,sp:g,ge:g", ro:"da" },
       { tema:"natura", livello:"A2", it:"siccità", en:"drought", fr:"sécheresse", es:"sequía", de:"Dürre", pt:"seca", ru:"засуха", ca:"sequera|secada", mn:"sütagia", cr:"as'utor, sec, ars", ge:"seçia", ko:"가뭄", ar:"جفاف", zh:"干旱", ja:"干ばつ", ia:"siccitate", la:"siccitas", grc:"αὐχμός", nt:["sp"] },
+      { tema:"dialogo", livello:"A2", it:"sicuramente", en:"surely, certainly", fr:"sûrement, certainement", es:"seguramente", de:"sicher, sicherlich", pt:"certamente, seguramente", ge:"de seghyu/se seguo", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"emotivi", livello:"A1", it:"sicuro", en:"sure|safe", fr:"sûr", es:"seguro", de:"sicher", pt:"seguro", ca:"segur", sp:"següo", mn:"següü", cr:"sicur", ge:"seguo", verif:"mn:g" },
       { tema:"verbi", livello:"A2", it:"significare", en:"mean that", fr:"vouloir dire", es:"significar", de:"bedeuten", pt:"significar", ca:"significar", ge:"scignificâ", nt:["sp"] },
       { tema:"saluti", livello:"A2", it:"signora", en:"Mrs.", fr:"Madame", es:"Señora", de:"Frau", pt:"Senhora", ca:"Senyora", sp:"signóa", mn:"sìgnua", ge:"scignoa, sciâ " },
       { tema:"saluti", livello:"A1", it:"signore", en:"sir", sp:"signoo", mn:"sìgnuu", cr:"signor", ge:"scignoro, sciô " },
+      { tema:"persone", livello:"A2", it:"signorina", en:"young lady, miss", fr:"mademoiselle", es:"señorita", de:"Fräulein", pt:"senhorita", ge:"scigno rigna/scignoriña", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"dialogo", livello:"A1", it:"silenzio!", en:"Silence!", sp:"silensio!", mn:"silënsciu", cr:"silenzi!", ge:"scilençio!", verif:"sp:g" },
+      { tema:"aggettivi", livello:"A2", it:"simile", en:"similar", fr:"similaire, pareil", es:"similar, parecido", de:"ähnlich", pt:"semelhante, parecido", ge:"scimile, pægio", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"aggettivi", livello:"A2", it:"sincero", en:"sincere", fr:"sincère", es:"sincero", de:"aufrichtig", pt:"sincero", ca:"sincer", sp:"sinceo", mn:"sinciéu", ge:"sccetto, franco", verif:"mn:g" },
       { tema:"mestieri", livello:"A2", it:"sindaco", en:"mayor", fr:"maire", es:"alcalde", de:"Bürgermeister", pt:"prefeito", ca:"alcalde", sp:"sindico| séndico/sindicoséndico", mn:"sìndicu", ge:"scindaco", verif:"mn:g" },
       { tema:"aggettivi", livello:"A1", it:"sinistra", en:"left", fr:"gauche", es:"izquierda", de:"links", pt:"esquerda", ca:"esquerra", sp:"senistra", mn:"mansina", ge:"mancin̈a" },
@@ -4501,7 +4506,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 738;
+const VOC_VERSION = 739;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
