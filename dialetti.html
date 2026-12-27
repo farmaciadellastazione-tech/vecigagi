@@ -3936,7 +3936,10 @@ async function adminGhPutFile(path, nuovoSrc, commitMessage) {
   if (!token) throw new Error('Token GitHub mancante');
   const apiBase = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
   const headers = { 'Authorization': 'Bearer ' + token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' };
-  const getRes = await fetch(apiBase + '?ref=' + GH_BRANCH, { headers });
+  // no-store: GitHub concede 60 s di cache a /contents; senza, subito dopo un
+  // "Salva" la promozione rileggeva la copia vecchia e la guardia qui sotto
+  // bloccava il secondo PUT (promozione a metà f79c496, 2026-12-26)
+  const getRes = await fetch(apiBase + '?ref=' + GH_BRANCH, { headers, cache: 'no-store' });
   if (!getRes.ok) {
     if (getRes.status === 401 && confirm('Token rifiutato. Cancello?')) localStorage.removeItem(GH_TOKEN_KEY);
     throw new Error(`GET ${path} fallito: ${getRes.status}`);
