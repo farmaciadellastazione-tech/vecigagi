@@ -108,11 +108,23 @@ test('dati: i candidati NVdB hanno fonte valida e non sono già nel quiz', () =>
   CAND.filter(v => 'fonte' in v).forEach(v => assert.strictEqual(typeof v.fonte, 'string', v.it));
   // confronto senza accenti, maiuscole e specificazioni, su ogni alternativa con |
   const chiave = x => String(x).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\([^)]*\)/g, '').trim();
-  const nelQuiz = new Set(VOC.flatMap(v => String(v.it || '').split('|').map(chiave)));
-  // Un candidato NVdB già nel quiz va bene solo se è il resto di una promozione
-  // parziale: senza traduzioni proprie (le lingue compilate sono passate nel quiz).
+  const perChiave = new Map();
+  VOC.forEach(v => String(v.it || '').split('|').map(chiave).forEach(k => { if (!perChiave.has(k)) perChiave.set(k, []); perChiave.get(k).push(v); }));
+  // Un candidato NVdB già nel quiz va bene come resto di una promozione parziale
+  // (senza traduzioni proprie) o se porta solo dialetti che il quiz non ha o che
+  // ha in forma diversa (da rivedere con il filtro ⚠️ Confl.). È un doppione se
+  // ripete un valore identico al quiz, o una lingua non dialettale che il quiz ha già.
   const LINGUE = ['en','fr','es','de','pt','ru','ca','sp','mn','cr','ge','ko','ar','zh','ja','ia','la','grc'];
-  const haTraduzioni = v => LINGUE.some(k => String(v[k] || '').trim());
-  const doppioni = nv.filter(v => haTraduzioni(v) && String(v.it).split('|').some(p => nelQuiz.has(chiave(p)))).map(v => v.it);
-  assert.deepStrictEqual([...doppioni], [], 'candidati NVdB già presenti nel quiz');
+  const DIALETTI = ['sp','mn','cr','ge'];
+  const doppioni = [];
+  nv.forEach(v => {
+    const nelQuiz = String(v.it).split('|').flatMap(p => perChiave.get(chiave(p)) || []);
+    if (!nelQuiz.length) return;
+    LINGUE.forEach(k => {
+      const val = String(v[k] || '').trim(); if (!val) return;
+      const valori = nelQuiz.map(q => String(q[k] || '').trim()).filter(Boolean);
+      if (valori.includes(val) || (!DIALETTI.includes(k) && valori.length)) doppioni.push(v.it + ' ' + k);
+    });
+  });
+  assert.deepStrictEqual([...doppioni], [], 'candidati NVdB che ripetono traduzioni già nel quiz');
 });
