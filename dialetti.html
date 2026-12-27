@@ -4236,10 +4236,22 @@ function adminPausaTraGruppiAI() {
 }
 
 // Riempi en/fr/es/de/pt mancanti per un batch di voci. Modifica le voci in-place.
+// Lingue da far tradurre all'AI per un candidato: quelle che mancano sia nel
+// candidato sia nella sua voce del quiz. Le righe "da completare" di parole già
+// nel quiz non hanno en/fr/…: senza questo controllo l'AI le ritraduceva e la
+// promozione sovrascriveva le traduzioni già riviste.
+function lingueDaRiempireAI(v) {
+  const quiz = adminIndexByIt.get(adminRowKey(v)) || {};
+  return AI_FILL_LANGS.filter(c => !String(v[c] || '').trim() && !String(quiz[c] || '').trim());
+}
+
 async function adminAIFillBatch(voci) {
   const items = voci.map(v => {
-    const missing = AI_FILL_LANGS.filter(c => !v[c] || v[c] === '');
-    return { it: v.it, missing, existing: Object.fromEntries(AI_FILL_LANGS.filter(c => v[c]).map(c => [c, v[c]])) };
+    const missing = lingueDaRiempireAI(v);
+    const quiz = adminIndexByIt.get(adminRowKey(v)) || {};
+    // contesto: le traduzioni già note (candidato o quiz) aiutano a capire il senso
+    const existing = Object.fromEntries(AI_FILL_LANGS.map(c => [c, String(v[c] || quiz[c] || '').trim()]).filter(([, val]) => val));
+    return { it: v.it, missing, existing };
   }).filter(x => x.missing.length);
 
   if (!items.length) return { filled: 0, errors: 0 };
@@ -4247,6 +4259,7 @@ async function adminAIFillBatch(voci) {
   const prompt = `Sei un traduttore di vocabolario didattico (livello CEFR A1-B2).
 Dato un elenco di parole italiane, fornisci le traduzioni nelle lingue specificate per ognuna.
 Regole:
+- Traduci dal significato italiano, non passando dall'inglese: le traduzioni in "gia_tradotto" servono solo a capire il senso inteso.
 - Una sola parola/locuzione per ogni traduzione (la più comune e didatticamente utile).
 - Per i sinonimi importanti, usa la virgola: "casa, abitazione".
 - Mantieni il livello CEFR A1-B2 (no termini tecnici/letterari).
@@ -4417,8 +4430,28 @@ function ntSenzaTradotti(voce, solo) {
 // aggiornano, tema e livello del quiz invece prevalgono (il candidato li
 // riempie solo se mancano). Il campo it non passa mai (vedi adminPromuovi).
 function campoDaFondere(k, esistente) {
-  if ((k === 'tema' || k === 'livello') && String((esistente && esistente[k]) || '').trim()) return false;
+  const pieno = String((esistente && esistente[k]) || '').trim();
+  if ((k === 'tema' || k === 'livello') && pieno) return false;
+  // Lingue non dialettali (en/fr/es/de/pt/ru…): il quiz prevale, il candidato
+  // riempie solo i vuoti. Le celle dialettali invece correggono il quiz.
+  const lingua = ADMIN_KEY_ORDER_INDEX.includes(k) && !['tema','livello','it','pron'].includes(k) && !DIALECT_ALL_COLS.includes(k);
+  if (lingua && pieno) return false;
   return true;
+}
+
+// src (oggetto) e verif (csv "codice:stato") della voce del quiz uniti a quelli
+// del candidato promosso: per le celle promosse vince il candidato, gli altri
+// dialetti tengono i loro (prima venivano cancellati).
+function unisciTagCelle(esistente, pulita) {
+  const srcOf = v => (v && v.src && typeof v.src === 'object' && !Array.isArray(v.src)) ? v.src : {};
+  const src = Object.assign({}, srcOf(esistente), srcOf(pulita));
+  const verif = new Map();
+  [esistente, pulita].forEach(v => String((v && typeof v.verif === 'string') ? v.verif : '').split(',')
+    .map(t => t.trim()).filter(Boolean).forEach(tok => { const i = tok.indexOf(':'); if (i > 0) verif.set(tok.slice(0, i), tok.slice(i + 1)); }));
+  return {
+    src: Object.keys(src).length ? src : undefined,
+    verif: verif.size ? [...verif.entries()].map(([k, val]) => `${k}:${val}`).join(',') : undefined,
+  };
 }
 
 async function adminPromuovi() {
@@ -4461,7 +4494,7 @@ async function adminPromuovi() {
     let aiStats = null;
     let aiLimiteGiornaliero = false; // limite giornaliero raggiunto nel riempimento: la verifica non riprova
     if (adminAIFillIsOn()) {
-      const daRiempire = ok.filter(v => AI_FILL_LANGS.some(c => !v[c]));
+      const daRiempire = ok.filter(v => lingueDaRiempireAI(v).length);
       if (daRiempire.length) {
         if (!confirm(`🤖 L'AI riempirà ${AI_FILL_LANGS.join('/')} per ${daRiempire.length} voci (provider: ${aiConfig.provider}).\n\nProcedere?`)) {
           btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
@@ -4608,9 +4641,13 @@ async function adminPromuovi() {
         pulita.nt = [...new Set([...((esistente && Array.isArray(esistente.nt)) ? esistente.nt : []), ...ntCand])];
       }
       if (esistente) {
-        // Merge: le traduzioni non vuote del candidato sovrascrivono index;
-        // tema e livello di index prevalgono (campoDaFondere)
-        Object.keys(pulita).forEach(k => { if (k !== 'it' && campoDaFondere(k, esistente)) esistente[k] = pulita[k]; }); // it: resta quello di index (il candidato può differire solo per punteggiatura/case)
+        // Merge: le celle dialettali non vuote del candidato correggono index;
+        // tema, livello e lingue non dialettali di index prevalgono (campoDaFondere);
+        // src/verif si uniscono (unisciTagCelle)
+        const tag = unisciTagCelle(esistente, pulita);
+        Object.keys(pulita).forEach(k => { if (k !== 'it' && k !== 'src' && k !== 'verif' && campoDaFondere(k, esistente)) esistente[k] = pulita[k]; }); // it: resta quello di index (il candidato può differire solo per punteggiatura/case)
+        if (tag.src) esistente.src = tag.src; else delete esistente.src;
+        if (tag.verif) esistente.verif = tag.verif; else delete esistente.verif;
         voceQuizDi.set(cand, esistente);
         aggiornate++;
       } else {
