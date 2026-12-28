@@ -4217,6 +4217,29 @@ function adminPausaTraGruppiAI() {
 }
 
 // Riempi en/fr/es/de/pt mancanti per un batch di voci. Modifica le voci in-place.
+// Problemi della verifica AI da far correggere: solo su voci promosse e su
+// lingue che il quiz non ha già (lì vince il quiz, campoDaFondere).
+function problemiDaCorreggere(ok, problemi) {
+  const perChiave = new Map(ok.map(v => [adminRowKey(v), v]));
+  return problemi.filter(p => {
+    const v = perChiave.get(adminRowKey(p));
+    if (!v) return false;
+    const quiz = adminIndexByIt.get(adminRowKey(v)) || {};
+    return !String(quiz[p.lang] || '').trim();
+  });
+}
+
+// Applica la correzione scritta nella casella: testo → nuova traduzione,
+// vuoto → nessuna traduzione, null (Annulla) → resta com'era.
+function applicaCorrezioneVerifica(ok, p, val) {
+  if (val === null || val === undefined) return false;
+  const v = ok.find(x => adminRowKey(x) === adminRowKey(p));
+  if (!v) return false;
+  const t = String(val).trim();
+  if (t) v[p.lang] = t; else delete v[p.lang];
+  return true;
+}
+
 // Lingue da far tradurre all'AI per un candidato: quelle che mancano sia nel
 // candidato sia nella sua voce del quiz. Le righe "da completare" di parole già
 // nel quiz non hanno en/fr/…: senza questo controllo l'AI le ritraduceva e la
@@ -4548,18 +4571,31 @@ async function adminPromuovi() {
           break;
         }
       }
-      if (problemi.length) {
-        const lista = problemi.slice(0, 20).map(p =>
+      // Solo le traduzioni che andranno davvero nel quiz (quelle già nel quiz vincono comunque)
+      const daCorreggere = problemiDaCorreggere(ok, problemi);
+      if (daCorreggere.length) {
+        const lista = daCorreggere.slice(0, 20).map(p =>
           `  · ${p.it} [${p.lang}] "${p.valore}" → ${p.problema}${p.suggerimento ? '  (✓ ' + p.suggerimento + ')' : ''}`
         ).join('\n');
-        const extra = problemi.length > 20 ? `\n  …e altri ${problemi.length - 20}` : '';
+        const extra = daCorreggere.length > 20 ? `\n  …e altri ${daCorreggere.length - 20}` : '';
         if (!confirm(
-          `⚠️ La verifica AI ha trovato ${problemi.length} possibili traduzioni errate:\n\n${lista}${extra}\n\n` +
-          `Promuovere COMUNQUE?\n(Annulla per correggerle prima nei candidati)`
+          `⚠️ La verifica AI ha trovato ${daCorreggere.length} possibili traduzioni errate:\n\n${lista}${extra}\n\n` +
+          `OK = le correggi ora, una per una\nAnnulla = interrompi la promozione`
         )) {
-          adminLog(`🔍 Promozione annullata: ${problemi.length} traduzioni da rivedere.`, 'error');
+          adminLog(`🔍 Promozione annullata: ${daCorreggere.length} traduzioni da rivedere.`, 'error');
           btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
         }
+        let corrette = 0;
+        daCorreggere.forEach((p, n) => {
+          const val = prompt(
+            `(${n + 1}/${daCorreggere.length}) ${p.it} [${p.lang}] "${p.valore}"\n→ ${p.problema || ''}\n\n` +
+            `Scrivi la traduzione giusta (vuoto = nessuna traduzione).\nAnnulla = lascia "${p.valore}".`,
+            p.suggerimento || p.valore || '');
+          if (applicaCorrezioneVerifica(ok, p, val)) corrette++;
+        });
+        adminLog(`🔍 Verifica AI: ${corrette} traduzioni corrette su ${daCorreggere.length} segnalate.`, 'success');
+      } else if (problemi.length) {
+        adminLog(`🔍 Verifica AI: ${problemi.length} segnalazioni su lingue già nel quiz (resta il quiz).`, 'success');
       } else if (!verifyFallita) {
         adminLog('🔍 Verifica AI: nessun problema rilevato.', 'success');
       }
