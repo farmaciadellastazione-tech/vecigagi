@@ -4229,6 +4229,13 @@ function problemiDaCorreggere(ok, problemi) {
   });
 }
 
+// Segnalazioni che non corrispondono a nessuna voce promossa (l'AI ha riscritto
+// l'italiano): non si possono correggere nella casella ma vanno mostrate.
+function problemiNonAbbinati(ok, problemi) {
+  const chiavi = new Set(ok.map(v => adminRowKey(v)));
+  return problemi.filter(p => !chiavi.has(adminRowKey(p)));
+}
+
 // Applica la correzione scritta nella casella: testo → nuova traduzione,
 // vuoto → nessuna traduzione, null (Annulla) → resta com'era.
 function applicaCorrezioneVerifica(ok, p, val) {
@@ -4573,13 +4580,25 @@ async function adminPromuovi() {
       }
       // Solo le traduzioni che andranno davvero nel quiz (quelle già nel quiz vincono comunque)
       const daCorreggere = problemiDaCorreggere(ok, problemi);
-      if (daCorreggere.length) {
-        const lista = daCorreggere.slice(0, 20).map(p =>
-          `  · ${p.it} [${p.lang}] "${p.valore}" → ${p.problema}${p.suggerimento ? '  (✓ ' + p.suggerimento + ')' : ''}`
-        ).join('\n');
-        const extra = daCorreggere.length > 20 ? `\n  …e altri ${daCorreggere.length - 20}` : '';
+      const nonAbbinati = problemiNonAbbinati(ok, problemi);
+      const riga = p => `  · ${p.it} [${p.lang}] "${p.valore}" → ${p.problema}${p.suggerimento ? '  (✓ ' + p.suggerimento + ')' : ''}`;
+      if (nonAbbinati.length && !daCorreggere.length) {
+        // come prima: elenco e scelta se promuovere comunque (correggerle poi da edit.html)
         if (!confirm(
-          `⚠️ La verifica AI ha trovato ${daCorreggere.length} possibili traduzioni errate:\n\n${lista}${extra}\n\n` +
+          `⚠️ La verifica AI ha segnalato ${nonAbbinati.length} traduzioni che non riesco ad abbinare alle voci:\n\n` +
+          `${nonAbbinati.slice(0, 20).map(riga).join('\n')}\n\nPromuovere COMUNQUE? (poi puoi correggerle da edit.html)`
+        )) {
+          adminLog(`🔍 Promozione annullata: ${nonAbbinati.length} traduzioni da rivedere.`, 'error');
+          btn.disabled = false; btn.textContent = '🚀 Promuovi'; return;
+        }
+      }
+      if (daCorreggere.length) {
+        const lista = daCorreggere.slice(0, 20).map(riga).join('\n');
+        const extra = daCorreggere.length > 20 ? `\n  …e altri ${daCorreggere.length - 20}` : '';
+        const altre = nonAbbinati.length
+          ? `\n\nNon abbinate a nessuna voce (correggile poi da edit.html):\n${nonAbbinati.slice(0, 10).map(riga).join('\n')}` : '';
+        if (!confirm(
+          `⚠️ La verifica AI ha trovato ${daCorreggere.length} possibili traduzioni errate:\n\n${lista}${extra}${altre}\n\n` +
           `OK = le correggi ora, una per una\nAnnulla = interrompi la promozione`
         )) {
           adminLog(`🔍 Promozione annullata: ${daCorreggere.length} traduzioni da rivedere.`, 'error');
@@ -4594,9 +4613,9 @@ async function adminPromuovi() {
           if (applicaCorrezioneVerifica(ok, p, val)) corrette++;
         });
         adminLog(`🔍 Verifica AI: ${corrette} traduzioni corrette su ${daCorreggere.length} segnalate.`, 'success');
-      } else if (problemi.length) {
-        adminLog(`🔍 Verifica AI: ${problemi.length} segnalazioni su lingue già nel quiz (resta il quiz).`, 'success');
-      } else if (!verifyFallita) {
+      } else if (problemi.length > nonAbbinati.length) {
+        adminLog(`🔍 Verifica AI: ${problemi.length - nonAbbinati.length} segnalazioni su lingue già nel quiz (resta il quiz).`, 'success');
+      } else if (!verifyFallita && !nonAbbinati.length) {
         adminLog('🔍 Verifica AI: nessun problema rilevato.', 'success');
       }
     }

@@ -36,8 +36,8 @@ function ambiente(quiz = []) {
     adminIndexByIt: new Map(quiz.map(v => [v.it.toLowerCase(), v])),
     adminRowKey: v => String(v.it).toLowerCase().trim(),
   };
-  vm.runInNewContext(estraiFunzione(DIAL, 'problemiDaCorreggere') + '\n' + estraiFunzione(DIAL, 'applicaCorrezioneVerifica') +
-    '\nObject.assign(this, {problemiDaCorreggere, applicaCorrezioneVerifica});', ctx);
+  vm.runInNewContext(['problemiDaCorreggere', 'applicaCorrezioneVerifica', 'problemiNonAbbinati'].map(n => estraiFunzione(DIAL, n)).join('\n') +
+    '\nObject.assign(this, {problemiDaCorreggere, applicaCorrezioneVerifica, problemiNonAbbinati});', ctx);
   return ctx;
 }
 
@@ -76,4 +76,14 @@ test('adminPromuovi chiede la correzione in una casella, non rimanda ai candidat
   assert.match(src, /prompt\(/);
   assert.match(src, /applicaCorrezioneVerifica\(ok, p, /);
   assert.doesNotMatch(src, /Annulla per correggerle prima nei candidati/);
+});
+
+test('review: una segnalazione con l\'italiano riscritto dall\'AI non sparisce in silenzio', () => {
+  const { problemiNonAbbinati, problemiDaCorreggere } = ambiente();
+  const ok = [{ it: 'decina', de: 'Zehner' }];
+  const p = [{ it: 'la decina', lang: 'de' }, { it: 'decina', lang: 'de' }];
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(problemiNonAbbinati(ok, p))), [{ it: 'la decina', lang: 'de' }]);
+  assert.strictEqual(problemiDaCorreggere(ok, p).length, 1);
+  const src = estraiFunzione(DIAL, 'adminPromuovi');
+  assert.match(src, /problemiNonAbbinati\(ok, problemi\)/, 'adminPromuovi deve mostrare anche le segnalazioni non abbinate');
 });
