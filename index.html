@@ -3159,8 +3159,8 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"tempo", livello:"A2", it:"fa", en:"ago", fr:"il y a", es:"hace", de:"vor", pt:"há|atrás", ru:"назад|тому назад", ca:"fa", sp:"fa", mn:"fa", cr:"fa", ge:"fa", verif:"cr:g" },
       { tema:"istruzioni", livello:"A1", it:"fa' attenzione", en:"take care", fr:"fais attention", es:"ten cuidado", de:"pass auf", pt:"tome cuidado", ru:"будь осторожен", ca:"vés amb compte|para atenció", sp:"ocio", mn:"fa atensciun| ociu", ge:"danni a mente, stanni attento", verif:"mn:g" },
       { tema:"luoghi", livello:"A2", it:"fabbrica", en:"factory", fr:"usine|fabrique", es:"fábrica", de:"Fabrik", pt:"fábrica", ru:"завод|фабрика", ca:"fàbrica", sp:"fabrica,fràbica", mn:"fabrica", cr:"fabrica", ge:"fabrica", verif:"mn:g" },
-      { tema:"corpo", livello:"A1", it:"faccia", en:"face", de:"Gesicht", sp:"moro,mica,masca,facia", mn:"facia", cr:"faza", ge:"faccia, caa, moro", verif:"sp:g" },
-      { tema:"aggettivi", livello:"A2", it:"facile", en:"easy", fr:"facile", es:"fácil", de:"einfach", pt:"fácil|facil", ru:"лёгкий|простой", ca:"fàcil", sp:"fà sile/fassile", mn:"facile", cr:"fazil", ge:"façile", ko:"쉬운", ar:"سهل", zh:"容易", ja:"簡単", ia:"facile", la:"facilis", grc:"εὔκολος", verif:"sp:g,mn:g" },
+      { tema:"corpo", livello:"A1", it:"faccia", en:"face", fr:"visage", es:"cara", de:"Gesicht", pt:"rosto", sp:"moro,mica,masca,facia", mn:"facia", cr:"faza", ge:"faccia, kàà, muuru/faccia, caa, mor", verif:"sp:g,ge:g", src:{"ge":"🔗 dialetti.html"} },
+      { tema:"aggettivi", livello:"A2", it:"facile", en:"easy", fr:"facile", es:"fácil", de:"einfach", pt:"fácil|facil", ru:"лёгкий|простой", ca:"fàcil", sp:"fà sile/fassile", mn:"facile", cr:"fazil", ge:"faâssile/fâçile", ko:"쉬운", ar:"سهل", zh:"容易", ja:"簡単", ia:"facile", la:"facilis", grc:"εὔκολος", verif:"sp:g,mn:g,ge:g", src:{"ge":"🔗 dialetti.html"} },
       { tema:"cibo", livello:"A1", it:"fagiolo", en:"bean", sp:"faseho/fasèo", mn:"fasèhe/fazèè", cr:"fasol", ge:"fagzeuu/faxeu", verif:"sp:g" },
       { tema:"oggetti", livello:"A2", it:"falce", en:"scythe", fr:"faux", es:"hoz", de:"Sichel", pt:"foice", sp:"faòssa", mn:"faòssa", cr:"falza", ge:"messoia, scorriatta", verif:"mn:g" },
       { tema:"animali", livello:"A2", it:"falco", en:"hawk", fr:"faucon", es:"halcón", de:"Falke", pt:"falcão", ca:"falcó", sp:"farco", mn:"farchëtu", ge:"farco", ro:"șoim" },
@@ -4557,7 +4557,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 754;
+const VOC_VERSION = 755;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
