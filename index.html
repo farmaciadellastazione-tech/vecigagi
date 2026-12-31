@@ -2334,7 +2334,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
       // ── VOCABOLARIO ──────────────────────────
-      { tema:"saluti", livello:"A1", it:"buon anno", en:"Happy New Year", fr:"bonne année", es:"próspero año nuevo", de:"frohes neues Jahr", pt:"feliz ano novo", ru:"с новым годом", ca:"bon any nou", ko:"새해 복 많이 받으세요", ar:"كل عام وأنتم بخير", zh:"新年快乐", ja:"あけましておめでとうございます", ia:"bon anno", la:"felix annus novus", grc:"εὐτυχὲς τὸ νέον ἔτος", ro:"la mulți ani", sq:"gëzuar vitin e ri" },
+      { tema:"saluti", livello:"A1", it:"buon anno", en:"Happy New Year", fr:"bonne année", es:"próspero año nuevo", de:"frohes neues Jahr", pt:"feliz ano novo", ru:"с новым годом", ca:"bon any nou", sp:"bon ano", mn:"bun anu", cr:"bon an", ge:"bunanu/bon anno", ko:"새해 복 많이 받으세요", ar:"كل عام وأنتم بخير", zh:"新年快乐", ja:"あけましておめでとうございます", ia:"bon anno", la:"felix annus novus", grc:"εὐτυχὲς τὸ νέον ἔτος", ro:"la mulți ani", sq:"gëzuar vitin e ri" },
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -4573,7 +4573,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 758;
+const VOC_VERSION = 759;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
