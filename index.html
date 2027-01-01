@@ -3380,13 +3380,15 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"aggettivi", livello:"A2", it:"grazioso", en:"pretty", sp:"grassioso/grasioso", cr:"graz'ios", ge:"aggraçiou, graçioso", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g", nt:["mn"] },
       { tema:"vestiti", livello:"A1", it:"grembiule", en:"apron", fr:"tablier", es:"delantal", de:"Schürze", pt:"avental", ru:"фартук", ca:"davantal", sp:"scosà", mn:"scusà/scuzà", cr:"gunbiàl, scosal, paned", ge:"scösà/scösä", ko:"앞치마", ar:"مريلة", zh:"围裙", ja:"エプロン", ia:"gremial", src:{"mn":"🤖 IA","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
       { tema:"corpo", livello:"B1", it:"grembo", en:"lap", fr:"giron", es:"regazo", de:"Schoß", pt:"colo", ru:"колени|лоно", ca:"falda|giron", sp:"scòdzo/scoso", mn:"scòzu", cr:"scos, gremb", ge:"scöso", ia:"gremio", verif:"sp:g" },
+      { tema:"verbi", livello:"A2", it:"gridare", en:"to shout", fr:"crier", es:"gritar", de:"rufen", pt:"gritar", sp:"sbragiae, grida, tarocae, gridae, (con ira). Grilletto (delle armi): scrocin", cr:"sgrid", ge:"cria a, sbraggia a/criâ, sbraggiâ", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html","cr":"🔗 dialetti.html"}, verif:"sp:g,ge:g,cr:g" },
       { tema:"aggettivi", livello:"A2", it:"grigio", en:"grey", fr:"gris", es:"gris", de:"grau", pt:"cinza", ru:"серый", ca:"gris", sp:"griso", mn:"bìzu, sendéin", cr:"grisin", ge:"grixo", ko:"회색", ar:"رمادي", zh:"灰色", ja:"灰色", ia:"gris", la:"cinereus", grc:"πολιός", verif:"sp:g" },
       { tema:"corpo", livello:"B1", it:"grinza |ruga", en:"wrinkle", sp:"rùgo'a/rùgoa", mn:"grinsa", cr:"grespa", ge:"rappa, ruga", verif:"sp:g" },
       { tema:"aggettivi", livello:"A2", it:"grosso", en:"big, thick", fr:"gros", es:"grande, grueso", de:"dick|groß", pt:"grande, grosso", sp:"grosso", ge:"grossu/grosso", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"persone", livello:"A2", it:"gruppo", en:"group", fr:"groupe", es:"grupo", de:"Gruppe", pt:"grupo", sp:"grüpo", ge:"gryppu/gruppo", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"verbi", livello:"B1", it:"guadagnare", en:"earn", fr:"gagner", es:"ganar", de:"verdienen", pt:"ganhar", ru:"зарабатывать", ca:"guanyar", sp:"güadagnae,güagnae", mn:"guadagnaa", cr:"guadagnar", ge:"guägnâ", verif:"sp:g" },
       { tema:"vestiti", livello:"A2", it:"guanti", en:"gloves", fr:"gants", es:"guantes", de:"Handschuhe", pt:"luvas", ru:"перчатки", ca:"guants", sp:"guanti", mn:"guanti", cr:"guant", ge:"guanti", ko:"장갑", ar:"قفازات", zh:"手套", ja:"手袋", ia:"guantes", la:"manicae", grc:"χειρίδες", verif:"sp:g" },
-      { tema:"verbi", livello:"A1", it:"guardare", en:"to look, to watch", fr:"regarder", es:"mirar", de:"schauen, anschauen", pt:"olhar, ver", ca:"mirar, veure", sp:"miae| amiae", mn:"miaa", ge:"ammiâ, miâ" },
+      { tema:"verbi", livello:"A1", it:"guardare", en:"to look, to watch", fr:"regarder", es:"mirar", de:"schauen, anschauen", pt:"olhar, ver", ca:"mirar, veure", sp:"amiae, miae, meae, ociae, lümae", mn:"miaa", ge:"ammiaa, mia a/ammiâ, miâ", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
+      { tema:"mestieri", it:"guardia", en:"guard", fr:"garde", es:"guardia", de:"Wache", pt:"guarda", ge:"guardia", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"astratti", livello:"B1", it:"guerra", en:"war", fr:"guerre", es:"guerra", de:"Krieg", pt:"guerra", ru:"война", ca:"guerra", sp:"guera", mn:"guèra", cr:"guera", ge:"guæra", ko:"전쟁", ar:"حرب", zh:"战争", ja:"戦争", ia:"guerra", la:"bellum", grc:"πόλεμος", verif:"mn:g,ge:g,sp:g" },
       { tema:"persone", livello:"A2", it:"guida", en:"guide", fr:"guide", es:"guía", de:"Führer, Anleitung", pt:"guia", ge:"guidda", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"A2", it:"guidare", en:"drive", fr:"conduire", es:"conducir|manejar", de:"fahren", pt:"conduzir|dirigir", ru:"водить машину", ca:"conduir", mn:"pilutaa", ge:"guiddâ", ko:"운전하다", ar:"يقود", zh:"驾驶", ja:"運転する", ia:"guidar", la:"agere", grc:"ὁδηγεῖν", nt:["sp"] },
@@ -4583,7 +4585,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 761;
+const VOC_VERSION = 762;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
