@@ -3521,7 +3521,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"litigare", en:"to argue, to quarrel", fr:"se disputer", es:"discutir, pelearse", de:"streiten", pt:"discutir, brigar", sp:"ratelà eh, letegà eh, questionà eh/ratelae, letegae, questionae", ge:"rattellàà/rattellâ", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"astratti", livello:"A2", it:"livello", en:"level", fr:"niveau", es:"nivel", de:"Niveau, Stufe", pt:"nível", ge:"livellu/livello", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"animali", livello:"B1", it:"lucciola", en:"firefly", fr:"luciole", es:"luciérnaga", de:"Glühwürmchen", pt:"vaga-lume", sp:"nìssoa,lùsséga , scorlùssoa/nissoa, lüsséga, scorlüssoa", mn:"scùrlüssua", cr:"luzche", ge:"ciæbella", verif:"sp:g" },
-      { tema:"natura", livello:"A1", it:"luce", en:"light", sp:"lüse", mn:"lüse", cr:"luce", ge:"lujxe/luxe", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
+      { tema:"natura", livello:"A1", it:"luce", en:"light", fr:"lumière", es:"luz", de:"Licht", pt:"luz", sp:"lüse", mn:"lüse", cr:"luce", ge:"lyusce/luxe", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g,cr:g" },
       { tema:"animali", livello:"A1", it:"lucertola", en:"lizard", sp:"lessoah/léssoa", mn:"liérzéna", cr:"zorteda", ge:"grigoa", src:{"mn":"🤖 IA"}, verif:"mn:r,sp:g" },
       { tema:"mesi", livello:"A2", it:"luglio", en:"July", fr:"juillet", es:"julio", de:"Juli", pt:"julho", ru:"июль", ca:"juliol", sp:"lügio", mn:"lügiu", cr:"lug', luges", ge:"lüggio", ko:"7월", ar:"يوليو", zh:"七月", ja:"7月", ia:"julio", la:"Iulius", grc:"Ἰούλιος", verif:"mn:g" },
       { tema:"grammatica", livello:"A1", it:"lui| egli", en:"he", sp:"lü", mn:"lü", cr:"lù, lulì, lulà", ge:"lê", ro:"el", verif:"cr:g,ge:g,sp:g" },
@@ -3566,6 +3566,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"astratti", livello:"B1", it:"maniera", en:"manner", sp:"manéa", mn:"maniéa", cr:"manera", ge:"manëa" },
       { tema:"corpo", livello:"A1", it:"mano", en:"hand", fr:"main", es:"mano", de:"Hand", pt:"mão|mao", ru:"рука (кисть)", ca:"mà", sp:"man", mn:"man", cr:"man", ge:"man", verif:"mn:g" },
       { tema:"mestieri", livello:"A2", it:"manovale", en:"laborer", mn:"bòcia", cr:"manoval", ge:"amanou, louante de man", nt:["sp"] },
+      { tema:"verbi", livello:"B1", it:"mantenere", en:"to keep", fr:"garder, maintenir", es:"mantener, conservar", de:"halten, behalten", pt:"manter", ge:"mantegnii/mantegnî", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"luoghi", livello:"A2", it:"marciapiede", en:"sidewalk, pavement", fr:"trottoir", es:"acera", de:"Bürgersteig, Gehweg", pt:"calçada", ca:"vorera", sp:"marciapé", mn:"marciapié", ge:"marciapê" },
       { tema:"aggettivi", livello:"A2", it:"marcio", en:"rotten", fr:"pourri", es:"podrido", de:"faul", pt:"podre", sp:"marso", mn:"marsu", cr:"marz'", ge:"marso", verif:"mn:g" },
       { tema:"natura", livello:"A1", it:"mare", en:"sea|seaside", fr:"mer", es:"mar", de:"Meer", pt:"mar", ru:"море", ca:"mar", sp:"mae", mn:"maa", cr:"mar", ge:"mâ", ko:"바다", ar:"بحر", zh:"海", ja:"海", ia:"mar", la:"mare", grc:"θάλασσα", verif:"mn:g,sp:g" },
@@ -3576,13 +3577,15 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"animali", livello:"A2", it:"marmotta", en:"marmot", fr:"marmotte", es:"marmota", de:"Murmeltier", pt:"marmota", ca:"marmota", sp:"marmòtoa", mn:"marmotua" },
       { tema:"giorni", livello:"A1", it:"martedì", en:"Tuesday", fr:"mardi", es:"martes", de:"Dienstag", pt:"terça-feira|terca-feira", ru:"вторник", ca:"dimarts", sp:"martedì", mn:"marterdì", cr:"martd", ge:"mätesdì", ko:"화요일", ar:"الثلاثاء", zh:"星期二", ja:"火曜日", ia:"martedi", la:"dies Martis", grc:"Τρίτη", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g", ro:"marți" },
       { tema:"oggetti", livello:"B1", it:"martello", en:"hammer", fr:"marteau", es:"martillo", de:"Hammer", pt:"martelo", ru:"молоток", ca:"martell", sp:"martèo", mn:"martèe", cr:"marted", ge:"martello", verif:"mn:g,sp:g" },
-      { tema:"mesi", livello:"A1", it:"marzo", en:"March", fr:"mars", es:"marzo", de:"März", pt:"março|marco", ru:"март", ca:"març", sp:"marso", mn:"marsu", cr:"marz", ge:"marso", ko:"3월", ar:"مارس", zh:"三月", ja:"3月", ia:"martio", la:"Martius", grc:"Μάρτιος", verif:"mn:g" },
+      { tema:"mesi", livello:"A1", it:"marzo", en:"March", fr:"mars", es:"marzo", de:"März", pt:"março|marco", ru:"март", ca:"març", sp:"marso", mn:"marsu", cr:"marz", ge:"marsu/marso", ko:"3월", ar:"مارس", zh:"三月", ja:"3月", ia:"martio", la:"Martius", grc:"Μάρτιος", verif:"mn:g,ge:g", src:{"ge":"🔗 dialetti.html"} },
       { tema:"oggetti", livello:"B1", it:"maschera", en:"mask", fr:"masque", es:"máscara", de:"Maske", pt:"máscara", ru:"маска", ca:"màscara", sp:"màscoa", mn:"màskea/màschea", cr:"mascra", ge:"mascara, maschera", ar:"قناع", zh:"面具", ja:"仮面", ia:"masca", la:"persona", grc:"πρόσωπον", verif:"mn:g" },
+      { tema:"persone", it:"maschio", en:"male", fr:"mâle", es:"macho", de:"männlich", pt:"macho", ge:"mascciu/masccio", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"famiglia", livello:"A2", it:"matrimonio", en:"marriage", fr:"mariage", es:"matrimonio", de:"Ehe", pt:"casamento", ca:"matrimoni", sp:"matrimogno", ge:"maiezzo", ro:"căsătorie" },
-      { tema:"tempo", livello:"A1", it:"mattina", en:"morning", sp:"matìn", mn:"matìn", cr:"matina", ge:"matiina/matinn-a", src:{"mn":"🤖 IA"}, verif:"mn:g" },
+      { tema:"tempo", livello:"A1", it:"mattina", en:"morning", fr:"matin", es:"mañana", de:"Morgen", pt:"manhã", sp:"matìn", mn:"matìn", cr:"matina", ge:"mattin, matiina/mattin, matinn-a", src:{"mn":"🤖 IA","ge":"🔗 dialetti.html"}, verif:"mn:g,ge:g" },
       { tema:"aggettivi", livello:"A2", it:"matto", en:"crazy, mad", fr:"fou", es:"loco", de:"verrückt", pt:"louco", sp:"mato", ge:"mattu/matto", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"dialogo", livello:"A2", it:"me lo ricorderò", en:"I will remember it", fr:"Je m'en souviendrai", es:"Lo recordaré", de:"ich werde mich erinnern| das merke ich mir", pt:"Vou-me lembrar disso", ca:"Ho recordaré" },
       { tema:"citazioni", livello:"B1", it:"me ne frego", en:"I don't care", fr:"je m'en fiche", es:"me importa un bledo", de:"es ist mir egal", pt:"não me importo", ru:"мне все равно", ca:"no em fa res", sp:"amen bàto'rbe lin/a men bato er belin", mn:"amenbatur belin/a men batu er belin", ge:"amen batu u belin/a men bato o belin", ko:"관심 없다", ar:"لا أهتم", zh:"我不在乎", ja:"気にしない", ia:"me non importa", la:"non curo", grc:"οὐ φροντίζω", verif:"mn:g,sp:g,ge:g", ro:"nu-mi pasă" },
+      { tema:"salute", it:"medicina", en:"medicine", fr:"médecine", es:"medicina", de:"Medizin", pt:"medicina", ge:"meiscigna/mëixiña| mëxiña", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"mestieri", livello:"A2", it:"medico", en:"doctor", fr:"médecin", es:"médico", de:"Arzt", pt:"médico|medico", ru:"врач", ca:"metge", sp:"médego, médegòn", mn:"miédegu", cr:"dotòr", ge:"mego", ko:"의사", ar:"طبيب", zh:"医生", ja:"医者", ia:"medico", la:"medicus", grc:"ἰατρός", verif:"mn:g" },
       { tema:"grammatica", livello:"A2", it:"meglio", en:"better", fr:"mieux", es:"mejor", de:"besser", pt:"melhor", sp:"mei, megio, ciubon /mèi, megio, ciù bon", mn:"mégiu", cr:"mei", ge:"megiu, ciuboon/ megio, ciü bon", verif:"mn:g" },
       { tema:"cibo", livello:"A1", it:"mela", en:"apple", fr:"pomme", es:"manzana", de:"Apfel", pt:"maçã|maca", ru:"яблоко", ca:"poma", sp:"pomo", mn:"puùmu/pumu", cr:"pom", ge:"mei, meia", ko:"사과", ar:"تفاحة", zh:"苹果", ja:"りんご", ia:"pomo", la:"malum", grc:"μῆλον", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g", ro:"măr" },
@@ -3626,6 +3629,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"casa", livello:"A2", it:"mistura", en:"mixture", fr:"mélange", es:"mezcla", de:"Mischung", pt:"mistura", ca:"mescla", sp:"mess'ciùua/mesciüa", mn:"mess'ciùua/mesciüa", verif:"sp:g,mn:g" },
       { tema:"numeri", livello:"A2", it:"misura", en:"measure, size", fr:"mesure", es:"medida", de:"Maß, Größe", pt:"medida", ge:"mesya/mesua", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"salute", livello:"B1", it:"misuratore di pressione", en:"blood pressure monitor", fr:"tensiomètre", es:"tensiómetro", de:"Blutdruckmessgerät", pt:"medidor de pressão|medidor de pressao", ca:"tensiómetre", ko:"혈압계", ar:"جهاز قياس ضغط الدم", zh:"血压计", ja:"血圧計", nt:["sp"] },
+      { tema:"casa", it:"mobile", en:"furniture", fr:"meuble", es:"mueble", de:"Möbel", pt:"móvel", ge:"mobile", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"casa", livello:"A2", it:"mobili", en:"furniture", fr:"meubles", es:"muebles", de:"Möbel", pt:"móveis", ru:"мебель", ca:"mobles", mn:"mubiglia", cr:"mubilia", ge:"mobili", nt:["sp"] },
       { tema:"vestiti", livello:"A2", it:"moda", en:"fashion, trend", fr:"mode", es:"moda", de:"Mode", pt:"moda", sp:"moda", ge:"modda", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"aggettivi", livello:"A2", it:"moderno", en:"modern", fr:"moderne", es:"moderno", de:"modern", pt:"moderno", ge:"mudernu/moderno", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
@@ -3633,6 +3637,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"famiglia", livello:"A2", it:"moglie", en:"wife", fr:"femme", es:"esposa", de:"Ehefrau", pt:"esposa", ru:"жена", ca:"esposa", sp:"mogée", mn:"mugiée/mugié", cr:"mogia", ge:"moggê ", ko:"아내", ar:"زوجة", zh:"妻子", ja:"妻", ia:"uxor", la:"uxor", grc:"γυνή", verif:"mn:g", ro:"soție" },
       { tema:"tempo", livello:"A1", it:"momento", en:"moment", sp:"momento", mn:"mumëntu", cr:"moment", ge:"muˈmentu/momento", verif:"sp:g,ge:g,cr:g,mn:g" },
       { tema:"luoghi", livello:"A2", it:"mondo", en:"world", fr:"monde", es:"mundo", de:"Welt", pt:"mundo", sp:"mondo", mn:"mùndu", cr:"mond", ge:"mondo", ko:"세계", ar:"عالم", zh:"世界", ja:"世界", ia:"mundo", la:"mundus", grc:"κόσμος", verif:"sp:g,ge:g" },
+      { tema:"valute", it:"moneta", en:"coin, currency", fr:"pièce, monnaie", es:"moneda", de:"Münze, Währung", pt:"moeda", ge:"muneea/monæa", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"natura", livello:"A2", it:"montagna", en:"mountain", fr:"montagne", es:"montaña", de:"Berg", pt:"montanha", ru:"гора", ca:"muntanya", sp:"montagna, brico", mn:"muntagna", cr:"montagna", ge:"montagna, bricco", ko:"산", ar:"جبل", zh:"山", ja:"山", ia:"montania", la:"mons", grc:"ὄρος", verif:"sp:g,cr:g" },
       { tema:"natura", livello:"A2", it:"montagna", en:"mountain", sp:"monte, brico", mn:"munte", cr:"mont", ge:"montagna, bricco", verif:"sp:g" },
       { tema:"natura", livello:"A1", it:"monte", en:"mountain", sp:"monte, brico", mn:"munte| bricu", cr:"mont", ge:"monte, bricco", src:{"mn":"🤖 IA"}, verif:"mn:g" },
@@ -3643,6 +3648,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"animali", livello:"A1", it:"mosca", en:"fly", fr:"mouche", es:"mosca", de:"Fliege", pt:"mosca", ca:"mosca", sp:"mosca", mn:"mùsca", cr:"mosca", ge:"mosca" },
       { tema:"verbi", livello:"A2", it:"mostrare|spettacolo", en:"show", fr:"montrer|spectacle", es:"mostrar|espectáculo", de:"zeigen|Show", pt:"mostrar|espetáculo", ru:"показывать|шоу", ca:"mostrar|espectacle", sp:"mostrae", mn:"mustraa", cr:"mostrar", ge:"mostrâ ,fâ vedde ", verif:"mn:g" },
       { tema:"astratti", livello:"A2", it:"motivo", en:"reason, motive", fr:"motif, raison", es:"motivo, razón", de:"Grund, Motiv", pt:"motivo, razão", sp:"razon", ge:"rasun/raxon", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
+      { tema:"viaggi", livello:"A1", it:"moto", en:"motor-bike", fr:"moto", es:"moto", de:"Motorrad", pt:"moto", ge:"mo'tu/möto", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"viaggi", livello:"B1", it:"motore", en:"engine", fr:"moteur", es:"motor", de:"Motor", pt:"motor", ru:"двигатель", ca:"motor", sp:"motóhe/motóe", mn:"muture", cr:"motor", ge:"motô", verif:"sp:g" },
       { tema:"animali", livello:"A2", it:"mucca", en:"cow", fr:"vache", es:"vaca", de:"Kuh", pt:"vaca", ru:"корова", ca:"vaca", sp:"vaca", mn:"vàca", cr:"vaca, muca", ge:"vacca", ko:"소", ar:"بقرة", zh:"牛", ja:"牛", verif:"sp:g" },
       { tema:"animali", livello:"B1", it:"muggine", en:"mullet", fr:"mulet", es:"mújol", de:"Meeräsche", pt:"tainha", ca:"llissa", sp:"müzeno", mn:"muzén/müzen", ge:"muzao", verif:"mn:g" },
@@ -3650,6 +3656,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"animali", livello:"A2", it:"mulo", en:"mule", sp:"müo", mn:"müa", cr:"mul", ge:"mû", verif:"sp:g,mn:g" },
       { tema:"verbi", livello:"A2", it:"muovere", en:"move", fr:"bouger", es:"mover", de:"bewegen", pt:"mover", sp:"mève,smève", mn:"smeve/zmévé", cr:"movr", ge:"mesciâ", verif:"mn:g" },
       { tema:"mestieri", livello:"A2", it:"muratore", en:"bricklayer", sp:"müadohe, massacàn/müadoe, massacàn", mn:"müaduu |massacàn/müaduu |massacàn", cr:"murator", ge:"massacan", verif:"mn:g" },
+      { tema:"casa", it:"muro", en:"wall", fr:"mur", es:"muro, pared", de:"Mauer, Wand", pt:"muro, parede", ge:"miagia", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"natura", livello:"A2", it:"muschio", en:"moss", fr:"mousse", es:"musgo", de:"Moos", pt:"musgo", ca:"molsa", sp:"erbìn", mn:"èrbìn", ge:"pan de bòsco", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"corpo", livello:"B1", it:"muscolo", en:"muscle", fr:"muscle", es:"músculo", de:"Muskel", pt:"músculo|musculo", ca:"múscul", sp:"muscolo, muscoo", mn:"musculu", cr:"muscl", ge:"moscolo", ko:"근육", ar:"عضلة", zh:"肌肉", ja:"筋肉", ia:"musculo", la:"musculus", grc:"μῦς", verif:"sp:g" },
       { tema:"luoghi", livello:"A2", it:"museo", en:"museum", fr:"musée", es:"museo", de:"Museum", pt:"museu", ru:"музей", ca:"museu", ge:"museo", ko:"박물관", ar:"متحف", zh:"博物馆", ja:"博物館", ia:"museo", la:"museum", grc:"μουσεῖον", nt:["sp"] },
@@ -4634,7 +4641,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 769;
+const VOC_VERSION = 770;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
