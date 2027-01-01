@@ -2333,8 +2333,7 @@ const BANDIERE = ["🇮🇹", "🇬🇧", "🇫🇷", "🇪🇸", "🇩🇪", "�
 // ── Vocabolario con temi e livelli ────────────────────────────────────────
 // Formato: { it, pt, en, fr, es, de, ko, zh, ja, ar, sp, cr, tema, livello }
 const VOCABOLARIO_DEFAULT = [
-      // ── VOCABOLARIO ──────────────────────────
-      { tema:"saluti", livello:"A1", it:"buon anno", en:"Happy New Year", fr:"bonne année", es:"próspero año nuevo", de:"frohes neues Jahr", pt:"feliz ano novo", ru:"с новым годом", ca:"bon any nou", sp:"bon ano", mn:"bun anu", cr:"bon an", ge:"bunanu/bon anno", ko:"새해 복 많이 받으세요", ar:"كل عام وأنتم بخير", zh:"新年快乐", ja:"あけましておめでとうございます", ia:"bon anno", la:"felix annus novus", grc:"εὐτυχὲς τὸ νέον ἔτος", ro:"la mulți ani", sq:"gëzuar vitin e ri" },
+      // ── VOCABOLARIO_DEFAULT ──────────────────
       { tema:"aggettivi", livello:"A2", it:"a buon mercato", en:"cheap", es:"barato", pt:"barato", sp:"a bon páto", cr:"a bon mrcat", ge:"a buun mercouu/ a bon mercòu", src:{"sp":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
       { tema:"saluti", livello:"A1", it:"a presto", en:"see you soon", fr:"à bientôt", es:"hasta luego", de:"bis bald", pt:"até logo|ate logo", ru:"до скорого", ca:"a la pròxima", sp:"a presto", mn:"a prestu", cr:"a prest", ge:"a prèstu/a prèstu", verif:"mn:g,sp:g", ro:"pe curând" },
       { tema:"istruzioni", livello:"A2", it:"a stomaco vuoto", en:"on an empty stomach", fr:"à jeun", es:"en ayunas", de:"auf nüchternen Magen", pt:"em jejum", sp:"a stè'mégo vèito/a stèmego vèito", mn:"a stémagu véitu", cr:"a stom'c vot", ge:"a stômago vêutto", ko:"공복에", ar:"على معدة فارغة", zh:"空腹服用", ja:"空腹時", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
@@ -2672,6 +2671,7 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"animali", livello:"A1", it:"bue", en:"ox", sp:"bè", mn:"bè", cr:"bo", ge:"bên", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"persone", livello:"B1", it:"bugiardo", en:"liar", fr:"menteur", es:"mentiroso", de:"Lügner", pt:"mentiroso", ru:"лжец", ca:"mentider", sp:"bosàrdo", mn:"busardu/buzardu", cr:"busard", ge:"böxardo", verif:"mn:g,cr:g" },
       { tema:"aggettivi", livello:"A1", it:"buio", en:"dark", sp:"scüo", cr:"bui, scur", ge:"scüo", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g", nt:["mn"] },
+      { tema:"saluti", livello:"A1", it:"buon anno", en:"Happy New Year", fr:"bonne année", es:"próspero año nuevo", de:"frohes neues Jahr", pt:"feliz ano novo", ru:"с новым годом", ca:"bon any nou", sp:"bon ano", mn:"bun anu", cr:"bon an", ge:"bunanu/bon anno", ko:"새해 복 많이 받으세요", ar:"كل عام وأنتم بخير", zh:"新年快乐", ja:"あけましておめでとうございます", ia:"bon anno", la:"felix annus novus", grc:"εὐτυχὲς τὸ νέον ἔτος", ro:"la mulți ani", sq:"gëzuar vitin e ri" },
       { tema:"cibo", livello:"A1", it:"buon appetito!", en:"enjoy your meal", fr:"bon appétit", es:"buen provecho", de:"guten Appetit", pt:"bom apetite", ca:"bon profit", cr:"bon aptit", ge:"bon appetitto", la:"bonum appetitum", src:{"mn":"🤖 IA"}, verif:"mn:r", nt:["mn","sp"], ro:"poftă bună!" },
       { tema:"saluti", livello:"A1", it:"buon pomeriggio", en:"good afternoon", sp:"bon dopodisnà", cr:"bon dop magnat", ge:"bon doppodisnâ", ro:"bună după-amiază, bună ziua" },
       { tema:"saluti", livello:"A1", it:"buona giornata", en:"have a good day", sp:"bona giornà", mn:"bunagiurn à/buna giurnà", cr:"bona zornata", ge:"bon̈a giornâ", la:"bonum diem habeas", grc:"καλὴν ἡμέραν ἔχοις", ro:"o zi buna" },
@@ -3271,18 +3271,22 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"frequentare", en:"to attend, to hang out with", fr:"fréquenter", es:"frecuentar", de:"besuchen", pt:"frequentar", sp:"praticà eh/praticae", ge:"frequentaa/frequentâ", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"aggettivi", livello:"A2", it:"fresco", en:"fresh", fr:"frais", es:"fresco", de:"frisch", pt:"fresco", ru:"свежий", ca:"fresc", sp:"fresco", mn:"frëscu", cr:"fresc", ge:"fresco", verif:"mn:g,sp:g" },
       { tema:"natura", livello:"B1", it:"frescura", en:"freshness", sp:"frescüùa/frescüa", mn:"frescüa", cr:"frschezza", verif:"sp:g" },
-      { tema:"astratti", livello:"A1", it:"fretta ", en:"hurry", fr:"se dépêcher", es:"prisa|apresurarse", de:"Eile", pt:"pressa|apressar-se", ru:"торопиться|спешить", ca:"pressa|afanyar-se", sp:"sprèssa,füria", mn:"sprèssa", cr:"fogon, furia", ge:"sprescia, premua, fuga", verif:"sp:g,mn:g" },
+      { tema:"astratti", livello:"A1", it:"fretta ", en:"hurry", fr:"se dépêcher", es:"prisa|apresurarse", de:"Eile", pt:"pressa|apressar-se", ru:"торопиться|спешить", ca:"pressa|afanyar-se", sp:"sprèssa,füria", mn:"sprèssa", cr:"fogon, furia", ge:"sprescia, premyua, fyuga/sprescia, premua, fuga", verif:"sp:g,mn:g,ge:g", src:{"ge":"🔗 dialetti.html"} },
       { tema:"cibo", livello:"A1", it:"frutta", en:"fruit", sp:"fruta", mn:"früta", cr:"frut", ge:"fruta", verif:"mn:g", ro:"fructe" },
+      { tema:"cibo", livello:"A1", it:"frutto", en:"fruit", fr:"fruit", es:"fruta", de:"Frucht", pt:"fruta", ge:"fryutu/frûtto", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"oggetti", livello:"A2", it:"fucile| schioppo", en:"rifle", es:"fusil", pt:"fuzil", sp:"scciopo", mn:"s'ciò pu/sciopu", cr:"sc'op", ge:"scceuppo", verif:"mn:g" },
+      { tema:"astratti", livello:"B1", it:"fuga", en:"escape", fr:"fuite", es:"fuga", de:"Flucht", pt:"fuga", ge:"fyuga/fuga", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"verbi", livello:"B1", it:"fuggire", en:"to flee, to escape", fr:"fuir", es:"huir", de:"fliehen", pt:"fugir", sp:"tapelà eh/tapelae", ge:"scentaà/scentâ |fuzzî", src:{"ge":"🔗 dialetti.html","sp":"🔗 dialetti.html"}, verif:"ge:g,sp:g" },
       { tema:"natura", livello:"A2", it:"fulmine", en:"lightning", fr:"éclair", es:"relámpago", de:"Blitz", pt:"raio", ca:"llamp", sp:"fùrmine/fürmine", mn:"saëta", cr:"fulmine", ge:"furmine", ko:"번개", ar:"برق", zh:"闪电", ja:"稲妻", ia:"fulmine", la:"fulmen", grc:"κεραυνός", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,cr:g", ro:"fulger" },
+      { tema:"verbi", livello:"A1", it:"fumare", en:"to smoke", fr:"fumer", es:"fumar", de:"rauchen", pt:"fumar", sp:"fümae", ge:"fyumaa/fümma", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"verbi", livello:"A2", it:"fumare|fumo", en:"smoke", fr:"fumer|fumée", es:"fumar|humo", de:"rauchen|Rauch", pt:"fumar|fumaça", ru:"курить|дым", ca:"fumar|fum", sp:"fumae", mn:"fumaa", cr:"fumar", ge:"fümmâ", verif:"sp:g" },
-      { tema:"natura", livello:"A1", it:"fumo", en:"smoke", fr:"fumée", es:"humo", de:"Rauch", pt:"fumaça", ca:"fum", sp:"füme", mn:"fümu", cr:"fum", ge:"fumme" },
+      { tema:"natura", livello:"A1", it:"fumo", en:"smoke", fr:"fumée", es:"humo", de:"Rauch", pt:"fumaça", ca:"fum", sp:"füme", mn:"fümu", cr:"fum", ge:"fyüme/fümme", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"cibo", livello:"A2", it:"fungo", en:"mushroom", fr:"champignon", es:"champiñón|seta", de:"Pilz", pt:"cogumelo", ru:"гриб", ca:"bolet", sp:"fünzo", mn:"foonsu/fünzu", cr:"fongh", ge:"fonzo", verif:"mn:g", ro:"ciupercă" },
       { tema:"verbi", livello:"A2", it:"funzionare", en:"to work", fr:"fonctionner", es:"funcionar", de:"funktionieren", pt:"funcionar", ca:"funcionar", sp:"fünsionae", mn:"fùnsciunaa", cr:"funz'ionar| marc'iar", ge:"fonçionâ", ro:"a funcționa" },
       { tema:"natura", livello:"A1", it:"fuoco", en:"fire", fr:"feu", es:"fuego", de:"Feuer", pt:"fogo", ru:"огонь", ca:"foc", sp:"fégo", mn:"fégu", cr:"foc", ge:"feugo", ko:"불", ar:"نار", zh:"火", ja:"火", ia:"foco", la:"ignis", grc:"πῦρ", verif:"sp:g,cr:g" },
       { tema:"luoghi", livello:"A2", it:"fuori", en:"outside", fr:"dehors", es:"fuera", de:"draußen", pt:"fora", sp:"fèa", mn:"fèa", cr:"fora", ge:"feua", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
       { tema:"luoghi", livello:"A1", it:"fuori", en:"outside", de:"draußen", sp:"fèa", mn:"enfé'a/énféa", cr:"fora", ge:"feua", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
+      { tema:"tempo", livello:"A2", it:"futuro", en:"future", fr:"futur", es:"futuro", de:"Zukunft", pt:"futuro", ge:"avegnii/avvegnî", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"oggetti", livello:"A2", it:"gabbia", en:"cage", fr:"cage", es:"jaula", de:"Käfig", pt:"gaiola", ca:"gàbia", sp:"gàgia", mn:"gàgia", cr:"gabia, grined", ge:"gaggia", ro:"cușcă" },
       { tema:"animali", livello:"A1", it:"gabbiano", en:"seagull", fr:"goéland", es:"gaviota", de:"Möwe", pt:"gaivota", ca:"gavina", sp:"gabiàn|oca de mae|ochin", mn:"aoca, gabiàn", cr:"gabian", ge:"gabbian", ia:"gaviota", la:"larus", src:{"mn":"🤖 IA"}, verif:"mn:g,sp:g,ge:g", ro:"pescăruș" },
       { tema:"viaggi", livello:"B1", it:"galera", en:"galley", fr:"galère", es:"galera", de:"Galeere", pt:"galé", ca:"galera", sp:"galea", mn:"gàlëa", cr:"galera", ge:"galea" },
@@ -3301,12 +3305,15 @@ const VOCABOLARIO_DEFAULT = [
       { tema:"verbi", livello:"A2", it:"gemere|lamentarsi", en:"to moan", mn:"zémee/zemé|lamentase", cr:"mugnar, lamentars", verif:"mn:g" },
       { tema:"famiglia", livello:"A2", it:"genero", en:"son-in-law", de:"Schwiegersohn", sp:"zéneo", mn:"zenneu/zeneu", cr:"zenr", ge:"zennou/zénou", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g,mn:g" },
       { tema:"corpo", livello:"A2", it:"gengiva", en:"gum", sp:"zénziìa/zénzia", mn:"zénziigia/zénzigia", cr:"znziva", ge:"zenzia", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
-      { tema:"mesi", livello:"A1", it:"gennaio", en:"January", fr:"janvier", es:"enero", de:"Januar", pt:"janeiro", ru:"январь", ca:"gener", sp:"zenà'o/zenào", mn:"zenàa/zénàà", cr:"znar", ge:"zenâ", ko:"1월", ar:"يناير", zh:"一月", ja:"1月", ia:"januario", la:"Ianuarius", grc:"Ἰανουάριος", src:{"mn":"🔗 dialetti.html"}, verif:"sp:g,mn:g" },
+      { tema:"famiglia", livello:"A1", it:"genitore", en:"parent", fr:"parent", es:"padre, madre", de:"Elternteil", pt:"pai, mãe", ge:"genituu/genitô", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
+      { tema:"mesi", livello:"A1", it:"gennaio", en:"January", fr:"janvier", es:"enero", de:"Januar", pt:"janeiro", ru:"январь", ca:"gener", sp:"zenà'o/zenào", mn:"zenàa/zénàà", cr:"znar", ge:"zenaà/zenâ", ko:"1월", ar:"يناير", zh:"一月", ja:"1月", ia:"januario", la:"Ianuarius", grc:"Ἰανουάριος", src:{"mn":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,mn:g,ge:g" },
       { tema:"luoghi", livello:"A1", it:"Genova", en:"Genoa", sp:"d'zena/Zena", mn:"jiéna/Jiéna", cr:"Genova", ge:"d'zena/Zena", src:{"mn":"🤖 IA"}, verif:"mn:g,cr:g" },
       { tema:"aggettivi", livello:"A2", it:"genovese", en:"Genoese", de:"genuaer, genuesisch", sp:"zenese", mn:"zénèsé/zénëzé", cr:"genoves", ge:"zeneize", src:{"mn":"🔗 dialetti.html"}, verif:"mn:g" },
       { tema:"persone", livello:"A1", it:"gente", en:"people", sp:"gente", mn:"genta", cr:"zenta", ge:"gente", verif:"sp:g,ge:g,cr:g,mn:g" },
+      { tema:"aggettivi", livello:"A2", it:"gentile", en:"kind", fr:"gentil", es:"amable", de:"freundlich", pt:"gentil", ge:"curteise/corteise", src:{"ge":"🔗 dialetti.html"}, verif:"ge:g" },
       { tema:"natura", livello:"B1", it:"germogliare", en:"to sprout, to bud, to germinate", fr:"germer, bourgeonner", es:"brotar, germinar", de:"keimen, sprießen", pt:"brotar, germinar", sp:"brügiae", mn:"betaa", cr:"sboc'ar", ge:"brottâ" },
       { tema:"natura", livello:"A2", it:"germoglio", en:"sprout", fr:"pousse, bourgeon", es:"brote, retoño", de:"Spross, Trieb", pt:"broto, rebento", sp:"bèto, büto", mn:"viduu", cr:"b'detr", ge:"brotto", verif:"sp:g" },
+      { tema:"astratti", it:"gesto", en:"gesture", fr:"geste", es:"gesto", de:"Geste", pt:"gesto", sp:"ato", ge:"gestu/gesto", src:{"sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"sp:g,ge:g" },
       { tema:"verbi", livello:"A2", it:"gettare|lanciare", en:"throw", fr:"jeter|lancer", es:"lanzar|tirar", de:"werfen", pt:"jogar|atirar", ru:"бросать", ca:"llançar", sp:"zeta'e/zetae", cr:"tirar", ge:"tiâ", verif:"sp:g" },
       { tema:"natura", livello:"A1", it:"ghiaccio", en:"ice", fr:"glace", es:"hielo", de:"Eis", pt:"gelo", sp:"giasso", mn:"giassu", cr:"g'az'", ge:"giassa", verif:"mn:g" },
       { tema:"aggettivi", livello:"A2", it:"ghiotto", en:"greedy", fr:"gourmand", es:"goloso", de:"naschhaft", pt:"guloso", sp:"giòto, goòn, lecardòn, gióto, goón, lecardón", mn:"giùtu, ludru, ", cr:"golos", ge:"leccaeso", ia:"glutte", src:{"mn":"🔗 dialetti.html","sp":"🔗 dialetti.html","ge":"🔗 dialetti.html"}, verif:"mn:g,sp:g,ge:g" },
@@ -4573,7 +4580,7 @@ function utf8ToB64(str) {
 }
 
 // Versione corrente del vocabolario — incrementa ad ogni aggiornamento
-const VOC_VERSION = 759;
+const VOC_VERSION = 760;
 
 // Le voci che DIFFERISCONO dal VOCABOLARIO_DEFAULT: parole nuove dell'utente
 // (wordKey assente dal default) E voci del default modificate localmente
