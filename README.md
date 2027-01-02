@@ -10,7 +10,7 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Features
 
-- **<!--conta:totale-->2,151<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
+- **<!--conta:totale-->2,252<!--/conta--> vocabulary entries** organized in <!--conta:temi-->37<!--/conta--> themes and by CEFR level (A1→B2)
 - **17 languages + 4 regional dialects** — see the [full list](#languages) below
 - **9 study modes** with progressive unlock — from gentle multiple-choice to a final self-assessment Quiz
 - **Guided Reading** — short stories read sentence by sentence with audio and translation; tap any word for an explanation ([storie.html](https://linguaequiz.com/storie.html))
@@ -27,48 +27,48 @@ A free web app to learn and compare vocabulary across many languages simultaneou
 
 ## Languages
 
-The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->2,151<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->December 2026<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
+The base language is Italian. Coverage in the table below indicates how many of the <!--conta:totale-->2,252<!--/conta--> vocabulary entries are currently translated into each language (counts as of <!--data-->January 2027<!--/data--> — the vocabulary grows continuously; numbers are refreshed automatically by `npm run build:dialetti`).
 
 ### Major languages
 
 | Language | Entries | Coverage |
 |----------|--------:|---------:|
-| 🇮🇹 Italian | <!--conta:it-->2,151<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
-| 🇬🇧 English | <!--conta:en-->2,151<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
-| 🇪🇸 Spanish | <!--conta:es-->1,640<!--/conta--> | <!--perc:es-->76%<!--/perc--> |
-| 🇫🇷 French | <!--conta:fr-->1,622<!--/conta--> | <!--perc:fr-->75%<!--/perc--> |
-| 🇩🇪 German | <!--conta:de-->1,661<!--/conta--> | <!--perc:de-->77%<!--/perc--> |
-| 🇵🇹 Portuguese | <!--conta:pt-->1,616<!--/conta--> | <!--perc:pt-->75%<!--/perc--> |
-| 🇷🇺 Russian | <!--conta:ru-->647<!--/conta--> | <!--perc:ru-->30%<!--/perc--> |
-| 🇨🇳 Chinese | <!--conta:zh-->535<!--/conta--> | <!--perc:zh-->25%<!--/perc--> |
-| 🇰🇷 Korean | <!--conta:ko-->533<!--/conta--> | <!--perc:ko-->25%<!--/perc--> |
-| 🇸🇦 Arabic | <!--conta:ar-->532<!--/conta--> | <!--perc:ar-->25%<!--/perc--> |
-| 🇯🇵 Japanese | <!--conta:ja-->530<!--/conta--> | <!--perc:ja-->25%<!--/perc--> |
+| 🇮🇹 Italian | <!--conta:it-->2,252<!--/conta--> | <!--perc:it-->100%<!--/perc--> |
+| 🇬🇧 English | <!--conta:en-->2,252<!--/conta--> | <!--perc:en-->100%<!--/perc--> |
+| 🇪🇸 Spanish | <!--conta:es-->1,755<!--/conta--> | <!--perc:es-->78%<!--/perc--> |
+| 🇫🇷 French | <!--conta:fr-->1,738<!--/conta--> | <!--perc:fr-->77%<!--/perc--> |
+| 🇩🇪 German | <!--conta:de-->1,773<!--/conta--> | <!--perc:de-->79%<!--/perc--> |
+| 🇵🇹 Portuguese | <!--conta:pt-->1,732<!--/conta--> | <!--perc:pt-->77%<!--/perc--> |
+| 🇷🇺 Russian | <!--conta:ru-->648<!--/conta--> | <!--perc:ru-->29%<!--/perc--> |
+| 🇨🇳 Chinese | <!--conta:zh-->536<!--/conta--> | <!--perc:zh-->24%<!--/perc--> |
+| 🇰🇷 Korean | <!--conta:ko-->534<!--/conta--> | <!--perc:ko-->24%<!--/perc--> |
+| 🇸🇦 Arabic | <!--conta:ar-->533<!--/conta--> | <!--perc:ar-->24%<!--/perc--> |
+| 🇯🇵 Japanese | <!--conta:ja-->531<!--/conta--> | <!--perc:ja-->24%<!--/perc--> |
 
 ### European & community languages
 
 | Language | Entries | Notes |
 |----------|--------:|-------|
 | 🟡🔴 Catalan | <!--conta:ca-->1,076<!--/conta--> | |
-| 🇷🇴 Romanian | <!--conta:ro-->290<!--/conta--> | Vocabulary in progress |
-| 🇦🇱 Albanian | <!--conta:sq-->—<!--/conta--> | Recently added · vocabulary in progress |
+| 🇷🇴 Romanian | <!--conta:ro-->291<!--/conta--> | Vocabulary in progress |
+| 🇦🇱 Albanian | <!--conta:sq-->1<!--/conta--> | Recently added · vocabulary in progress |
 
 ### Classical & constructed
 
 | Language | Entries | Notes |
 |----------|--------:|-------|
-| 🌐 Interlingua | <!--conta:ia-->531<!--/conta--> | IALA international auxiliary language |
-| 🏛 Latin | <!--conta:la-->426<!--/conta--> | |
-| 🏺 Ancient Greek | <!--conta:grc-->389<!--/conta--> | Polytonic Unicode |
+| 🌐 Interlingua | <!--conta:ia-->532<!--/conta--> | IALA international auxiliary language |
+| 🏛 Latin | <!--conta:la-->427<!--/conta--> | |
+| 🏺 Ancient Greek | <!--conta:grc-->390<!--/conta--> | Polytonic Unicode |
 
 ### Regional dialects
 
 | Dialect | Entries | Notes |
 |---------|--------:|-------|
-| 🏛️ Genoese | <!--conta:ge-->1,972<!--/conta--> | Genoa, Liguria |
-| ⚓ Spezzino | <!--conta:sp-->1,803<!--/conta--> | La Spezia, Liguria |
+| 🏛️ Genoese | <!--conta:ge-->2,074<!--/conta--> | Genoa, Liguria |
+| ⚓ Spezzino | <!--conta:sp-->1,816<!--/conta--> | La Spezia, Liguria |
 | 🏖️ Manarolese | <!--conta:mn-->1,507<!--/conta--> | Manarola (Cinque Terre) — grown from community-lent printed sources |
-| 🪨 Carrarino | <!--conta:cr-->1,486<!--/conta--> | Carrara, Tuscany |
+| 🪨 Carrarino | <!--conta:cr-->1,488<!--/conta--> | Carrara, Tuscany |
 
 Each dialect also has its own browsable page: [Genoese](https://linguaequiz.com/dialetto-genovese.html) · [Spezzino](https://linguaequiz.com/dialetto-spezzino.html) · [Manarolese](https://linguaequiz.com/dialetto-manarolese.html) · [Carrarino](https://linguaequiz.com/dialetto-carrarino.html).
 
