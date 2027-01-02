@@ -302,6 +302,12 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
+    // Visite di Dino escluse: dialetti.html?admin o ?noga segnano il browser (lq_no_ga)
+    try {
+      var qs = new URLSearchParams(location.search);
+      if (qs.has('noga')) localStorage.setItem('lq_no_ga', '1');
+      if (localStorage.getItem('lq_no_ga') === '1') window['ga-disable-G-G2KYH1T350'] = true;
+    } catch (e) {}
     gtag('js', new Date());
     gtag('config', 'G-G2KYH1T350');
   </script>
@@ -2302,6 +2308,20 @@ const LINGUE_DEFAULT = [
   bcp47: "it-IT",
   attiva: false
 }];
+// ── Eventi anonimi per Google Analytics (Dino, 2027-01-02) ──
+// Solo nomi e parametri generici (modalità, zona, lingua): nessun dato
+// personale. Se Analytics manca (blocco pubblicità) non succede nulla.
+function tracciaEvento(nome, parametri) {
+  try {
+    if (typeof window.gtag === "function") window.gtag("event", nome, parametri || {});
+  } catch (e) {}
+}
+// Risposte totali date nel browser: l'evento parte una volta per soglia
+const SOGLIE_RISPOSTE = [1, 10, 50, 200];
+const SK_GA_SOGLIE = "lq_ga_soglie_risposte";
+function soglieRisposteNuove(totale, giaMandate) {
+  return SOGLIE_RISPOSTE.filter(s => totale >= s && !giaMandate.includes(s));
+}
 // ── Zone: lingue di partenza per chi abita in Liguria o a Massa-Carrara ──
 // Al primo accesso, a chi ha il browser in italiano si chiede "Dove abiti?"
 // (SceltaZona) e si attivano italiano + il dialetto della zona (richiesta di
@@ -8487,7 +8507,7 @@ function SceltaZona({
     onClick: () => onScegli(z.id),
     className: z.dialetto ? "w-full bg-sky-500 hover:bg-sky-400 text-white font-extrabold py-3 rounded-xl transition text-sm" : "w-full bg-zinc-800 hover:bg-zinc-700 text-slate-300 font-semibold py-3 rounded-xl transition text-sm"
   }, z.label))), /*#__PURE__*/React.createElement("button", {
-    onClick: () => onScegli("altrove"),
+    onClick: () => onScegli("altrove", true),
     className: "w-full text-xs text-slate-500 hover:text-slate-300 transition py-2 mt-2"
   }, "Salta")));
 }
@@ -16484,6 +16504,22 @@ function App() {
   useEffect(() => {
     saveJSON(SK_STATS, stats);
   }, [stats]);
+  // Analytics: risposte date in tutto (1/10/50/200), una volta per soglia
+  useEffect(() => {
+    try {
+      const totale = Object.values(stats || {}).reduce((n, s) => n + ((s && s.risposte) || 0), 0);
+      if (localStorage.getItem(SK_GA_SOGLIE) === null) {
+        // primo giro dopo l'aggiunta: chi aveva già risposto non manda le soglie vecchie
+        saveJSON(SK_GA_SOGLIE, soglieRisposteNuove(totale, []));
+        return;
+      }
+      const mandate = loadJSON(SK_GA_SOGLIE, []);
+      const nuove = soglieRisposteNuove(totale, Array.isArray(mandate) ? mandate : []);
+      if (!nuove.length) return;
+      nuove.forEach(s => tracciaEvento("risposte_date", { soglia: s }));
+      saveJSON(SK_GA_SOGLIE, [...(Array.isArray(mandate) ? mandate : []), ...nuove]);
+    } catch (e) {}
+  }, [stats]);
   // Crash della volta prima non ancora segnalato: ora gtag ha tempo di inviarlo.
   useEffect(() => {
     inviaCrashInSospeso();
@@ -16577,6 +16613,7 @@ function App() {
   // Es. linguaequiz.com/#glossario/sp, linguaequiz.com/#ricerca/sp, #storia/de-a1-ein-tag-im-park, #letturaguidata
   useEffect(() => {
     const h = (window.location.hash || "").replace(/^#/, "");
+    if (h) tracciaEvento("arrivo_link", { destinazione: h.split("/")[0], lingua: h.startsWith("storia/") ? "" : (h.split("/")[1] || "") });
     if (h === "glossario" || h.startsWith("glossario/")) {
       const code = h.split("/")[1] || null;
       if (code) {
@@ -16692,6 +16729,7 @@ function App() {
       const apprese = vocabolario.filter(e => passaFiltri(e, filtri) && parolaAppresa(e, stats, lingue)).length;
       if (paroleViste === 0 && apprese === 0) return;
     }
+    tracciaEvento("esercizio_iniziato", { modo: mod });
     if (mod === "fraseLibera") {
       setFraseIniziale(null); // apertura da Home: nessuna parola preselezionata
       setFraseTornaA(null);
@@ -17163,7 +17201,8 @@ function App() {
   const vista = (() => {
   // Primo accesso: "Dove abiti?" prima della home (e del tour, che sta in Home)
   if (chiediZona) return /*#__PURE__*/React.createElement(SceltaZona, {
-    onScegli: zona => {
+    onScegli: (zona, saltata) => {
+      tracciaEvento("zona_scelta", { zona: saltata ? "salta" : zona });
       try {
         localStorage.setItem(SK_ZONA, zona);
       } catch (e) {}

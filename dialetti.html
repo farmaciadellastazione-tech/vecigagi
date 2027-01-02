@@ -1135,6 +1135,12 @@
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
+  // Visite di Dino escluse: dialetti.html?admin o ?noga segnano il browser (lq_no_ga)
+  try {
+    var qs = new URLSearchParams(location.search);
+    if (qs.has('admin') || qs.has('noga')) localStorage.setItem('lq_no_ga', '1');
+    if (localStorage.getItem('lq_no_ga') === '1') window['ga-disable-G-G2KYH1T350'] = true;
+  } catch (e) {}
   gtag('js', new Date());
   gtag('config', 'G-G2KYH1T350');
 </script>
